@@ -13,7 +13,7 @@ Lathe is an admin panel builder for Laravel. It installs from Packagist like any
 ## Requirements
 
 - PHP 8.4 or newer
-- Laravel 13
+- Laravel 13.43 or newer
 - MySQL 8.4+, MariaDB 10.11+, PostgreSQL 15+ or SQLite
 
 The panel's JavaScript and CSS are already built inside the package. Your app does not need Node to run Lathe, only to build [custom components](../extending/frontend.md).

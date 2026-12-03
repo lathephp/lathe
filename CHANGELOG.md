@@ -4,6 +4,10 @@ All notable changes to Lathe are listed here. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+### Changed
+
+- Lathe requires `laravel/framework` 13.43 or later, where it required 13.32, so an app cannot install it beside a Laravel that lets an empty array key past validation (CVE-2026-142611, fixed in 13.43.0). An app on an earlier Laravel 13 runs `composer update laravel/framework` first.
+
 ### Fixed
 
 - The Group control of a Resource's list shows the style's focus border when the keyboard reaches it, where in sera, which marks a select's focus only with its border, it showed no focus at all.
