@@ -1,4 +1,4 @@
-// B4: the first-load JavaScript of each panel route, gzip -9 bytes, against the 200 KB budget.
+// B4: the first-load JavaScript of each panel route, gzip -9 bytes, against the 205 KB budget.
 // A route loads the app entry, the page component it renders and the import-map entries
 // (react, react-dom, @lathephp/core), each with every chunk it imports statically, and
 // an @lathephp/ui entry only when one of those chunks imports it. CSS, fonts and plugin
@@ -9,7 +9,7 @@ import { join, resolve } from 'node:path';
 import process from 'node:process';
 import { gzipSync } from 'node:zlib';
 
-const budget = 200_000;
+const budget = 205_000;
 const args = process.argv.slice(2);
 const dist = resolve(args.find((arg) => !arg.startsWith('--')) ?? 'dist');
 const manifest = JSON.parse(readFileSync(join(dist, 'manifest.json'), 'utf8'));

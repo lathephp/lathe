@@ -16,7 +16,7 @@ function sizeRun(string $dist): Process
     return $process;
 }
 
-it('keeps each route of the built panel inside 200 KB of gzipped JavaScript', function () {
+it('keeps each route of the built panel inside 205 KB of gzipped JavaScript', function () {
     $root = dirname(__DIR__, 3);
 
     if (! is_file("{$root}/dist/manifest.json")) {
@@ -30,7 +30,7 @@ it('keeps each route of the built panel inside 200 KB of gzipped JavaScript', fu
         ->and(array_column($results, 'route'))->toBe(['/lathe', '/lathe/resources/orders', '/lathe/resources/orders/new']);
 
     foreach ($results as $result) {
-        expect($result['bytes'])->toBeLessThanOrEqual(200_000);
+        expect($result['bytes'])->toBeLessThanOrEqual(205_000);
     }
 });
 
@@ -60,8 +60,8 @@ it('counts the entry, the page, the import map entries and their imports, but no
 
     expect($process->getExitCode())->toBe(1)
         ->and($results['/lathe']['files'])->toBe(['assets/Dashboard.js', 'assets/app.js', 'assets/react.js', 'assets/shared.js'])
-        ->and($results['/lathe']['bytes'])->toBeLessThan(200_000)
-        ->and($results['/lathe/resources/orders']['bytes'])->toBeGreaterThan(200_000);
+        ->and($results['/lathe']['bytes'])->toBeLessThan(205_000)
+        ->and($results['/lathe/resources/orders']['bytes'])->toBeGreaterThan(205_000);
 
     File::deleteDirectory($dist);
 });

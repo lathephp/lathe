@@ -10,6 +10,8 @@ function regressionBuild(): string
     static $out = null;
 
     if ($out === null) {
+        // Vite refuses a second build of this project while one runs, private outDir or not.
+        holdBuildLock();
         $out = sys_get_temp_dir().'/lathe-regression-build-'.getmypid();
         (new Process(['bash', 'scripts/pnpm.sh', 'exec', 'vite', 'build', '--outDir', $out, '--emptyOutDir'], dirname(__DIR__, 3), timeout: 600))->mustRun();
     }

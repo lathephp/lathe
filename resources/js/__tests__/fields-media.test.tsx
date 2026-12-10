@@ -140,7 +140,7 @@ describe('image-field', () => {
     const image = renderIndex(schema('image-field', { squared: true, aspect: '16/9' }), file, 'a.png').querySelector('img');
 
     expect(image?.className).toContain('rounded-none');
-    expect(image?.style.aspectRatio).toBe('16/9');
+    expect(image?.style.aspectRatio).toBe('16 / 9');
   });
 
   it('broken_image_shows_the_placeholder', () => {

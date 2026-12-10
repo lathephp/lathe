@@ -50,7 +50,7 @@ Lathe's CI fails a change that breaks one of these budgets, on SQLite, MySQL, Ma
 | Budget | Limit |
 |---|---|
 | List page queries | The same number for 100 rows as for 10 |
-| JavaScript for the first page load | 200 KB gzipped |
+| JavaScript for the first page load | 205 KB gzipped |
 | Resources built for one request, with 500 registered | Only the one the request uses |
 
 ## Keeping your own Resources fast

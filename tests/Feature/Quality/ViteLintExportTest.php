@@ -50,7 +50,7 @@ it('exports the lint config from the package and adds no dependency', function (
     expect($package['exports']['./eslint'])->toBe(['types' => './eslint/index.d.ts', 'default' => './eslint/index.js'])
         ->and($package['files'])->toContain('eslint')
         ->and($package['peerDependencies'])->toBe(['vite' => '^8.3.4'])
-        ->and($package['devDependencies'])->toBe(['typescript' => '6.0.3', 'vite' => '8.3.4'])
+        ->and($package['devDependencies'])->toBe(['typescript' => '6.0.3', 'vite' => '8.4.2'])
         ->and($package)->not->toHaveKey('dependencies');
 });
 

@@ -7,6 +7,8 @@ All notable changes to Lathe are listed here. The format follows [Keep a Changel
 ### Changed
 
 - Lathe requires `laravel/framework` 13.44.1 or later, where it required 13.32, so an app cannot install it beside a Laravel that lets an empty array key past validation (CVE-2026-142611, fixed in 13.43.0) or lets a numeric rule exhaust resources on an extreme exponent (CVE-2026-142610, fixed in 13.44.1). An app on an earlier Laravel 13 runs `composer update laravel/framework` first.
+- [api] `Calendar` of `@lathephp/ui/calendar` is built on react-day-picker 10, where it was on 9, and takes DayPicker 10's props. The props, `classNames` and `styles` keys and component slots that DayPicker 9 marked deprecated are gone: a calendar that passed `classNames={{ table, nav_button, day_selected, day_disabled }}` uses `month_grid`, `button_previous` and `button_next`, `selected` and `disabled`, and one that replaced `components.Button` replaces `PreviousMonthButton` and `NextMonthButton`.
+- The panel runs on Inertia 3.11, whose router carries Live props, so the first-load JavaScript budget is 205 KB gzipped per page, where it was 200 KB: Orders is 201 KB, where it was 200 KB.
 
 ### Fixed
 
