@@ -6,7 +6,6 @@ use Closure;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Arr;
 use Lathe\Field\FieldLifecycle;
 use Lathe\Http\Requests\LatheRequest;
 use Lathe\Support\ConfigStore;
@@ -67,7 +66,8 @@ class HasManyPreset implements FieldLifecycle
         $relation = $this->relation($model);
         $children = $this->children($model);
         $byKey = $children->keyBy(fn (Model $child) => $this->keyOf($child->getKey()));
-        $byUnique = $this->uniqueField === null ? null : $children->keyBy(fn (Model $child) => $this->keyOf($child->getAttribute($this->uniqueField)));
+        $uniqueField = $this->uniqueField;
+        $byUnique = $uniqueField === null ? null : $children->keyBy(fn (Model $child) => $this->keyOf($child->getAttribute($uniqueField)));
         $related = $relation->getRelated();
         $keyName = $related->getKeyName();
 
@@ -110,7 +110,7 @@ class HasManyPreset implements FieldLifecycle
 
         // An upsert row is an insert first, so a matched child also sends its stored columns:
         // one the form does not edit, such as a NOT NULL product_id, would fail the insert.
-        $stored = fn (Model $child) => Arr::except($child->getRawOriginal(), array_filter([$related->getCreatedAtColumn(), $related->getUpdatedAtColumn()]));
+        $stored = fn (Model $child) => array_diff_key($child->getRawOriginal(), array_flip(array_filter([$related->getCreatedAtColumn(), $related->getUpdatedAtColumn()])));
 
         // Two upserts whatever the row count: one keyed by id updates, one without ids inserts.
         if ($matched !== []) {
