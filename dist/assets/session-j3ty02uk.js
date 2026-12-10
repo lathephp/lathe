@@ -1,0 +1,1 @@
+import{queryClient as e}from"@lathephp/core";import{t}from"./useRecentSearches-iyz9v6ct.js";import{t as n}from"./draftOwner-ihjuleri.js";var r;function i(i){let o=a(i.auth?.user);n(o),t(o),r!=null&&o!==r&&e.clear(),r=o}function a(e){if(e==null)return null;let{email:t,name:n}=e;return t??n??``}function o(){n(null),t(null),e.clear(),r=null}export{o as n,a as r,i as t};

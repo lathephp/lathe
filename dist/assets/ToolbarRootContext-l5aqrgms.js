@@ -1,0 +1,1 @@
+import{b as e}from"./floating-ui.utils.dom-on5c7ftc.js";import{S as t,j as n,v as r}from"./_lathe-vendor_react-fg2hwh9i.js";t();var i=r(void 0);function a(t){let r=n(i);if(r===void 0&&!t)throw Error(e(69));return r}export{a as t};

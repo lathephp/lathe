@@ -1,0 +1,1 @@
+import{t as e}from"./Separator-mranexac.js";import{t}from"./utils-dvqaljxp.js";import{jsx as n}from"react/jsx-runtime";function r({className:r,orientation:i=`horizontal`,...a}){return n(e,{"data-slot":`separator`,orientation:i,className:t(`shrink-0 bg-border data-horizontal:h-px data-horizontal:w-full data-vertical:w-px data-vertical:self-stretch`,r),...a})}export{r as t};

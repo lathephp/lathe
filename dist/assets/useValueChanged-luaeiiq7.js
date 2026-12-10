@@ -1,0 +1,1 @@
+import{S as e,U as t}from"./_lathe-vendor_react-fg2hwh9i.js";import{S as n,x as r}from"./floating-ui.utils.dom-on5c7ftc.js";e();function i(e,i){let a=t(e),o=n(i);r(()=>{a.current!==e&&o(a.current),a.current=e},[e,o])}export{i as t};

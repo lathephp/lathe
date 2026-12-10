@@ -1,0 +1,1 @@
+export{t as DateText}from"./DateText-ed0ifhv8.js";

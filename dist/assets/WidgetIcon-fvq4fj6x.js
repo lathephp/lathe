@@ -1,0 +1,1 @@
+import{createElement as e}from"react";import{t}from"./tableIcons-e8ivkgx2.js";function n({name:n}){return e(t(n),{"aria-hidden":!0,className:`size-5 shrink-0 text-muted-foreground`})}export{n as default};

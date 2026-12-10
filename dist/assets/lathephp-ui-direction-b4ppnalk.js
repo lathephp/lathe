@@ -1,0 +1,1 @@
+import{B as e,S as t}from"./_lathe-vendor_react-fg2hwh9i.js";import{n,t as r}from"./DirectionContext-huwcietv.js";import{n as i}from"./jsx-runtime-l84i8i7e.js";t();var a=function(t){let{direction:n=`ltr`}=t,a=e(()=>({direction:n}),[n]);return i(r.Provider,{value:a,children:t.children})};export{a as DirectionProvider,n as useDirection};
