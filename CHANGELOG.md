@@ -4,6 +4,8 @@ All notable changes to Lathe are listed here. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [1.0.0-beta.17] - Unreleased
+
 ### Changed
 
 - Lathe requires `laravel/framework` 13.44.1 or later, where it required 13.32, so an app cannot install it beside a Laravel that lets an empty array key past validation (CVE-2026-142611, fixed in 13.43.0) or lets a numeric rule exhaust resources on an extreme exponent (CVE-2026-142610, fixed in 13.44.1). An app on an earlier Laravel 13 runs `composer update laravel/framework` first.

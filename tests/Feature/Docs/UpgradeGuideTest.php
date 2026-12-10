@@ -382,15 +382,21 @@ it('names in the 1.0.0-beta.14 section every English string added or removed sin
         ->and(array_values(array_diff($changed, $named[1])))->toBe([]);
 })->group('frontend');
 
-it('opens with 1.0.0-beta.16 and the UI round a plugin meets, then tells a 1.0.0-beta.12 app each change of 1.0.0-beta.14 that can break it', function () {
+it('opens with 1.0.0-beta.17 and the dependency update a plugin meets, then the UI round of 1.0.0-beta.16, then tells a 1.0.0-beta.12 app each change of 1.0.0-beta.14 that can break it', function () {
     $guide = File::get(dirname(__DIR__, 3).'/docs/getting-started/upgrade.md');
-    $newest = explode("\n## ", explode("## From 1.0.0-beta.15 to 1.0.0-beta.16\n", $guide, 2)[1] ?? '', 2)[0];
+    $newest = explode("\n## ", explode("## From 1.0.0-beta.16 to 1.0.0-beta.17\n", $guide, 2)[1] ?? '', 2)[0];
+    $ui = explode("\n## ", explode("## From 1.0.0-beta.15 to 1.0.0-beta.16\n", $guide, 2)[1] ?? '', 2)[0];
     $toasts = explode("\n## ", explode("## From 1.0.0-beta.14 to 1.0.0-beta.15\n", $guide, 2)[1] ?? '', 2)[0];
     $section = explode("\n## ", explode("## From 1.0.0-beta.12 to 1.0.0-beta.14\n", $guide, 2)[1] ?? '', 2)[0];
     preg_match('/^## From .*$/m', $guide, $heading);
 
-    expect($heading[0] ?? null)->toBe('## From 1.0.0-beta.15 to 1.0.0-beta.16')
+    expect($heading[0] ?? null)->toBe('## From 1.0.0-beta.16 to 1.0.0-beta.17')
         ->and($newest)->toContain(
+            '`Calendar` of `@lathephp/ui/calendar` is built on react-day-picker 10',
+            'Lathe requires `laravel/framework` 13.44.1 or later',
+            'the first-load JavaScript budget is 205 KB gzipped per page',
+        )
+        ->and($ui)->toContain(
             'The panel\'s first-paint `Button` takes every variant and size of the kit `Button`',
             'The panel\'s first-paint `Badge` takes a `variant`',
             '`lathe-button-default`',
