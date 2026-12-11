@@ -52,12 +52,14 @@ describe('the filter bar on a phone', () => {
     expect(rule(media('width < 48rem', '.lathe-bar {'), '.lathe-bar')).toContain('min-w-[160px]');
   });
 
-  it('opens its suggestions as a sheet along the bottom edge, as wide as the screen', () => {
+  // At 390 px a browser measured the suggestions as a sheet pinned to the screen's bottom, 460 px below the search box, with the cards showing through it.
+  it('opens its suggestions under the search box, as on a desktop, on an opaque fill', () => {
     const phone = media('width < 48rem', '.lathe-bar-list');
 
-    // The positioner places the list with inline styles, so the sheet overrides them.
-    expect(rule(phone, ':has(> .lathe-bar-list)')).toEqual(expect.arrayContaining(['fixed!', 'inset-x-0!', 'top-auto!', 'bottom-0!', 'transform-none!']));
-    expect(rule(phone, '.lathe-bar-list')).toEqual(expect.arrayContaining(['w-full!', 'max-w-none!', 'rounded-b-none', 'rounded-t-2xl', 'max-h-[60svh]!']));
+    // The positioner places the list 6 px under the box; no phone rule moves it.
+    expect(rule(phone, ':has(> .lathe-bar-list)')).toEqual([]);
+    // The styles' cn-menu-translucent fill is 70% popover; a list over cards on a phone is opaque.
+    expect(rule(phone, '.lathe-bar-list')).toEqual(['bg-popover']);
   });
 });
 
