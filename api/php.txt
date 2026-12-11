@@ -179,6 +179,7 @@ Lathe\Actions\Action::showOn(bool $index, bool $detail, bool $tableRow): static 
 Lathe\Actions\Action::shownOnDetail(): bool
 Lathe\Actions\Action::shownOnIndex(): bool
 Lathe\Actions\Action::shownOnTableRow(): bool
+Lathe\Actions\Action::shownSteps(Lathe\Http\Requests\LatheRequest $request): array
 Lathe\Actions\Action::singularLabel(): string
 Lathe\Actions\Action::size(string $size): static
 Lathe\Actions\Action::sole(): static

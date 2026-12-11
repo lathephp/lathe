@@ -12,6 +12,9 @@ use Illuminate\Support\Str;
 use JsonSerializable;
 use Lathe\Attributes\Action\ActionAttribute;
 use Lathe\Exceptions\InvalidActionException;
+use Lathe\Field\Field;
+use Lathe\Field\FieldCollection;
+use Lathe\Field\FieldContext;
 use Lathe\Field\FileField;
 use Lathe\Http\Requests\LatheRequest;
 use Lathe\Lathe;
@@ -205,6 +208,29 @@ class Action implements JsonSerializable
         $defaults = $this->formDefaultsCallback === null ? [] : ($this->formDefaultsCallback)($record, $request);
 
         return is_array($defaults) ? $defaults : throw new InvalidActionException(static::class.'::formDefaults() must return an array of values by attribute.');
+    }
+
+    /**
+     * The steps the user sees, each holding only the fields it shows; a step whose fields are all
+     * hidden drops out. The form and Next's check both number steps from this list.
+     *
+     * @return list<array{label: string, fields: list<Field>}>
+     */
+    public function shownSteps(LatheRequest $request): array
+    {
+        $shown = [];
+
+        foreach ($this->steps($request) as $step) {
+            $fields = (new FieldCollection(array_values(array_filter($step->getFields(), fn (mixed $field) => $field instanceof Field))))
+                ->forContext(FieldContext::Create, $request)
+                ->authorized($request);
+
+            if ($fields->isNotEmpty()) {
+                $shown[] = ['label' => $step->label(), 'fields' => array_values($fields->all())];
+            }
+        }
+
+        return $shown;
     }
 
     /**

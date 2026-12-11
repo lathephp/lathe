@@ -15,6 +15,7 @@ use Workbench\App\Lathe\Resources\Order;
 use Workbench\App\Models\Customer;
 use Workbench\App\Models\Order as OrderModel;
 use Workbench\App\Models\User;
+use Workbench\App\Policies\OrderPolicy;
 use Workbench\Database\Seeders\DemoSeeder;
 
 /** Orders under another key, with the actions a test declares. */
@@ -53,6 +54,14 @@ class DefaultsTotals extends CustomerTotals
     public function actions(LatheRequest $request): array
     {
         return static::$declared;
+    }
+}
+
+class HiddenOrderPolicy extends OrderPolicy
+{
+    public function view(User $user, OrderModel $order): bool
+    {
+        return false;
     }
 }
 
@@ -137,6 +146,22 @@ it('fills nothing from a grouped lens row, whose key names no order', function (
     })->withUriKey('note')->formDefaults(fn () => throw new \RuntimeException('formDefaults ran on a lens row.'))];
 
     $json = $this->getJson("/lathe/api/resources/defaults-orders/lenses/defaults-totals/actions/note/form?count=1&resourceId={$customer->getKey()}")->assertOk()->json();
+
+    expect(openValues($json))->toBe(['note' => null]);
+});
+
+it('never asks formDefaults about a record the user may not view', function () {
+    Gate::policy(OrderModel::class, HiddenOrderPolicy::class);
+    $order = OrderModel::query()->orderBy('id')->firstOrFail();
+    DefaultsOrders::$declared = [(new class extends Action
+    {
+        public function fields(LatheRequest $request): array
+        {
+            return [Field::text('Note')];
+        }
+    })->withUriKey('note')->formDefaults(fn () => throw new \RuntimeException('formDefaults read a record the user may not view.'))];
+
+    $json = $this->getJson("/lathe/api/resources/defaults-orders/actions/note/form?count=1&resourceId={$order->getKey()}")->assertOk()->json();
 
     expect(openValues($json))->toBe(['note' => null]);
 });

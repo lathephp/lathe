@@ -4,7 +4,6 @@ namespace Lathe\Http\Controllers\Resources;
 
 use Illuminate\Http\JsonResponse;
 use Lathe\Actions\ActionMenu;
-use Lathe\Actions\Step;
 use Lathe\Auth\ResourceAuthorization;
 use Lathe\Field\Field;
 use Lathe\Field\FieldCollection;
@@ -71,12 +70,10 @@ class ActionController
             }
         }
 
-        $shown = array_map(fn (Field $field) => $field->attribute(), array_values($fields->all()));
-        // Each step names the shown fields it holds; a step whose fields are all hidden drops out.
-        $steps = array_values(array_filter(array_map(fn (Step $step) => [
-            'label' => $step->label(),
-            'fields' => array_values(array_intersect(array_map(fn (mixed $field) => $field instanceof Field ? $field->attribute() : null, $step->getFields()), $shown)),
-        ], $found->steps($request)), fn (array $step) => $step['fields'] !== []));
+        $steps = array_map(fn (array $step) => [
+            'label' => $step['label'],
+            'fields' => array_map(fn (Field $field) => $field->attribute(), $step['fields']),
+        ], $found->shownSteps($request));
 
         $values = [];
 

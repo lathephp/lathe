@@ -42,14 +42,12 @@ class ActionRunController
     public function check(LatheRequest $request, ResourceAuthorization $authorization, ActionFieldValidator $validator): Response
     {
         $action = $this->action($request, $authorization);
-        $steps = $action->steps($request);
+        // Numbered as the form numbers them: the steps the user sees.
+        $steps = $action->shownSteps($request);
         $request->validate(['step' => ['required', 'integer', 'min:0', 'max:'.(count($steps) - 1)]]);
         $step = $steps[$request->integer('step')];
 
-        $validator->validate($request, $action, array_values(array_map(
-            fn (Field $field) => $field->attribute(),
-            array_filter($step->getFields(), fn (mixed $field) => $field instanceof Field),
-        )));
+        $validator->validate($request, $action, array_map(fn (Field $field) => $field->attribute(), $step['fields']));
 
         return new Response(status: 204);
     }

@@ -8,13 +8,35 @@ use Lathe\Actions\Action;
 use Lathe\Actions\Step;
 use Lathe\Field\Field;
 use Lathe\Http\Requests\LatheRequest;
+use Lathe\Lathe;
+use Lathe\Resources\ResourceDefinition;
 use Lathe\Testing\LatheTest;
+use Workbench\App\Lathe\Resources\Order as OrderResource;
 use Workbench\App\Models\Order;
 use Workbench\App\Models\User;
 use Workbench\Database\Seeders\DemoSeeder;
 
+/** Orders under another key, with the actions a test declares. */
+class StepsOrders extends OrderResource
+{
+    /** @var list<Action> */
+    public static array $declared = [];
+
+    protected function configure(ResourceDefinition $definition): ResourceDefinition
+    {
+        return parent::configure($definition)->canonical(false);
+    }
+
+    public function actions(LatheRequest $request): array
+    {
+        return static::$declared;
+    }
+}
+
 beforeEach(function () {
     $this->artisan('migrate')->assertSuccessful();
+    Lathe::registerResources(StepsOrders::class);
+    StepsOrders::$declared = [];
     $this->seed(DemoSeeder::class);
     Gate::define('viewLathe', fn () => true);
     $this->actingAs(User::where('email', 'admin@lathephp.com')->firstOrFail());
@@ -115,4 +137,24 @@ it('opens the modal for an action that declares only steps', function () {
     $json = $this->getJson('/lathe/api/resources/orders/actions?display=index')->assertOk()->json();
 
     expect(collect($json['actions'])->firstWhere('uriKey', 'ship-with-tracking'))->toMatchArray(['withoutConfirmation' => false]);
+});
+
+it('numbers the steps the user sees, so Next checks the step on screen', function () {
+    StepsOrders::$declared = [(new class extends Action
+    {
+        public function steps(LatheRequest $request): array
+        {
+            return [
+                Step::make('Approval')->fields([Field::text('Approver')->canSee(fn () => false)]),
+                Step::make('Carrier')->fields([Field::text('Tracking number')->required()]),
+            ];
+        }
+    })->withUriKey('gated')];
+
+    $json = $this->getJson('/lathe/api/resources/steps-orders/actions/gated/form?count=1')->assertOk()->json();
+
+    expect(array_column($json['steps'], 'label'))->toBe(['Carrier']);
+    $this->postJson('/lathe/api/resources/steps-orders/action/check', ['action' => 'gated', 'selection' => ['mode' => 'ids', 'ids' => [1]], 'fields' => [], 'step' => 0])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['tracking_number']);
 });
