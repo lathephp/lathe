@@ -17,7 +17,7 @@ it('names only the watched attributes that moved, whatever else changed in the s
     { key: 'shipped_on', attribute: 'shipped_on' },
     { key: 'delivery_by', attribute: 'delivery_by', dependsOn: ['shipped_on'] },
   ] as FormFieldData[];
-  const { rerender } = renderHook(({ values }) => useDependentFields({ request: build, fields, values, dirty: new Set(), apply: () => undefined }), {
+  const { rerender } = renderHook(({ values }: { values: Record<string, unknown> }) => useDependentFields({ request: build, fields, values, dirty: new Set(), apply: () => undefined }), {
     initialProps: { values: { tracking_number: '', shipped_on: null, delivery_by: null } },
   });
 
