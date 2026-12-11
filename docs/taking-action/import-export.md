@@ -152,8 +152,8 @@ public function actions(LatheRequest $request): array
 
 ### The four steps
 
-1. **Upload.** The user picks a CSV or XLSX file. It uploads in chunks, up to `imports.max_file_size_mb` (50 MB). Lathe reads only the header and five preview rows. Other file types are refused. An empty file shows "The file is empty and has no headers."
-2. **Map.** The modal lists each header with a menu of your columns. Lathe pre-selects the best match. The user can pick **Skip** for a header. Continue stays off while a column with a `required` rule has no header.
+1. **Upload.** The user picks a CSV or XLSX file. It uploads in chunks, up to `imports.max_file_size_mb` (50 MB). Lathe reads only the header and five preview rows. Other file types are refused. An empty file shows "The file is empty and has no headers." When a column has an `example()`, this step also offers **Download sample CSV**.
+2. **Map.** The modal lists each header with a menu of your columns. Lathe pre-selects the best match. The user can pick **Skip** for a header. While a column with `requiredMapping()` or a `required` rule has no header, the modal reads "Map a CSV column to SKU" for each one and Continue stays off. A run sent without such a column answers 422.
 3. **Check.** The button names how many rows the file holds, such as "Check 2,400 rows". A dry run reads the whole file, validates it, and writes nothing. It reports how many rows would be created, updated, skipped or fail, shows the first 20 errors, and links a CSV of the failed rows.
 4. **Import.** The same job runs for real. It always runs in the queue, so it needs a queue worker. See [Deployment](../getting-started/deployment.md).
 
@@ -170,6 +170,15 @@ ImportColumn::make('email_address')->label('Email')
 ```
 
 The label defaults to the headline of the name. The mapping step matches headers to columns by name first, then by label, with a small tolerance for typos. A column the file lacks is absent from the row and is never written as `null`. `ignoreAutoMapping()` keeps a column out of the automatic match, so the user must map it.
+
+#### Required mapping and the sample file
+
+```php
+ImportColumn::make('sku')->label('SKU')->requiredMapping()->example('LAMP-01')
+```
+
+- `requiredMapping(bool $required = true)` makes the user map a header to the column before the import goes on. A column with a `required` rule needs a header too.
+- `example(string|int|float $value)` sets the column's value in the sample file. When any column has one, the upload step offers **Download sample CSV**: a header line of the column names, then one row of the examples. A column without an example leaves its cell empty. The file is named after the Resource, such as `products-sample.csv`, or `import-sample.csv` without one.
 
 #### Rules and messages
 
@@ -214,6 +223,7 @@ ImportColumn::make('status')->castUsing(fn ($value) => strtolower($value) === 'y
 | `numeric(?int $decimalPlaces)` | Keeps digits, `.` and `-`, so a currency symbol and a thousands separator fall away. A whole number becomes an integer. A cell with no digits becomes `null`. |
 | `date(?string $format)` | Parses the cell as a date in the user's time zone and stores it in the app's time zone, as a form does. A column the model casts to `date` keeps the cell's calendar day, so `2026-03-08` stores March 8 in any zone. Without a format Lathe guesses. A cell that does not parse, or names a day the calendar does not have such as `2026-02-30`, fails the row with "Invalid date". |
 | `relationship($name, $resolveBy = 'id')` | Looks up the related record by that column and stores its key. A cell with no match becomes `null`, and your rules decide whether that is an error. Lathe does one lookup per chunk. |
+| `array(string $separator = ',')` | Splits the cell on the separator into a list, trims each part and drops empty ones: `red, blue` becomes `['red', 'blue']` and an empty cell `[]`, even on a nullable column. It replaces the other casts; `castUsing` gets the list. |
 | `castUsing(Closure)` | Runs your closure on the cleaned value, after any other cast. |
 
 Before every cast, Lathe removes a byte-order mark, trims the text and makes line endings consistent.
