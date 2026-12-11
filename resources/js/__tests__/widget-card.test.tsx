@@ -418,6 +418,13 @@ describe('the card', () => {
     expect(header('trend')).not.toContain('max-md:flex-col');
   });
 
+  it('keeps a value card header on one row on a dashboard with no range, where the ⋯ menu shares it', () => {
+    answer(() => 1);
+    render(<WidgetGrid widgets={[descriptor('revenue', { ranges: [{ value: 30, label: '30 Days' }] })]} valueUrl="/lathe/api/dashboards/main/widgets" menus />);
+
+    expect(within(card('revenue')).getByRole('combobox', { name: 'Range' }).closest('div.justify-between')?.className.split(' ')).not.toContain('max-md:flex-col');
+  });
+
   it('shows the help text in a tooltip helpWidth px wide', () => {
     answer(() => 1);
     renderDashboard([descriptor('orders', { help: 'Paid orders only.' }), descriptor('revenue', { help: 'Net.', helpWidth: 400 })]);

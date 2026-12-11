@@ -166,12 +166,13 @@ export function WidgetCard({ widget, url, params, register, range: hostRange, me
       {refreshing && <span aria-hidden="true" className="absolute start-0 top-0 h-0.5 w-[55%] rounded-ss-[inherit] bg-brand" />}
       {edit ?? (
         // The row wraps, so a range select drops below a title too wide to share its row, rather than cutting a word.
-        // Two across on a phone, a value card's select always sits under its title, so cards side by side match.
+        // Two across on a phone, a value card's select always sits under its title, so cards side by side match;
+        // a card with the ⋯ menu keeps one row, so the menu stays beside the title.
         <div
           className={cn(
             'flex min-h-[18px] flex-wrap items-center justify-between gap-2',
             flush && 'px-3 md:px-5',
-            compact && widget.columns <= 4 && picker && 'max-md:flex-col max-md:items-start',
+            compact && widget.columns <= 4 && picker && !menu &&'max-md:flex-col max-md:items-start',
           )}
         >
           <div className="flex min-w-0 items-center gap-1">
