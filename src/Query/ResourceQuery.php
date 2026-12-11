@@ -1130,8 +1130,15 @@ class ResourceQuery
         $group = $active['group'];
         $model = $query->getModel();
         $name = $group->relation();
+        $order = $group->getOrderUsing();
 
         if ($name === null) {
+            if ($order !== null) {
+                $order($query, $active['direction']);
+
+                return [[], []];
+            }
+
             return [[], [$model->qualifyColumn($group->column()) => $active['direction']]];
         }
 
@@ -1140,6 +1147,12 @@ class ResourceQuery
         // The header reads the related value from each row, so the relation loads with the page.
         $query->leftJoin($relation->getRelated()->getTable(), $relation->getQualifiedForeignKeyName(), '=', $relation->getQualifiedOwnerKeyName())
             ->with($name);
+
+        if ($order !== null) {
+            $order($query, $active['direction']);
+
+            return [[$name], []];
+        }
 
         return [[$name], [$relation->getRelated()->qualifyColumn($group->attribute()) => $active['direction']]];
     }

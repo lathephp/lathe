@@ -6,6 +6,7 @@ use BackedEnum;
 use Carbon\CarbonImmutable;
 use Closure;
 use DateTimeInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Lathe\Field\DateField;
@@ -27,6 +28,9 @@ class Group
 
     /** @var 'asc'|'desc' */
     protected string $direction = 'asc';
+
+    /** @var (Closure(Builder<Model>, 'asc'|'desc'): mixed)|null */
+    protected ?Closure $order = null;
 
     protected ?Closure $title = null;
 
@@ -85,6 +89,19 @@ class Group
     public function orderDirection(string $direction): static
     {
         $this->direction = $direction;
+
+        return $this;
+    }
+
+    /**
+     * Orders the groups itself, in place of the column's order: it gets the query and the
+     * direction, asc or desc, and adds its own order by.
+     *
+     * @param  Closure(Builder<Model>, 'asc'|'desc'): mixed  $order
+     */
+    public function orderUsing(Closure $order): static
+    {
+        $this->order = $order;
 
         return $this;
     }
@@ -176,6 +193,14 @@ class Group
     public function getOrderDirection(): string
     {
         return $this->direction;
+    }
+
+    /**
+     * @return (Closure(Builder<Model>, 'asc'|'desc'): mixed)|null
+     */
+    public function getOrderUsing(): ?Closure
+    {
+        return $this->order;
     }
 
     public function timezone(): string

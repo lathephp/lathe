@@ -2420,6 +2420,7 @@ Lathe\Filters\RelationFilter::options(Lathe\Http\Requests\LatheRequest $request)
 Lathe\Filters\RelationFilter::relatedQuery(Lathe\Http\Requests\LatheRequest $request): ?Lathe\Query\ResourceQuery  [protected]
 Lathe\Filters\RelationFilter::searchOptions(Lathe\Http\Requests\LatheRequest $request, string $term, int $page, int $perPage): array
 Lathe\Groups\Group::?Closure $description  [protected]
+Lathe\Groups\Group::?Closure $order  [protected]
 Lathe\Groups\Group::?Closure $title  [protected]
 Lathe\Groups\Group::?string $id  [protected]
 Lathe\Groups\Group::?string $label  [protected]
@@ -2437,6 +2438,7 @@ Lathe\Groups\Group::description(Closure $description): static
 Lathe\Groups\Group::descriptionFor(Illuminate\Database\Eloquent\Model $model): ?string
 Lathe\Groups\Group::getLabel(): string
 Lathe\Groups\Group::getOrderDirection(): string
+Lathe\Groups\Group::getOrderUsing(): ?Closure
 Lathe\Groups\Group::id(): string
 Lathe\Groups\Group::isCollapsible(): bool
 Lathe\Groups\Group::isDate(): bool
@@ -2445,6 +2447,7 @@ Lathe\Groups\Group::label(string $label): static
 Lathe\Groups\Group::make(string $column, ?string $id = NULL): static  [static]
 Lathe\Groups\Group::normalizeKey(mixed $value): string
 Lathe\Groups\Group::orderDirection(string $direction): static
+Lathe\Groups\Group::orderUsing(Closure $order): static
 Lathe\Groups\Group::owner(Illuminate\Database\Eloquent\Model $model): Illuminate\Database\Eloquent\Model  [protected]
 Lathe\Groups\Group::relation(): ?string
 Lathe\Groups\Group::string $column  [protected]

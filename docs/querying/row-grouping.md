@@ -119,6 +119,18 @@ Group::make('created_at')->date()->orderDirection('desc')
 
 The menu lists each group twice, as ascending and as descending. The choice appears in the URL as `?group=status:desc`.
 
+A group sorts by its column's values, so statuses read A to Z. `orderUsing()` puts the groups in another order: it gets the query and the direction, `asc` or `desc`, and adds its own order. Within each group the rows keep the list's sort.
+
+```php
+use Illuminate\Database\Eloquent\Builder;
+
+Group::make('status')->orderUsing(fn (Builder $query, string $direction) => $query->orderByRaw(
+    "case orders.status when 'pending' then 1 when 'paid' then 2 when 'shipped' then 3 else 4 end ".($direction === 'desc' ? 'desc' : 'asc'),
+))
+```
+
+Ascending reads Pending, Paid, Shipped, Cancelled, and descending reverses it.
+
 ## Subtotals
 
 Grouping works with [column summaries](../your-first-resource/column-summaries.md). When a field declares a summary, every group gets a subtotal row, and the table footer still shows the total of all rows. No extra setup is needed:

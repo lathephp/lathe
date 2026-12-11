@@ -202,8 +202,8 @@ it('heads a group on a field with options by the option label, keyed by the raw 
     actAsGroupAdmin();
     $rows = collect($this->getJson('/lathe/api/resources/orders?group=status&sort=number')->assertOk()->json('table.rows'));
 
-    expect($rows->pluck('group.title')->all())->toBe(['Status: Cancelled', 'Status: Paid', 'Status: Pending', 'Status: Shipped'])
-        ->and($rows->pluck('group.key')->all())->toBe(['cancelled', 'paid', 'pending', 'shipped']);
+    expect($rows->pluck('group.title')->all())->toBe(['Status: Pending', 'Status: Paid', 'Status: Shipped', 'Status: Cancelled'])
+        ->and($rows->pluck('group.key')->all())->toBe(['pending', 'paid', 'shipped', 'cancelled']);
 });
 
 it('heads a group on a field with options hidden from the index by its label', function () {
@@ -236,17 +236,20 @@ it('lets titleUsing win over the option label', function () {
     expect($payload['table']['rows'][0]['group'])->toBe(['key' => 'paid', 'title' => 'Status: PAID!', 'description' => null]);
 });
 
+/** Orders' Status group order, the order an order moves through. */
+const ORDER_STATUS_RANK = "case status when 'pending' then 1 when 'paid' then 2 when 'shipped' then 3 else 4 end";
+
 it('orders by status descending, then the sort, under "Status: paid" headers with one subtotal query', function () {
     app(DemoSeeder::class)->forOrders(40)->run();
     actAsGroupAdmin();
 
     $json = $this->getJson('/lathe/api/resources/orders?group=status:desc&sort=-total_cents&per_page=50')->assertOk()->json();
     $rows = collect($json['table']['rows']);
-    $expected = DB::table('orders')->orderByDesc('status')->orderByDesc('total_cents')->orderByDesc('id')->pluck('id')->all();
+    $expected = DB::table('orders')->orderByRaw(ORDER_STATUS_RANK.' desc')->orderByDesc('total_cents')->orderByDesc('id')->pluck('id')->all();
 
     expect($rows->pluck('id')->all())->toBe($expected)
-        ->and($rows->pluck('group.title')->unique()->values()->all())->toBe(['Status: Shipped', 'Status: Pending', 'Status: Paid', 'Status: Cancelled'])
-        ->and($rows->pluck('group.key')->unique()->values()->all())->toBe(['shipped', 'pending', 'paid', 'cancelled'])
+        ->and($rows->pluck('group.title')->unique()->values()->all())->toBe(['Status: Cancelled', 'Status: Shipped', 'Status: Paid', 'Status: Pending'])
+        ->and($rows->pluck('group.key')->unique()->values()->all())->toBe(['cancelled', 'shipped', 'paid', 'pending'])
         ->and($json['groups'])->toBe([
             'available' => [['id' => 'status', 'label' => 'Status'], ['id' => 'placed', 'label' => 'Placed']],
             'active' => ['id' => 'status', 'direction' => 'desc', 'collapsible' => true],
@@ -265,6 +268,46 @@ it('orders by status descending, then the sort, under "Status: paid" headers wit
         ->and(array_filter($queries, fn (array $query) => str_contains($query['sql'], 'group by')))->toHaveCount(1);
 });
 
+it("orders Orders' Status groups Pending, Paid, Shipped, Cancelled, each newest Placed first", function () {
+    app(DemoSeeder::class)->forOrders(40)->run();
+    actAsGroupAdmin();
+
+    $json = $this->getJson('/lathe/api/resources/orders?group=status:asc&per_page=50')->assertOk()->json();
+    $rows = collect($json['table']['rows']);
+    $expected = DB::table('orders')->orderByRaw(ORDER_STATUS_RANK.' asc')->orderByDesc('placed_at')->orderByDesc('id')->pluck('id')->all();
+
+    expect($rows->pluck('group.key')->unique()->values()->all())->toBe(['pending', 'paid', 'shipped', 'cancelled'])
+        ->and($rows->pluck('id')->all())->toBe($expected);
+
+    $summaries = $this->get('/lathe/resources/orders?group=status:asc&per_page=50', groupPartial())->assertOk()->json('props.summaries');
+    $pending = $rows->where('group.key', 'pending')->pluck('id')->all();
+
+    expect($summaries['groups']['pending'])->toBe(['total_cents' => [['label' => 'Revenue', 'value' => groupCents((int) DB::table('orders')->whereIn('id', $pending)->sum('total_cents'))]]]);
+});
+
+it('hands orderUsing the query and the direction, and keeps the join of a relation group', function () {
+    app(DemoSeeder::class)->forOrders(10)->run();
+    $resource = new class extends OrderResource
+    {
+        /** @var list<string> */
+        public static array $seen = [];
+
+        public function groups(LatheRequest $request): array
+        {
+            return [Group::make('customer.country')->orderUsing(function ($query, string $direction) {
+                self::$seen[] = $direction;
+                $query->orderBy('customers.name', $direction);
+            })];
+        }
+    };
+
+    $sql = groupQueriesDuring(fn () => (new ResourceQuery($resource, groupRequest(['group' => 'customer.country:desc'])))->rows())[0]['sql'];
+
+    expect($resource::$seen)->toBe(['desc'])
+        ->and($sql)->toContain('left join customers on orders.customer_id = customers.id')
+        ->and($sql)->toContain('order by customers.name desc, orders.placed_at desc, orders.id desc');
+});
+
 it('limits the subtotal query to the group keys on the page', function () {
     $this->seed(DemoSeeder::class);
     actAsGroupAdmin();
@@ -276,10 +319,11 @@ it('limits the subtotal query to the group keys on the page', function () {
     });
     $grouped = array_values(array_filter($queries, fn (array $query) => str_contains($query['sql'], 'group by')));
 
-    expect(array_keys($summaries['groups']))->toBe(['shipped'])
-        ->and($summaries['groups']['shipped']['total_cents'][0]['value'])->toBe(groupCents((int) DB::table('orders')->where('status', 'shipped')->sum('total_cents')))
+    // Status descending opens on the cancelled orders, which fill the first page.
+    expect(array_keys($summaries['groups']))->toBe(['cancelled'])
+        ->and($summaries['groups']['cancelled']['total_cents'][0]['value'])->toBe(groupCents((int) DB::table('orders')->where('status', 'cancelled')->sum('total_cents')))
         ->and($grouped)->toHaveCount(1)
-        ->and($grouped[0]['bindings'])->toBe(['shipped']);
+        ->and($grouped[0]['bindings'])->toBe(['cancelled']);
 });
 
 it('lets group=_none override the default group', function () {
@@ -289,7 +333,7 @@ it('lets group=_none override the default group', function () {
     $none = new ResourceQuery(DefaultGroupedOrders::make(), groupRequest(['group' => '_none']));
 
     expect($default->activeGroup()['group']->id())->toBe('status')
-        ->and($default->rows()->first()?->getAttribute('status'))->toBe('cancelled')
+        ->and($default->rows()->first()?->getAttribute('status'))->toBe('pending')
         ->and($none->activeGroup())->toBeNull()
         ->and($none->rows()->first()?->getKey())->toBe(DB::table('orders')->max('id'));
 });

@@ -175,7 +175,10 @@ class Order extends Resource
     public function groups(LatheRequest $request): array
     {
         return [
-            Group::make('status')->titlePrefixedWithLabel()->collapsible(),
+            // In the order an order moves through, not A to Z.
+            Group::make('status')->titlePrefixedWithLabel()->collapsible()->orderUsing(
+                fn (Builder $query, string $direction) => $query->orderByRaw("case orders.status when 'pending' then 1 when 'paid' then 2 when 'shipped' then 3 else 4 end ".($direction === 'desc' ? 'desc' : 'asc')),
+            ),
             Group::make('placed_at', 'placed')->date(),
         ];
     }
