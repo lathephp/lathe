@@ -567,9 +567,9 @@ $result = AggregateQuery::for(Order::class)
 
 Inside a widget, call `$this->aggregateQuery(Model::class)` in place of `AggregateQuery::for()`. It applies the Resource's row scope and tells the cache which tables the card reads.
 
-## Follow the index filters
+## Follow the index view
 
-A widget on a Resource index can follow the filters the user has set. Call `applyFilters()` on your query inside `calculate()`, and add `refreshWhenFiltersChange()` so the card reloads when a filter changes:
+A widget on a Resource index can follow the list the user sees: its filters, its active tab and its search. Call `applyFilters()` on your query inside `calculate()`, and add `refreshWhenFiltersChange()` so the card reloads when a filter changes:
 
 ```php
 #[RefreshWhenFiltersChange]
@@ -582,7 +582,7 @@ class FilteredOrders extends ValueWidget
 }
 ```
 
-`applyFilters()` reads the same `filter[key]` values the index uses. On a dashboard it changes nothing.
+`applyFilters()` reads the same `filter[key]`, `tab` and `q` values the index uses, and applies the tab, then the search, then the filters, as the list does. The card caches each tab and search apart. On a lens card it applies the filters only, and on a dashboard it changes nothing.
 
 ## What you see
 

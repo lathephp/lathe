@@ -25,6 +25,7 @@ All notable changes to Lathe are listed here. The format follows [Keep a Changel
 
 ### Changed
 
+- `[api]` `Widget::applyFilters()` on a Resource index card follows the list's active tab and search as well as its filters, and the card's cache key adds the tab and search, so each tab and search caches apart. The index sends its `tab` and `q` to its cards; lens cards still follow filters only, and a dashboard card is unchanged. Orders' Revenue card calls it.
 - `[api]` A field whose attribute reads through a relation, such as `customer.email`, keys its cell, column and summary by the whole attribute, where it used the relation's name (`customer`), which a belongsTo column of the same relation also used. The inline save URL encodes the key.
 - An inline save sends the list's search, filters, tab, page and group as its query, so the row's closures that read `$request` give the cells the list drew: Orders grouped by Placed keeps each Placed cell at its time after a Status save. The record the save finds is the same as before.
 - A list's columns keep the widths they had when an inline editor first opened, through the save and a reload that takes the row off, where the editor, the saved value and the rows that rose each resized them; another page, sort, filter or column set, or a new table width, lays them out again.

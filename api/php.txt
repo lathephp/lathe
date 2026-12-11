@@ -4662,6 +4662,7 @@ Lathe\Widgets\ValueWidget::ranges(): array
 Lathe\Widgets\ValueWidget::resolve(Lathe\Http\Requests\LatheRequest $request): mixed
 Lathe\Widgets\ValueWidget::string|int|null $defaultRange  [protected]
 Lathe\Widgets\ValueWidget::sum(Lathe\Http\Requests\LatheRequest $request, Illuminate\Database\Eloquent\Builder|Illuminate\Database\Eloquent\Model|string $model, Illuminate\Contracts\Database\Query\Expression|string $column, ?string $dateColumn = NULL): Lathe\Widgets\Results\ValueResult  [protected]
+Lathe\Widgets\Widget::?Closure $listView  [protected]
 Lathe\Widgets\Widget::?Closure $resourceScope  [protected]
 Lathe\Widgets\Widget::?Closure $seeCallback  [protected]
 Lathe\Widgets\Widget::?Lathe\Resources\Resource $filterHost  [protected]
