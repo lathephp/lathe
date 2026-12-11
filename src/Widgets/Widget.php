@@ -259,8 +259,8 @@ abstract class Widget
 
     /**
      * The request's filters, the same filter[key] values the index reads, applied to a query
-     * over the host's model. On a Resource card it follows the whole list view, the active
-     * tab and the search as well, so a card agrees with the rows below it. A calculate()
+     * over the host's model. On a Resource card a query over the host's model follows the whole
+     * list view, the active tab and the search as well, so a card agrees with the rows below it. A calculate()
      * that should follow the index calls it. It changes nothing on a dashboard, where
      * nothing is bound.
      *
@@ -269,7 +269,8 @@ abstract class Widget
      */
     public function applyFilters(LatheRequest $request, Builder $query): Builder
     {
-        if ($this->listView !== null) {
+        // The tab and search name the host's columns, so a query over another model keeps to the filters.
+        if ($this->listView !== null && $query->getModel()::class === $this->resourceScopeModel) {
             return ($this->listView)($query);
         }
 

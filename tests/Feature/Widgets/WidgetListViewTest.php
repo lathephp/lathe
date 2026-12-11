@@ -1,6 +1,11 @@
 <?php
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Lathe\Http\Requests\LatheRequest;
+use Workbench\App\Lathe\Widgets\Revenue;
+use Workbench\App\Models\Customer;
+use Workbench\App\Models\Order;
 use Workbench\App\Models\User;
 
 beforeEach(function () {
@@ -51,4 +56,12 @@ it('reads the same figure on the Sales dashboard with or without a tab or search
 
     expect(revenueAt($sales, '&tab=pending&q=ORD-1001'))->toEqual(revenueAt($sales))
         ->and(revenueAt($sales))->toEqual(25.0);
+});
+
+it('applies the list view only to a query over the host model', function () {
+    $widget = Revenue::make()
+        ->withResourceScope(Order::class, fn (Builder $query) => $query)
+        ->withListView(fn (Builder $query) => throw new LogicException('The list view ran on a query over another model.'));
+
+    expect($widget->applyFilters(LatheRequest::create('/lathe/resources/orders?tab=pending'), Customer::query())->count())->toBe(1);
 });
