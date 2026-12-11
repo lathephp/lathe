@@ -101,7 +101,7 @@ function panelRadiusSteps(iterable $files, array $allowed = []): array
 
     foreach ($files as $path => $contents) {
         foreach (explode("\n", $contents) as $number => $line) {
-            preg_match_all('/(?<![\w-])(?:[^\s\'"`]+:)?rounded(?:-[a-z]{1,2})?(?:-(?:xs|sm|md|lg|xl|[234]xl|full|\[[^\]]+\]))?(?![\w(-])/', $line, $matches);
+            preg_match_all('/(?<![\w-])(?:[^\s\'"`]+:)?rounded(?:-[a-z]{1,2})?(?:-(?:xs|sm|md|lg|xl|[234]xl|full|\[[^\]]+\]|\((?!--lathe-[a-z]+-radius\))[^)]*\)))?(?![\w(-])/', $line, $matches);
 
             foreach ($matches[0] as $utility) {
                 $reasons = array_filter($allowed[$path] ?? [], fn (string $reason, string $markup) => str_contains($line, $markup), ARRAY_FILTER_USE_BOTH);
@@ -163,6 +163,8 @@ it('finds a fixed radius however it is written', function (string $line) {
     "'rounded-t-2xl'",
     "'md:rounded-full'",
     "'h-5 rounded-[6px]!'",
+    "'rounded-(--radius-md)'",
+    "'rounded-e-(--radius-lg)'",
 ]);
 
 it('leaves the style radius and a square alone', function (string $line) {
