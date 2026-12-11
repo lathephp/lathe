@@ -856,6 +856,17 @@
     @apply h-[30px] gap-1.5 border-transparent bg-transparent px-2.5 text-[13px] font-medium text-muted-foreground shadow-none hover:bg-accent focus-visible:border-ring aria-expanded:bg-accent;
   }
 
+  /* Group rings as the Filter button beside it does. Six styles ring a select as they ring a
+     button; nova rings a field with 1 px and a button with its offset ring, and sera rings a
+     select with its border alone, so these two take their button's ring here, in the toolbar only. */
+  .style-nova .lathe-group {
+    @apply focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+  }
+
+  .style-sera .lathe-group {
+    @apply focus-visible:ring-2 focus-visible:ring-focus/30;
+  }
+
   .lathe-group > svg {
     @apply hidden;
   }
