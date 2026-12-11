@@ -31,7 +31,8 @@ interface Options {
   tabCounts?: Record<string, unknown>;
   /** Which developer tabs load their badge with the counts. */
   deferred?: string[];
-  lenses?: { uriKey: string; name: string }[];
+  lenses?: { uriKey: string; name: string; grouped?: true }[];
+  lens?: { uriKey: string; name: string; grouped?: true };
 }
 
 function renderOrders(options: Options = {}) {
@@ -59,6 +60,7 @@ function renderOrders(options: Options = {}) {
       activeSaved: null,
     },
     lenses: options.lenses ?? [],
+    lens: options.lens ?? null,
   };
 
   if (options.tabCounts !== undefined) {
@@ -205,6 +207,32 @@ describe('views rail', () => {
     fireEvent.click(within(rail()).getByRole('button', { name: 'All' }));
 
     expect((visit.mock.calls[0]?.[1] as { data: Record<string, unknown> }).data).toEqual({ filter: { status: 'paid' } });
+  });
+
+  it('keeps a grouped lens on a tab pick, with the tab and the lens both current', () => {
+    const visit = vi.spyOn(router, 'visit').mockImplementation(() => undefined);
+    const totals = { uriKey: 'customer-totals', name: 'Customer Totals', grouped: true as const };
+    renderOrders({ url: '/lathe/resources/orders/lens/customer-totals?tab=pending', lens: totals, lenses: [totals] });
+
+    expect(within(rail()).getByRole('button', { name: 'Pending' }).getAttribute('aria-current')).toBe('page');
+    expect(within(rail()).getByRole('link', { name: 'Customer Totals' }).getAttribute('aria-current')).toBe('page');
+
+    fireEvent.click(rail().querySelector('[data-tab="paid"]') as HTMLElement);
+
+    expect(visit.mock.calls[0]?.[0]).toEqual(expect.stringContaining('/lathe/resources/orders/lens/customer-totals'));
+    expect((visit.mock.calls[0]?.[1] as { data: Record<string, unknown> }).data).toEqual({ tab: 'paid' });
+  });
+
+  it('leaves a lens of records for the Resource on a tab pick', () => {
+    const visit = vi.spyOn(router, 'visit').mockImplementation(() => undefined);
+    const pending = { uriKey: 'pending-orders', name: 'Pending Orders' };
+    renderOrders({ url: '/lathe/resources/orders/lens/pending-orders', lens: pending, lenses: [pending] });
+
+    expect(within(rail()).getByRole('button', { name: 'Pending' }).getAttribute('aria-current')).toBeNull();
+
+    fireEvent.click(rail().querySelector('[data-tab="paid"]') as HTMLElement);
+
+    expect(visit.mock.calls[0]?.[0]).toEqual(expect.stringMatching(/\/lathe\/resources\/orders(\?|$)/));
   });
 
   it('opens a saved tab as saved, without the filters, search and sort on screen', () => {

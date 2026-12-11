@@ -56,7 +56,7 @@ class IndexPayload
      * The index, or with $lens that lens of the Resource: its rows, columns and filters, no tabs.
      *
      * @param  class-string<\Lathe\Resources\Resource>  $class
-     * @return array{resource: array<string, mixed>, table: array<string, mixed>, filters: array{available: list<array<string, mixed>>, applied: array<string, mixed>}, state: array<string, mixed>, tabs: array{items: list<array<string, mixed>>, active: string|null, saved: list<array<string, mixed>>, activeSaved: int|null}, groups: array{available: list<array{id: string, label: string}>, active: array{id: string, direction: 'asc'|'desc', collapsible: bool}|null}, lens: array{uriKey: string, name: string}|null, lenses: list<array{uriKey: string, name: string}>, actions: array{actions: list<array<string, mixed>>, pivotActions: list<array{name: string, actions: list<array<string, mixed>>}>, counts: array{sole: int, standalone: int, resource: int}}}
+     * @return array{resource: array<string, mixed>, table: array<string, mixed>, filters: array{available: list<array<string, mixed>>, applied: array<string, mixed>}, state: array<string, mixed>, tabs: array{items: list<array<string, mixed>>, active: string|null, saved: list<array<string, mixed>>, activeSaved: int|null}, groups: array{available: list<array{id: string, label: string}>, active: array{id: string, direction: 'asc'|'desc', collapsible: bool}|null}, lens: array{uriKey: string, name: string, grouped?: true}|null, lenses: list<array{uriKey: string, name: string, grouped?: true}>, actions: array{actions: list<array<string, mixed>>, pivotActions: list<array{name: string, actions: list<array<string, mixed>>}>, counts: array{sole: int, standalone: int, resource: int}}}
      */
     public function build(string $class, ?Lens $lens = null): array
     {
@@ -117,7 +117,8 @@ class IndexPayload
             // stay one click away; their sort keys are the Resource's, not the lens's.
             'tabs' => [
                 'items' => array_map(fn (Tab $tab) => $tab->toArray(), $query->tabs()),
-                'active' => $lens !== null ? null : $query->activeTabKey(),
+                // A grouped lens totals within the Resource's tabs, so its tab is current beside the lens.
+                'active' => $lens !== null && $grouped === null ? null : $query->activeTabKey(),
                 'saved' => $this->savedTabs($resource, $lens !== null ? $this->query($resource, null) : $query),
                 'activeSaved' => $lens !== null ? null : $this->activeSavedTab($resource),
             ],
@@ -466,11 +467,11 @@ class IndexPayload
     }
 
     /**
-     * @return array{uriKey: string, name: string}
+     * @return array{uriKey: string, name: string, grouped?: true}
      */
     protected function lensEntry(Lens $lens): array
     {
-        return ['uriKey' => $lens->uriKey(), 'name' => $lens->name()];
+        return ['uriKey' => $lens->uriKey(), 'name' => $lens->name(), ...($lens::rowKey() !== null ? ['grouped' => true] : [])];
     }
 
     /**

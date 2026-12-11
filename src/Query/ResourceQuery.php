@@ -196,7 +196,8 @@ class ResourceQuery
             $query = $this->applyHook($this->applyTrashed($query));
 
             // Tabs, filters and search are the index's view; a record lookup ignores them.
-            $this->scoped = $this->lens !== null ? $this->applyLens($query) : match ($this->context) {
+            // A grouped lens keeps the Resource's tabs, as a WHERE before its GROUP BY.
+            $this->scoped = $this->lens !== null ? $this->applyLens($this->groupedRowKey() !== null ? $this->applyTab($query) : $query) : match ($this->context) {
                 // A relation panel has no tabs of its own: the related index's tabs never narrow it.
                 QueryContext::Index => $this->relation !== null
                     ? $this->applyFilters($this->applySearch($query))
@@ -1154,6 +1155,12 @@ class ResourceQuery
     public function activeGroup(): ?array
     {
         $value = $this->request->query('group');
+
+        // Grouping by a record column fails under a grouped lens's GROUP BY, as the key tie-break did.
+        if ($this->groupedRowKey() !== null && $value !== null && $value !== '' && $value !== self::UNGROUPED) {
+            throw ValidationException::withMessages(['group' => 'A grouped lens does not group its rows.']);
+        }
+
         $value = $value === null || $value === '' ? $this->resource->definition()->getDefaultGroup() : $value;
 
         if ($this->lens !== null || $this->relation !== null || $this->context !== QueryContext::Index || $value === null || $value === self::UNGROUPED) {

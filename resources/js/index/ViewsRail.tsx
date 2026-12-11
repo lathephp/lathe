@@ -163,8 +163,9 @@ export function useViews({ resource, state, visit }: ViewsProps): Views | null {
   }
 
   const activeSaved = tabs?.activeSaved ?? null;
-  // On a lens no developer tab is current: the lens's own entry is.
-  const active = activeSaved === null && lens == null ? (tabs?.active ?? items[0]?.key) : null;
+  // On a lens no developer tab is current, the lens's own entry is; a grouped lens totals within the tabs, so its tab is too.
+  const inTabs = lens == null || lens.grouped === true;
+  const active = activeSaved === null && inTabs ? (tabs?.active ?? items[0]?.key) : null;
   const ids = saved.list.map((tab) => tab.id);
   const current = saved.list.find((tab) => tab.id === activeSaved)?.name ?? lens?.name ?? items.find((tab) => tab.key === active)?.name;
 
@@ -194,12 +195,12 @@ export function useViews({ resource, state, visit }: ViewsProps): Views | null {
     }
   }
 
-  // Choosing a view, or a dialog, from the Views menu closes it. From a lens, a tab or a saved view
-  // opens the Resource's own list.
+  // Choosing a view, or a dialog, from the Views menu closes it. From a lens, a saved view opens the
+  // Resource's own list, and so does a tab unless the lens is grouped.
   function choose(changes: IndexUrlState) {
     setOpen(false);
 
-    if (lens == null) {
+    if (lens == null || (lens.grouped === true && changes.saved_tab === undefined)) {
       visit(changes);
     } else {
       router.get(`${basePath}/resources/${resource.uriKey}`, Object.fromEntries(Object.entries(changes).filter(([, value]) => value !== undefined)));

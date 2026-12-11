@@ -35,6 +35,8 @@ export interface ColumnChoice {
 export interface LensEntry {
   uriKey: string;
   name: string;
+  /** A lens of grouped rows, which keeps the Resource's tabs. */
+  grouped?: true;
 }
 
 export interface Row {

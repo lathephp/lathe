@@ -148,3 +148,35 @@ it('caps the count of a lens with more groups than the cap', function () {
     expect($this->getJson('/lathe/api/resources/orders/lenses/customer-totals/count')->assertOk()->json())
         ->toMatchArray(['value' => 10000, 'capped' => true]);
 });
+
+it("totals only the active tab's orders, applied before the grouping", function () {
+    $ada = customerWithOrders('Ada', [1000, 1000], 'pending');
+    Order::create(['customer_id' => $ada->id, 'number' => 'ORD-9001', 'status' => 'paid', 'total_cents' => 500, 'placed_at' => now()]);
+
+    $json = $this->getJson('/lathe/api/resources/orders/lenses/customer-totals?tab=pending')->assertOk()->json();
+
+    expect($json['table']['rows'][0]['cells']['orders_count']['value'])->toEqual(2)
+        ->and($json['table']['rows'][0]['cells']['spent_cents']['value'])->toEqual('20.00')
+        ->and($json['tabs']['active'])->toBe('pending');
+});
+
+it('leaves a lens of records outside the tabs', function () {
+    customerWithOrders('Ada', [1000], 'pending');
+
+    expect($this->getJson('/lathe/api/resources/orders/lenses/pending-orders?tab=paid')->assertOk()->json('tabs.active'))->toBeNull();
+});
+
+it('offers no Group control on a grouped lens and refuses ?group=', function () {
+    customerWithOrders('Ada', [1000]);
+
+    expect($this->getJson('/lathe/api/resources/orders/lenses/customer-totals')->assertOk()->json('groups.available'))->toBe([]);
+
+    $this->getJson('/lathe/api/resources/orders/lenses/customer-totals?group=status')->assertStatus(422);
+    $this->get('/lathe/resources/orders/lens/customer-totals?group=status')->assertStatus(422);
+    $this->getJson('/lathe/api/resources/orders/lenses/pending-orders?group=status')->assertOk();
+});
+
+it('marks a grouped lens in the lens list', function () {
+    expect($this->getJson('/lathe/api/resources/orders/lenses/customer-totals')->assertOk()->json('lenses'))
+        ->toBe([['uriKey' => 'pending-orders', 'name' => 'Pending Orders'], ['uriKey' => 'customer-totals', 'name' => 'Customer Totals', 'grouped' => true]]);
+});

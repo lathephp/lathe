@@ -23,7 +23,7 @@ it('reads one record from its detail page as Inertia JSON', function () {
 it('lists the lenses the index page offers', function () {
     LatheTest::resource('orders')->lenses()
         ->assertOk()
-        ->assertJsonPath('props.lenses', [['uriKey' => 'pending-orders', 'name' => 'Pending Orders'], ['uriKey' => 'customer-totals', 'name' => 'Customer Totals']]);
+        ->assertJsonPath('props.lenses', [['uriKey' => 'pending-orders', 'name' => 'Pending Orders'], ['uriKey' => 'customer-totals', 'name' => 'Customer Totals', 'grouped' => true]]);
 });
 
 it('reads the filters of a Resource and of a lens', function () {
