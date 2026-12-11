@@ -44,6 +44,11 @@ class DateField extends Field implements FilterableField
         return $this->option('step', max(1, $step));
     }
 
+    protected function supportsInline(): bool
+    {
+        return true;
+    }
+
     public function resolve(object $record, ?string $attribute = null): mixed
     {
         if ($this->resolveCallback === null) {

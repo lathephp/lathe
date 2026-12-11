@@ -371,7 +371,7 @@
                 "sortable": true,
                 "sortKey": "placed_at",
                 "computed": false,
-                "inline": false,
+                "inline": true,
                 "visibleWhen": null,
                 "requiredWhen": null,
                 "readonlyWhen": null,
@@ -437,7 +437,8 @@
                     },
                     "placed_at": {
                         "value": "2026-01-12T08:15:00Z",
-                        "display": "2026-01-12T08:15:00Z"
+                        "display": "2026-01-12T08:15:00Z",
+                        "localValue": "2026-01-12T08:15"
                     }
                 },
                 "abilities": {
@@ -495,7 +496,8 @@
                     },
                     "placed_at": {
                         "value": "2026-01-10T14:00:00Z",
-                        "display": "2026-01-10T14:00:00Z"
+                        "display": "2026-01-10T14:00:00Z",
+                        "localValue": "2026-01-10T14:00"
                     }
                 },
                 "abilities": {

@@ -114,7 +114,7 @@ class Order extends Resource
                 // The list counts the items in its rows query (withCount() above); a saved row counts its own.
                 ->tooltip(fn (OrderModel $order) => trans_choice(':count item|:count items', $count = (int) ($order->items_count ?? $order->items()->count()), ['count' => $count])),
             // Grouped by Placed, the group header names the day, so each row shows only its time.
-            Field::dateTime('Placed', 'placed_at')->sortable()->displayUsing(
+            Field::dateTime('Placed', 'placed_at')->sortable()->required()->inline()->displayUsing(
                 // The group control writes the direction too, as in placed:desc.
                 fn (mixed $value, ?LatheRequest $request) => is_string($value) && $value !== '' && $request !== null && explode(':', $request->string('group')->toString())[0] === 'placed'
                     ? Carbon::parse($value)->setTimezone(app(Timezone::class)->forRequest($request))->format('H:i')

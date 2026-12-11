@@ -32,6 +32,11 @@ class ProductPolicy
         return true;
     }
 
+    public function inlineEdit(User $user, Product $product): bool
+    {
+        return true;
+    }
+
     /**
      * @param  array<int, int|string>  $ids
      */

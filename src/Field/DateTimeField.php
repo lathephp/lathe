@@ -51,6 +51,26 @@ class DateTimeField extends DateField implements FilterableField
         return $this->lifecycle->persist($model, $this->attribute, $value);
     }
 
+    /**
+     * An inline cell also carries the moment as wall time in the user's zone, so its picker
+     * opens on the user's day and a picked day keeps the record's time of day there.
+     */
+    public function indexCell(Model $model): array
+    {
+        $cell = parent::indexCell($model);
+        $request = Evaluator::currentRequest();
+
+        if (! $this->isInlineEditable($request)) {
+            return $cell;
+        }
+
+        $value = $this->resolve($model);
+        $moment = $value instanceof DateTimeInterface || (is_string($value) && $value !== '') ? Carbon::parse($value) : null;
+        $zone = $request === null ? app(Timezone::class)->storage() : app(Timezone::class)->forRequest($request);
+
+        return [...$cell, 'localValue' => $moment?->setTimezone($zone)->format(self::FORMAT)];
+    }
+
     public function schema(FieldContext $context, LatheRequest $request, ?Model $model = null): array
     {
         $value = $model === null ? $this->resolveDefaultValue($request) : $this->resolve($model);

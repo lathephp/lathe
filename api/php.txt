@@ -1540,10 +1540,12 @@ Lathe\Field\DateField::optionText(string $name): string  [protected]
 Lathe\Field\DateField::resolve(object $record, ?string $attribute = NULL): mixed
 Lathe\Field\DateField::step(int $step): static
 Lathe\Field\DateField::string $component  [protected]
+Lathe\Field\DateField::supportsInline(): bool  [protected]
 Lathe\Field\DateTimeField::FORMAT
 Lathe\Field\DateTimeField::assertCast(object $record): void  [protected]
 Lathe\Field\DateTimeField::fill(Lathe\Http\Requests\LatheRequest $request, object $model, ?string $requestAttribute = NULL): ?Closure
 Lathe\Field\DateTimeField::impliedRules(): array  [protected]
+Lathe\Field\DateTimeField::indexCell(Illuminate\Database\Eloquent\Model $model): array
 Lathe\Field\DateTimeField::resolve(object $record, ?string $attribute = NULL): mixed
 Lathe\Field\DateTimeField::schema(Lathe\Field\FieldContext $context, Lathe\Http\Requests\LatheRequest $request, ?Illuminate\Database\Eloquent\Model $model = NULL): array
 Lathe\Field\DateTimeField::string $component  [protected]

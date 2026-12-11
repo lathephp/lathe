@@ -274,7 +274,8 @@ class Field implements JsonSerializable
     }
 
     /**
-     * Edit the index cell in place. Only boolean, select, text, number and multi-select fields can;
+     * Edit the index cell in place. Only boolean, select, text, number, multi-select, date,
+     * date-time, belongsTo and morphTo fields can;
      * any other type throws as fields() builds. A computed or read-only field stays plain.
      */
     public function inline(bool $inline = true): static
@@ -282,7 +283,7 @@ class Field implements JsonSerializable
         $this->mutate();
 
         if ($inline && ! $this->supportsInline()) {
-            throw new LogicException("The field [{$this->label}] cannot be edited inline: only boolean, select, text, number, multi-select, belongsTo and morphTo fields can.");
+            throw new LogicException("The field [{$this->label}] cannot be edited inline: only boolean, select, text, number, multi-select, date, date-time, belongsTo and morphTo fields can.");
         }
 
         $this->inline = $inline;
