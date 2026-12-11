@@ -68,6 +68,26 @@ it('sets the selected segment apart at 3:1 in light and dark', function (string 
     expect(array_filter($weakest, fn (float $ratio) => $ratio < 3))->toBe([]);
 })->with(TOGGLE_GROUP_STYLES);
 
+// Tab lands on the selected segment, whose fill is primary, and --ring is primary too: a focus border
+// or a ring flush with the fill disappears into it, leaving a faint halo. The ring of a focused selected
+// segment sits past a gap from its fill, at full strength, and reaches 3:1 on the page in both modes.
+it('rings a focused selected segment apart from its fill', function (string $style) {
+    $ring = [];
+    foreach ([...toggleGroupRule($style, 'cn-toggle'), ...toggleGroupRule($style, 'cn-toggle-group-item')] as $utility) {
+        if (preg_match('/^(data-pressed:)?focus-visible:ring-(offset-)?([\w\[\]\/-]+)$/', $utility, $match) === 1) {
+            $ring[($match[2] === '' ? 'ring' : 'offset').(is_numeric($match[3][0]) || $match[3][0] === '[' ? '-width' : '-colour')][$match[1] === '' ? 0 : 1] = $match[3];
+        }
+    }
+    $pick = fn (string $key) => $ring[$key][1] ?? $ring[$key][0] ?? null;
+
+    expect((int) $pick('offset-width'))->toBeGreaterThanOrEqual(1)
+        ->and($pick('ring-colour'))->not->toContain('/');
+
+    foreach (toggleGroupRatios() as $mode => $ratios) {
+        expect($ratios[$pick('ring-colour')]['background'] ?? 0)->toBeGreaterThanOrEqual(3, "{$style} {$mode}");
+    }
+})->with(TOGGLE_GROUP_STYLES);
+
 // The next segment paints after the focused one, so without a z-index it covers the trailing side
 // of the focus ring.
 it('raises the focused segment above its neighbours', function (string $style) {
