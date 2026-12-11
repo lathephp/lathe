@@ -361,7 +361,8 @@ it('changes the entry hash when one source character changes', function () {
 
 // The style's cn-badge sits in the base layer, so a height, radius or colour of the panel's own would beat it.
 it('leaves the look of a panel badge to the style', function () {
-    preg_match_all('/(?:^|[{}])\s*([^{}]*(?:lathe-badge|lathe-nav-badge|lathe-tab-count)[^{}]*)\{([^{}]*)\}/m', buildOutputPanelCss(), $rules, PREG_SET_ORDER);
+    // Whole class names only: a utility such as rounded-(--lathe-badge-radius) names the style's badge radius, not a badge.
+    preg_match_all('/(?:^|[{}])\s*([^{}]*\.(?:lathe-badge|lathe-nav-badge|lathe-tab-count)(?![\w-])[^{}]*)\{([^{}]*)\}/m', buildOutputPanelCss(), $rules, PREG_SET_ORDER);
 
     expect($rules)->not->toBeEmpty();
 
