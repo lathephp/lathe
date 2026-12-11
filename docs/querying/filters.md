@@ -197,6 +197,50 @@ class PriceRange extends RangeFilter
 
 A filter that `filterable()` makes from a number or currency field takes the strict sides already. One with a `filterable(fn ...)` callback does not: the callback receives `min` and `max` only, and the filter bar writes `>n` and `<n` as `min` and `max`, as for a subclass that leaves `$strict` false.
 
+## Form filters
+
+A form filter holds a small form of several inputs and narrows the list by all of them at once. Extend `Lathe\Filters\FormFilter`, return the inputs from `fields()`, and read them in `apply()`. `$value` is an array keyed by each input's attribute, and holds only the inputs the user filled:
+
+```php
+use Lathe\Field\Field;
+use Lathe\Filters\FormFilter;
+
+class CustomerProfile extends FormFilter
+{
+    public function fields(LatheRequest $request): array
+    {
+        return [
+            Field::select('Country')->options(['US' => 'United States', 'GB' => 'United Kingdom']),
+            Field::select('Type')->options(['person' => 'Person', 'company' => 'Company']),
+        ];
+    }
+
+    public function apply(LatheRequest $request, Builder $query, mixed $value): Builder
+    {
+        return $query->whereHas('customer', function (Builder $customer) use ($value) {
+            foreach ($value as $attribute => $input) {
+                $customer->where($customer->qualifyColumn($attribute), $input);
+            }
+        });
+    }
+}
+```
+
+Choosing the filter in the filter bar opens its form, and Apply adds one chip. Each input goes in the URL under its attribute, as `filter[customer-profile][country]=US&filter[customer-profile][type]=company`. Each input is checked by its own field's rules, so a select takes only its options. An input the form does not have, a value that is not one string, or a filter value that is not a set of inputs answers 422. A saved view stores the inputs and restores them.
+
+## Chip text
+
+`indicate()` writes a filter's whole chip, its name included. It gets the value `apply()` gets. Return null to keep the chip the filter bar writes from the filter's name and options:
+
+```php
+public function indicate(mixed $value): ?string
+{
+    return 'Status: '.implode(' or ', array_map(ucfirst(...), (array) $value));
+}
+```
+
+The server sends the text with the page, for each applied filter and for the filters of an open saved view. Until a change's visit lands, the chip shows the filter bar's own text.
+
 ## Register filters
 
 Return the filters from the Resource's `filters()` method:
@@ -364,6 +408,7 @@ The filter bar writes the filters into the URL in plain form, one parameter per 
 ?filter[total][min]=10&filter[total][max]=50
 ?filter[total][gt]=10
 ?filter[placed][from]=2026-01-01
+?filter[customer-profile][country]=US&filter[customer-profile][type]=company
 ```
 
 Lathe checks every value before `apply()` runs. An unknown key, a hidden filter or a value of the wrong shape answers 422. Saved tabs, exports and bulk selections read the same parameters, so a filter works everywhere the table does.

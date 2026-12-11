@@ -267,6 +267,14 @@ Field::dateTime('Placed', 'placed_at')->min('2020-01-01');
 
 A date field needs a `date` cast on the model. It is a calendar day that no time zone moves. A date time field shows the user's time zone and stores the app's time zone, `app.timezone`, as Laravel's own timestamps do. `min()`, `max()` and `step()` become input attributes and the `after_or_equal` and `before_or_equal` rules.
 
+A date field's `min()` and `max()` also take a Closure over the form's values, by attribute, for a bound that follows another field. Name that field with `dependsOn()`:
+
+```php
+Field::date('Delivery by')->dependsOn('shipped_on')->min(fn (array $values) => $values['shipped_on'] ?? null);
+```
+
+The picker's bound moves when Shipped on changes. On save the server checks the same bound against the values sent, and a day before it answers 422 under the field. An action's form opens with the bound already worked out. A Resource's form gets it once a watched field changes. A date time field takes fixed bounds only, and a Closure there throws a `LogicException`.
+
 ### Boolean and boolean group
 
 ```php
@@ -563,7 +571,7 @@ Field::select('State')->nullable()->optionsFrom('country', [
 ]);
 ```
 
-For anything else, `dependsOn(array|string $attributes, Closure $callback)` asks the server. The browser waits 300 ms after a change, then calls the closure with a patch, the request and the form data. `dependsOnCreating()` and `dependsOnUpdating()` limit it to one form.
+For anything else, `dependsOn(array|string $attributes, ?Closure $callback = null)` asks the server. The browser waits 300 ms after a change, then calls the closure with a patch, the request and the form data. `dependsOnCreating()` and `dependsOnUpdating()` limit it to one form.
 
 ```php
 Field::number('Total')->dependsOn(['quantity', 'price'], function (FieldPatch $field, LatheRequest $request, FormData $formData) {
@@ -571,7 +579,7 @@ Field::number('Total')->dependsOn(['quantity', 'price'], function (FieldPatch $f
 });
 ```
 
-A patch has `show()`, `hide()`, `setValue()`, `options()`, `readonly()` and `required()`. `FormData` has `get()`, `has()`, `boolean()`, `file()`, `all()`, `resource()` and `request()`. For a `belongsTo` field, `get()` returns the picked record's key, so `Product::find($formData->get('product'))` finds it. A patch never overwrites a value the user typed. A cascade stops at depth five, and a closure that throws keeps the previous state and shows a retry toast.
+A patch has `show()`, `hide()`, `setValue()`, `options()`, `readonly()`, `required()`, and `min()` and `max()`, which bound a date picker (null lifts the bound). Without a callback, `dependsOn()` only names the fields the lookup watches, for what the field works out itself, such as a date's Closure bound. `FormData` has `get()`, `has()`, `boolean()`, `file()`, `all()`, `resource()` and `request()`. For a `belongsTo` field, `get()` returns the picked record's key, so `Product::find($formData->get('product'))` finds it. A patch never overwrites a value the user typed. A cascade stops at depth five, and a closure that throws keeps the previous state and shows a retry toast.
 
 ## Filterable fields
 

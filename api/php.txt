@@ -81,6 +81,7 @@ Lathe\ActionEvents\ActionEventResource::singularLabel(): string  [static]
 Lathe\ActionEvents\ActionEventResource::uriKey(): string  [static]
 Lathe\ActionEvents\Actionable::actions(): Illuminate\Database\Eloquent\Relations\MorphMany
 Lathe\ActionEvents\RecordMorphTo::getEager(): Illuminate\Database\Eloquent\Collection
+Lathe\Actions\Action::?Closure $formDefaultsCallback  [protected]
 Lathe\Actions\Action::?Closure $handleCallback  [protected]
 Lathe\Actions\Action::?Closure $runCallback  [protected]
 Lathe\Actions\Action::?Closure $runWhenCallback  [protected]
@@ -135,6 +136,7 @@ Lathe\Actions\Action::exceptOnDetail(): static
 Lathe\Actions\Action::exceptOnIndex(): static
 Lathe\Actions\Action::exceptOnTableRow(): static
 Lathe\Actions\Action::fields(Lathe\Http\Requests\LatheRequest $request): array
+Lathe\Actions\Action::formDefaults(Closure $callback): static
 Lathe\Actions\Action::fullscreen(bool $fullscreen = true): static
 Lathe\Actions\Action::getGroup(): ?string
 Lathe\Actions\Action::getUriKey(): string
@@ -170,6 +172,7 @@ Lathe\Actions\Action::pinned(): static
 Lathe\Actions\Action::recordsActionEvents(): bool
 Lathe\Actions\Action::redirect(string $name, Closure|string $url): static  [static]
 Lathe\Actions\Action::requirePassword(bool $require = true): static
+Lathe\Actions\Action::resolveFormDefaults(Illuminate\Database\Eloquent\Model $record, Lathe\Http\Requests\LatheRequest $request): array
 Lathe\Actions\Action::runThen(Illuminate\Support\Collection $models): void
 Lathe\Actions\Action::showInline(): static
 Lathe\Actions\Action::showOn(bool $index, bool $detail, bool $tableRow): static  [protected]
@@ -180,6 +183,7 @@ Lathe\Actions\Action::singularLabel(): string
 Lathe\Actions\Action::size(string $size): static
 Lathe\Actions\Action::sole(): static
 Lathe\Actions\Action::standalone(): static
+Lathe\Actions\Action::steps(Lathe\Http\Requests\LatheRequest $request): array
 Lathe\Actions\Action::string $style  [protected]
 Lathe\Actions\Action::target(Closure|string $value): string  [protected static]
 Lathe\Actions\Action::then(callable $callback): static
@@ -215,7 +219,7 @@ Lathe\Actions\ActionDispatcher::runQueuedStandalone(Lathe\Http\Requests\LatheReq
 Lathe\Actions\ActionDispatcher::runStandalone(Lathe\Http\Requests\LatheRequest $request, Lathe\Actions\Action $action, string $class): array  [protected]
 Lathe\Actions\ActionDispatcher::runStandaloneHandler(Lathe\Actions\Action $action, string $class, Lathe\Actions\ActionFields $fields, ?string $batchId): Lathe\Actions\ActionResult  [protected]
 Lathe\Actions\ActionDispatcher::shouldQueue(Lathe\Actions\Action $action, Lathe\Query\SelectionResolver $resolver, int $max): bool  [protected]
-Lathe\Actions\ActionFieldValidator::validate(Lathe\Http\Requests\LatheRequest $request, Lathe\Actions\Action $action): Lathe\Actions\ActionFields
+Lathe\Actions\ActionFieldValidator::validate(Lathe\Http\Requests\LatheRequest $request, Lathe\Actions\Action $action, ?array $only = NULL): Lathe\Actions\ActionFields
 Lathe\Actions\ActionMenu::Lathe\Auth\ResourceAuthorization $authorization  [protected]
 Lathe\Actions\ActionMenu::Lathe\Http\Requests\LatheRequest $request  [protected]
 Lathe\Actions\ActionMenu::__construct(Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization)
@@ -616,6 +620,13 @@ Lathe\Actions\Jobs\RunStandaloneAction::handle(Lathe\Actions\ActionDispatcher $d
 Lathe\Actions\Jobs\RunStandaloneAction::string $action
 Lathe\Actions\Jobs\RunStandaloneAction::string $bulkRunId
 Lathe\Actions\Jobs\RunStandaloneAction::string $resource
+Lathe\Actions\Step::__construct(string $label)
+Lathe\Actions\Step::array $fields  [protected]
+Lathe\Actions\Step::fields(array $fields): static
+Lathe\Actions\Step::getFields(): array
+Lathe\Actions\Step::label(): string
+Lathe\Actions\Step::make(string $label): static  [static]
+Lathe\Actions\Step::string $label  [protected]
 Lathe\Assets\AssetManifest::?array $manifest  [protected]
 Lathe\Assets\AssetManifest::?string $distPath  [protected]
 Lathe\Assets\AssetManifest::ENTRY
@@ -1531,14 +1542,17 @@ Lathe\Field\CurrencyField::toMinor(string $decimal): ?int  [protected]
 Lathe\Field\CurrencyField::wireMoney(mixed $value): mixed  [protected]
 Lathe\Field\DateField::FORMAT
 Lathe\Field\DateField::__construct(string $label, Closure|string|null $attribute = NULL, ?Closure $resolver = NULL)
+Lathe\Field\DateField::array $boundCallbacks  [protected]
 Lathe\Field\DateField::assertCast(object $record): void  [protected]
 Lathe\Field\DateField::bound(DateTimeInterface|string $bound): string  [protected]
 Lathe\Field\DateField::fill(Lathe\Http\Requests\LatheRequest $request, object $model, ?string $requestAttribute = NULL): ?Closure
 Lathe\Field\DateField::impliedRules(): array  [protected]
-Lathe\Field\DateField::max(DateTimeInterface|string $max): static
-Lathe\Field\DateField::min(DateTimeInterface|string $min): static
+Lathe\Field\DateField::max(DateTimeInterface|Closure|string $max): static
+Lathe\Field\DateField::min(DateTimeInterface|Closure|string $min): static
 Lathe\Field\DateField::optionText(string $name): string  [protected]
+Lathe\Field\DateField::patchDependent(Lathe\Field\FieldPatch $patch, array $values): void
 Lathe\Field\DateField::resolve(object $record, ?string $attribute = NULL): mixed
+Lathe\Field\DateField::setBound(string $side, DateTimeInterface|Closure|string $bound): static  [protected]
 Lathe\Field\DateField::step(int $step): static
 Lathe\Field\DateField::string $component  [protected]
 Lathe\Field\DateField::supportsInline(): bool  [protected]
@@ -1549,6 +1563,7 @@ Lathe\Field\DateTimeField::impliedRules(): array  [protected]
 Lathe\Field\DateTimeField::indexCell(Illuminate\Database\Eloquent\Model $model): array
 Lathe\Field\DateTimeField::resolve(object $record, ?string $attribute = NULL): mixed
 Lathe\Field\DateTimeField::schema(Lathe\Field\FieldContext $context, Lathe\Http\Requests\LatheRequest $request, ?Illuminate\Database\Eloquent\Model $model = NULL): array
+Lathe\Field\DateTimeField::setBound(string $side, DateTimeInterface|Closure|string $bound): static  [protected]
 Lathe\Field\DateTimeField::string $component  [protected]
 Lathe\Field\DefaultLifecycle::MAX_SAFE_INTEGER
 Lathe\Field\DefaultLifecycle::extract(object $record, string $attribute): mixed
@@ -1556,9 +1571,9 @@ Lathe\Field\DefaultLifecycle::parse(Lathe\Http\Requests\LatheRequest $request, s
 Lathe\Field\DefaultLifecycle::persist(object $model, string $attribute, mixed $value): ?Closure
 Lathe\Field\DefaultLifecycle::present(mixed $raw, object $record, string $attribute): mixed
 Lathe\Field\DefaultLifecycle::wire(mixed $value): mixed  [static]
+Lathe\Field\Dependency::?Closure $callback
 Lathe\Field\Dependency::?Lathe\Field\FieldContext $context
-Lathe\Field\Dependency::Closure $callback
-Lathe\Field\Dependency::__construct(array $attributes, Closure $callback, ?Lathe\Field\FieldContext $context = NULL)
+Lathe\Field\Dependency::__construct(array $attributes, ?Closure $callback, ?Lathe\Field\FieldContext $context = NULL)
 Lathe\Field\Dependency::appliesTo(Lathe\Field\FieldContext $context): bool
 Lathe\Field\Dependency::array $attributes
 Lathe\Field\Evaluator::__construct()
@@ -1598,7 +1613,7 @@ Lathe\Field\Field::Closure|string|null $inlineToast  [protected]
 Lathe\Field\Field::Closure|string|null $tooltip  [protected]
 Lathe\Field\Field::Lathe\Field\FieldLifecycle $lifecycle  [protected]
 Lathe\Field\Field::__construct(string $label, Closure|string|null $attribute = NULL, ?Closure $resolver = NULL)
-Lathe\Field\Field::addDependency(array|string $attributes, Closure $callback, ?Lathe\Field\FieldContext $context): static  [protected]
+Lathe\Field\Field::addDependency(array|string $attributes, ?Closure $callback, ?Lathe\Field\FieldContext $context): static  [protected]
 Lathe\Field\Field::array $creationRules  [protected]
 Lathe\Field\Field::array $dependencies  [protected]
 Lathe\Field\Field::array $hides  [protected]
@@ -1629,7 +1644,7 @@ Lathe\Field\Field::creationRules(mixed ...$rules): static
 Lathe\Field\Field::decide(Closure|bool $value, ?Lathe\Http\Requests\LatheRequest $request, mixed $model): bool  [protected]
 Lathe\Field\Field::default(mixed $value): static
 Lathe\Field\Field::dependencies(): array
-Lathe\Field\Field::dependsOn(array|string $attributes, Closure $callback): static
+Lathe\Field\Field::dependsOn(array|string $attributes, ?Closure $callback = NULL): static
 Lathe\Field\Field::dependsOnCreating(array|string $attributes, Closure $callback): static
 Lathe\Field\Field::dependsOnUpdating(array|string $attributes, Closure $callback): static
 Lathe\Field\Field::displayUsing(Closure $callback): static
@@ -1701,6 +1716,7 @@ Lathe\Field\Field::onlyOnIndex(): static
 Lathe\Field\Field::onlyOnPreview(): static
 Lathe\Field\Field::option(string $name, mixed $value): static  [protected]
 Lathe\Field\Field::optionsFrom(string $attribute, Closure|array $source): static
+Lathe\Field\Field::patchDependent(Lathe\Field\FieldPatch $patch, array $values): void
 Lathe\Field\Field::placeholder(string $placeholder): static
 Lathe\Field\Field::plainText(string $html): string  [protected static]
 Lathe\Field\Field::readonly(Closure|bool $readonly = true): static
@@ -1767,6 +1783,8 @@ Lathe\Field\FieldPatch::array $changes  [protected]
 Lathe\Field\FieldPatch::hasValue(): bool
 Lathe\Field\FieldPatch::hide(): static
 Lathe\Field\FieldPatch::jsonSerialize(): array
+Lathe\Field\FieldPatch::max(?string $date): static
+Lathe\Field\FieldPatch::min(?string $date): static
 Lathe\Field\FieldPatch::options(array $options): static
 Lathe\Field\FieldPatch::readonly(bool $readonly = true): static
 Lathe\Field\FieldPatch::required(bool $required = true): static
@@ -2392,6 +2410,7 @@ Lathe\Filters\Filter::default(): mixed
 Lathe\Filters\Filter::definition(Lathe\Http\Requests\LatheRequest $request, int $threshold): array
 Lathe\Filters\Filter::getPlacement(): string
 Lathe\Filters\Filter::immediate(bool $immediate = true): static
+Lathe\Filters\Filter::indicate(mixed $value): ?string
 Lathe\Filters\Filter::invalid(): never  [protected]
 Lathe\Filters\Filter::isImmediate(): bool
 Lathe\Filters\Filter::isRemote(Lathe\Http\Requests\LatheRequest $request, int $threshold): bool
@@ -2411,6 +2430,13 @@ Lathe\Filters\FilterApplicator::__construct(Lathe\Resources\Resource $resource, 
 Lathe\Filters\FilterApplicator::apply(Lathe\Http\Requests\LatheRequest $request, Illuminate\Database\Eloquent\Builder $query, array $filters): Illuminate\Database\Eloquent\Builder
 Lathe\Filters\FilterApplicator::resolve(Lathe\Http\Requests\LatheRequest $request, array $filters): array  [protected]
 Lathe\Filters\FilterApplicator::values(Lathe\Http\Requests\LatheRequest $request, array $filters): array
+Lathe\Filters\FormFilter::apply(Lathe\Http\Requests\LatheRequest $request, Illuminate\Database\Eloquent\Builder $query, mixed $value): Illuminate\Database\Eloquent\Builder
+Lathe\Filters\FormFilter::component(): string
+Lathe\Filters\FormFilter::definition(Lathe\Http\Requests\LatheRequest $request, int $threshold): array
+Lathe\Filters\FormFilter::fields(Lathe\Http\Requests\LatheRequest $request): array
+Lathe\Filters\FormFilter::inputs(Lathe\Http\Requests\LatheRequest $request): array  [protected]
+Lathe\Filters\FormFilter::isRemote(Lathe\Http\Requests\LatheRequest $request, int $threshold): bool
+Lathe\Filters\FormFilter::normalize(Lathe\Http\Requests\LatheRequest $request, mixed $value, bool $remote): array
 Lathe\Filters\RangeFilter::bool $integers  [protected]
 Lathe\Filters\RangeFilter::bool $strict  [protected]
 Lathe\Filters\RangeFilter::component(): string
@@ -2553,6 +2579,8 @@ Lathe\Http\Controllers\Resources\ActionLookupController::associatable(Lathe\Http
 Lathe\Http\Controllers\Resources\ActionLookupController::dependencies(Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization, Lathe\Http\Controllers\Resources\DependencyController $engine): Illuminate\Http\JsonResponse
 Lathe\Http\Controllers\Resources\ActionLookupController::fields(Lathe\Http\Requests\LatheRequest $request, Lathe\Actions\Action $action): Lathe\Field\FieldCollection  [protected]
 Lathe\Http\Controllers\Resources\ActionRunController::__invoke(Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization): Illuminate\Http\JsonResponse
+Lathe\Http\Controllers\Resources\ActionRunController::action(Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization): Lathe\Actions\Action  [protected]
+Lathe\Http\Controllers\Resources\ActionRunController::check(Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization, Lathe\Actions\ActionFieldValidator $validator): Illuminate\Http\Response
 Lathe\Http\Controllers\Resources\AssociatableController::answer(Lathe\Http\Requests\LatheRequest $request, string $parent, Lathe\Field\Relations\RelationField|Lathe\Field\SelectField|Lathe\Field\MultiSelectField $field, ?Illuminate\Database\Eloquent\Model $record = NULL): Illuminate\Http\JsonResponse  [protected]
 Lathe\Http\Controllers\Resources\AssociatableController::create(Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization, string $resource, string $field): Illuminate\Http\JsonResponse
 Lathe\Http\Controllers\Resources\AssociatableController::isPicker(Lathe\Field\Field $field, string $attribute): bool  [protected]
@@ -2582,7 +2610,7 @@ Lathe\Http\Controllers\Resources\DeleteController::forceDelete(Lathe\Http\Reques
 Lathe\Http\Controllers\Resources\DeleteController::restore(Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization, Lathe\Resources\RecordDeleter $deleter, string $resource, string $resourceId): Illuminate\Http\JsonResponse
 Lathe\Http\Controllers\Resources\DependencyController::MAX_DEPTH
 Lathe\Http\Controllers\Resources\DependencyController::__invoke(Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization, string $resource): Illuminate\Http\JsonResponse
-Lathe\Http\Controllers\Resources\DependencyController::call(Lathe\Field\Dependency $dependency, Lathe\Field\FieldPatch $patch, Lathe\Http\Requests\LatheRequest $request, Lathe\Field\FormData $data): void  [protected]
+Lathe\Http\Controllers\Resources\DependencyController::call(Closure $callback, Lathe\Field\FieldPatch $patch, Lathe\Http\Requests\LatheRequest $request, Lathe\Field\FormData $data): void  [protected]
 Lathe\Http\Controllers\Resources\DependencyController::lookup(Lathe\Http\Requests\LatheRequest $request, array $fields, Lathe\Field\FieldContext $context): array
 Lathe\Http\Controllers\Resources\DependencyController::model(Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization, string $class, Lathe\Field\FieldContext $context, mixed $id): ?Illuminate\Database\Eloquent\Model  [protected]
 Lathe\Http\Controllers\Resources\DetailPageController::__invoke(Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization, Lathe\Http\Payloads\IndexPayload $index, Lathe\Http\Payloads\RecordPayload $payload, Lathe\Actions\ActionMenu $menu, string $resource, string $resourceId): Symfony\Component\HttpFoundation\Response
@@ -2623,6 +2651,7 @@ Lathe\Http\Controllers\Resources\LensActionController::batchDelete(Lathe\Http\Re
 Lathe\Http\Controllers\Resources\LensActionController::batchForceDelete(Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization): Illuminate\Http\JsonResponse
 Lathe\Http\Controllers\Resources\LensActionController::batchRestore(Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization): Illuminate\Http\JsonResponse
 Lathe\Http\Controllers\Resources\LensActionController::call(string $controller, string $method, array $parameters = array ( )): Illuminate\Http\JsonResponse  [protected]
+Lathe\Http\Controllers\Resources\LensActionController::check(Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization): Illuminate\Http\Response
 Lathe\Http\Controllers\Resources\LensActionController::dependencies(Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization): Illuminate\Http\JsonResponse
 Lathe\Http\Controllers\Resources\LensActionController::form(Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization, string $resource, string $lens, string $action): Illuminate\Http\JsonResponse
 Lathe\Http\Controllers\Resources\LensActionController::run(Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization): Illuminate\Http\JsonResponse
@@ -2757,6 +2786,7 @@ Lathe\Http\Payloads\IndexPayload::chosenColumns(array $fields, array $choice): a
 Lathe\Http\Payloads\IndexPayload::columns(Lathe\Resources\Resource $resource, ?Lathe\Lenses\Lens $lens = NULL): array
 Lathe\Http\Payloads\IndexPayload::count(string $class, ?Lathe\Lenses\Lens $lens = NULL): ?array
 Lathe\Http\Payloads\IndexPayload::groups(Lathe\Resources\Resource $resource, ?array $active, ?Lathe\Lenses\Lens $lens): array  [protected]
+Lathe\Http\Payloads\IndexPayload::indications(array $available, array $applied): array  [protected]
 Lathe\Http\Payloads\IndexPayload::key(Illuminate\Database\Eloquent\Model $model): string|int
 Lathe\Http\Payloads\IndexPayload::layout(?string $saved): string  [protected]
 Lathe\Http\Payloads\IndexPayload::lensEntry(Lathe\Lenses\Lens $lens): array  [protected]
@@ -3757,6 +3787,13 @@ Lathe\Resources\Via::match(string $child, Lathe\Http\Requests\LatheRequest $requ
 Lathe\Resources\Via::parentKey(): mixed
 Lathe\Resources\Via::string $parent
 Lathe\Resources\Via::value(): ?array
+Lathe\Rules\DateBound::Closure $bound  [protected]
+Lathe\Rules\DateBound::__construct(string $side, Closure $bound)
+Lathe\Rules\DateBound::array $data  [protected]
+Lathe\Rules\DateBound::resolve(Closure $bound, array $values): ?string  [static]
+Lathe\Rules\DateBound::setData(array $data): static
+Lathe\Rules\DateBound::string $side  [protected]
+Lathe\Rules\DateBound::validate(string $attribute, mixed $value, Closure $fail): void
 Lathe\Rules\NotAttached::Illuminate\Database\Eloquent\Relations\BelongsToMany $relation  [protected]
 Lathe\Rules\NotAttached::__construct(Illuminate\Database\Eloquent\Relations\BelongsToMany $relation)
 Lathe\Rules\NotAttached::validate(string $attribute, mixed $value, Closure $fail): void
@@ -4793,6 +4830,7 @@ class Lathe\Actions\Jobs\DeleteChunk
 class Lathe\Actions\Jobs\ExecuteAction
 class Lathe\Actions\Jobs\PlanBulkRun
 class Lathe\Actions\Jobs\RunStandaloneAction
+class Lathe\Actions\Step
 class Lathe\Assets\AssetManifest
 class Lathe\Assets\AssetRegistry
 class Lathe\Assets\ExtensionManifest
@@ -4975,6 +5013,7 @@ class Lathe\Filters\FieldFilter
 class Lathe\Filters\FieldOptionsFilter
 class Lathe\Filters\Filter
 class Lathe\Filters\FilterApplicator
+class Lathe\Filters\FormFilter
 class Lathe\Filters\RangeFilter
 class Lathe\Filters\RelationFilter
 class Lathe\Groups\Group
@@ -5104,6 +5143,7 @@ class Lathe\Resources\RowTone
 class Lathe\Resources\TrafficCop
 class Lathe\Resources\ValidationPipeline
 class Lathe\Resources\Via
+class Lathe\Rules\DateBound
 class Lathe\Rules\NotAttached
 class Lathe\Rules\NotExactlyAttached
 class Lathe\Rules\Relatable

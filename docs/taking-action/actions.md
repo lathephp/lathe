@@ -127,6 +127,57 @@ public function afterValidation(LatheRequest $request, Validator $validator): vo
 }
 ```
 
+### A form in steps
+
+A long form can run in steps. Return `Step` objects from `steps()` in place of `fields()`. The modal shows one step at a time under a bar of the step labels, with Next and Back between them:
+
+```php
+use Lathe\Actions\Step;
+use Lathe\Field\Field;
+
+public function steps(LatheRequest $request): array
+{
+    return [
+        Step::make('Carrier')->fields([
+            Field::select('Carrier')->options(['UPS' => 'UPS', 'DHL' => 'DHL', 'FedEx' => 'FedEx'])->required(),
+            Field::text('Tracking number')->required(),
+        ]),
+        Step::make('Dates')->fields([
+            Field::date('Shipped on')->required(),
+            Field::date('Delivery by'),
+        ]),
+    ];
+}
+```
+
+Next checks the step's fields on the server before it moves on, so a step shows the same messages a run would. Next does not run the action, and pressing Enter in a step before the last one also moves on. Back keeps every value. Run, on the last step, sends every step's values at once. The server checks all of them again, so a run that skips a step still answers 422. When that check fails on a field of an earlier step, the modal opens that step. `fields()` returns every step's fields in order, so `handle()` reads them as one form.
+
+### Fill the form from the record
+
+`formDefaults()` fills the form from the record when the action runs on exactly one record: from its page, from its row's menu, or with one row ticked. The closure gets the record and the request, and it returns values by attribute. A field it leaves out keeps its own `default()`:
+
+```php
+use Illuminate\Support\Facades\Date;
+use Lathe\Support\Timezone;
+
+$this->formDefaults(fn (Order $order, LatheRequest $request) => [
+    'carrier' => $order->customer->country === 'US' ? 'UPS' : 'DHL',
+    'shipped_on' => app(Timezone::class)->localDay(Date::now(), app(Timezone::class)->forRequest($request)),
+]);
+```
+
+On several records the closure is not called, so two ticked orders never get one order's values. A grouped lens's row names a group, not a record, so the closure is not called there either. Lathe reads the record through the detail query, and only for a user who may view it.
+
+### A date bound that follows another field
+
+A date field's `min()` and `max()` take a Closure over the form's values. Name the field it reads with `dependsOn()`, which needs no callback here:
+
+```php
+Field::date('Delivery by')->dependsOn('shipped_on')->min(fn (array $values) => $values['shipped_on'] ?? null),
+```
+
+The bound is worked out for the values the modal opens with. It moves when Shipped on changes, and the picker disables the days before it. The server checks the same bound when the action runs, and a day before it answers 422 under the field. A Closure that returns null sets no bound. A date-time field takes fixed bounds only.
+
 ## Results
 
 `handle()` returns an `ActionResult`. Each factory sets a message, one effect, or both.
