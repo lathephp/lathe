@@ -119,6 +119,50 @@ describe('text field components', () => {
     expect(index.container.textContent).toBe('••••••••');
   });
 
+  describe('revealable password', () => {
+    const renderPassword = (overrides: Partial<FieldSchema>) => {
+      const submit = vi.fn((event: { preventDefault: () => void }) => {
+        event.preventDefault();
+      });
+      render(
+        <form onSubmit={submit}>
+          <FormField {...formProps(schema('password-field', overrides), 'hunter2')} />
+        </form>,
+      );
+
+      return submit;
+    };
+    const input = () => screen.getByDisplayValue<HTMLInputElement>('hunter2');
+
+    it('shows the typed value on click and masks it on the next', () => {
+      const submit = renderPassword({ revealable: true });
+      expect(input().type).toBe('password');
+
+      fireEvent.click(screen.getByRole('button', { name: 'Show password' }));
+      expect(input().type).toBe('text');
+      expect(input().value).toBe('hunter2');
+
+      fireEvent.click(screen.getByRole('button', { name: 'Hide password' }));
+      expect(input().type).toBe('password');
+      expect(submit).not.toHaveBeenCalled();
+    });
+
+    it('is a real button that Tab reaches and that never submits', () => {
+      renderPassword({ revealable: true });
+      const button = screen.getByRole('button', { name: 'Show password' });
+
+      expect(button.tagName).toBe('BUTTON');
+      expect(button.getAttribute('type')).toBe('button');
+      expect(button.tabIndex).toBe(0);
+    });
+
+    it('has no button without revealable', () => {
+      renderPassword({});
+
+      expect(screen.queryByRole('button')).toBeNull();
+    });
+  });
+
   it('sets the email and url input types', () => {
     const email = render(<FormField {...formProps(schema('email-field', { autocomplete: 'email' }), '')} />);
     const input = email.container.querySelector('input');

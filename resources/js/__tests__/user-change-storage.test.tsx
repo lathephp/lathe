@@ -13,7 +13,7 @@ afterEach(() => {
 const recentsKey = 'lathe-recent-searches';
 const recent = { resourceTitle: 'Customers', title: 'Ann Taylor', subTitle: null, resourceName: 'customers', resourceId: 12, avatar: null, rounded: false, url: '/resources/customers/12' };
 
-const field = (key: string, label: string, component: string) => ({
+const field = (key: string, label: string, component: string, extra: Record<string, unknown> = {}) => ({
   key,
   attribute: key,
   label,
@@ -36,6 +36,7 @@ const field = (key: string, label: string, component: string) => ({
   autocomplete: null,
   meta: {},
   value: '',
+  ...extra,
 });
 
 const user = (email: string | null) => ({ auth: { user: email === null ? null : { name: email, email } } });
@@ -50,7 +51,7 @@ function renderUserForm(email: string | null = 'admin@lathephp.com', name = emai
       title: 'Create User',
       breadcrumbs: [],
       form: {
-        fields: [field('name', 'Name', 'text-field'), field('password', 'Password', 'password-field'), field('password_confirmation', 'Confirm password', 'password-field')],
+        fields: [field('name', 'Name', 'text-field'), field('password', 'Password', 'password-field', { revealable: true }), field('password_confirmation', 'Confirm password', 'password-field', { revealable: true })],
         layout: [{ type: 'panel', attribute: 'details', name: 'Details', fields: ['name', 'password', 'password_confirmation'], toolbar: true, collapsible: false, collapsed: false, hideHeading: false, headingInCard: false, help: null, limit: null, columns: null, columnSpan: null, borderless: false }],
       },
       submitLabel: 'Create User',
@@ -88,6 +89,21 @@ describe('a form draft', () => {
 
     expect(__panel.toasts.get().map((toast) => toast.message)).toContain('Draft restored');
     expect(screen.getByLabelText<HTMLInputElement>(/^Name/).value).toBe('Rubel');
+    expect(screen.getByLabelText<HTMLInputElement>(/^Password/).value).toBe('');
+  });
+
+  it('keeps a revealed password out of the draft', () => {
+    followUser(user('admin@lathephp.com'));
+    const first = renderUserForm();
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Show password' })[0] as HTMLElement);
+    typeNameAndPassword();
+    expect(screen.getByLabelText<HTMLInputElement>(/^Password/).type).toBe('text');
+
+    expect(draftKeys()).toHaveLength(1);
+    expect(Object.values(window.sessionStorage).some((value) => String(value).includes('s3cret-pass'))).toBe(false);
+    first.unmount();
+    renderUserForm();
     expect(screen.getByLabelText<HTMLInputElement>(/^Password/).value).toBe('');
   });
 

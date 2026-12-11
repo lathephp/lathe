@@ -246,3 +246,9 @@ it('sends alwaysShow and the shouldShow answer for the textarea collapse', funct
         ->and(Field::textarea('Notes')->shouldShow(fn ($record) => $record->notes === 'x')->schema(FieldContext::Detail, textRequest(), $sample)['expanded'])->toBeTrue()
         ->and(Field::textarea('Notes')->shouldShow(fn () => false)->schema(FieldContext::Detail, textRequest(), $sample)['expanded'])->toBeFalse();
 });
+
+it('sends revealable on a password field only when asked', function () {
+    expect(Field::password()->revealable()->jsonSerialize())->toMatchArray(['revealable' => true])
+        ->and(Field::passwordConfirmation('Confirm')->revealable()->jsonSerialize())->toMatchArray(['revealable' => true])
+        ->and(Field::password()->jsonSerialize()['revealable'] ?? false)->toBeFalse();
+});

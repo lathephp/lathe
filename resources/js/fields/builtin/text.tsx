@@ -1,4 +1,8 @@
+import { useTranslation } from '@lathephp/core';
+import { Eye, EyeOff } from 'lucide-react';
+import { useState } from 'react';
 import { SafeHtml } from '../../components/SafeHtml';
+import { Button } from '../../components/ui/Button';
 import { registerField, stringValue, type DetailFieldProps, type FormFieldProps, type IndexFieldProps } from '../registry';
 import { TextInput } from '../text/TextInput';
 import { isSafeHtml, TextValue } from '../text/TextValue';
@@ -103,7 +107,32 @@ function ColorForm(props: FormFieldProps) {
 }
 
 function PasswordForm(props: FormFieldProps) {
-  return <TextInput {...props} kind="password" />;
+  const { __ } = useTranslation();
+  const [shown, setShown] = useState(false);
+
+  if (props.field.revealable !== true) {
+    return <TextInput {...props} kind="password" />;
+  }
+
+  // Only the input's type changes: the component stays 'password-field', so no draft keeps the value.
+  return (
+    <div className="flex items-center gap-2">
+      <div className="min-w-0 flex-1">
+        <TextInput {...props} kind={shown ? 'text' : 'password'} />
+      </div>
+      <Button
+        variant="ghost"
+        size="icon-xs"
+        aria-label={shown ? __('Hide password') : __('Show password')}
+        className="text-muted-foreground"
+        onClick={() => {
+          setShown(!shown);
+        }}
+      >
+        {shown ? <EyeOff aria-hidden="true" className="size-3.5" /> : <Eye aria-hidden="true" className="size-3.5" />}
+      </Button>
+    </div>
+  );
 }
 
 function HiddenForm({ field, value }: FormFieldProps) {

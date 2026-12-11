@@ -370,6 +370,8 @@ Field::passwordConfirmation('Confirm password');
 
 Lathe hashes a non-empty password on save. An empty value keeps the stored hash, and the field never sends the hash to the browser. The confirmation field is never written to the model. Pair it with the `confirmed` rule on the password field.
 
+Call `revealable()` on either field to add a button that shows the typed password as text and hides it again. It is off unless you call it.
+
 ### Token
 
 ```php

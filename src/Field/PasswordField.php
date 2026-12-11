@@ -16,4 +16,12 @@ class PasswordField extends Field
         parent::__construct($label, $attribute, $resolver);
         $this->lifecycle = new PasswordLifecycle;
     }
+
+    /**
+     * A button on the form input that shows the typed password as text and hides it again.
+     */
+    public function revealable(bool $revealable = true): static
+    {
+        return $this->option('revealable', $revealable);
+    }
 }

@@ -27,8 +27,8 @@ class User extends Resource
             Field::avatar('Avatar', 'avatar')->storeOriginalName('avatar_name')->storeSize('avatar_size')->maxSize(5),
             Field::text('Name')->required()->sortable(),
             Field::email('Email')->required()->rules('email', 'max:255', 'unique:users,email,{{resourceId}}'),
-            Field::password()->onlyOnForms()->creationRules('required', 'confirmed')->updateRules('nullable', 'confirmed'),
-            Field::passwordConfirmation('Confirm password'),
+            Field::password()->onlyOnForms()->creationRules('required', 'confirmed')->updateRules('nullable', 'confirmed')->revealable(),
+            Field::passwordConfirmation('Confirm password')->revealable(),
             new RoleMultiSelectField,
             new PermissionMultiSelectField,
         ];
