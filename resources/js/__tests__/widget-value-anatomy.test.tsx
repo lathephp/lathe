@@ -58,6 +58,16 @@ describe('a value card', () => {
     expect(classes).toContain('wrap-anywhere');
   });
 
+  // jsdom does no layout, so this pins the classes; at 390 px a browser measured "$12,402,533.31" split after "3." in a 153 px value box at 18 px.
+  it('keeps a long money figure on one line below 768 px, its type stepped down with the card width', () => {
+    showValue({ value: 12402533.31, prefix: '$', format: '.00' });
+    const classes = (screen.getByText('$12,402,533.31').closest('p') as HTMLElement).className.split(' ');
+
+    expect(classes).toContain('max-md:whitespace-nowrap');
+    expect(classes).toContain('text-[clamp(0.875rem,10cqi,1.125rem)]');
+    expect(classes).not.toContain('text-lg');
+  });
+
   it('shows a rise in the destructive subtle colour when lower is better', () => {
     showValue({ value: 382, previous: 344, change: 11, lowerIsBetter: true });
 

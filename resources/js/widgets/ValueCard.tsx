@@ -39,7 +39,8 @@ export function ValueCard({ widget, value }: WidgetRendererProps) {
           </Suspense>
         )}
         {/* From 768 px the type is 11% of the card's width, 15 to 26 px, so 13 characters such as "$1,831,273.43" fit on one line and a row of cards shares one size; a longer number wraps whole. */}
-        <p className="min-w-0 text-lg leading-6 font-[650] font-stretch-[122%] wrap-anywhere tabular-nums md:text-[clamp(0.9375rem,11cqi,1.625rem)] md:leading-8 md:tracking-[-0.02em]">
+        {/* Below 768 px a figure never splits: the type is 10% of the card's width, 14 to 18 px, so "$12,402,533.31" fits a 153 px box at 15.3 px. */}
+        <p className="min-w-0 text-[clamp(0.875rem,10cqi,1.125rem)] leading-6 font-[650] font-stretch-[122%] wrap-anywhere tabular-nums max-md:whitespace-nowrap md:text-[clamp(0.9375rem,11cqi,1.625rem)] md:leading-8 md:tracking-[-0.02em]">
           {/* Every digit on a desktop; a phone shows the short form and reads the full one aloud. */}
           {short === full ? (
             full
