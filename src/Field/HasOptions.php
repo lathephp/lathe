@@ -149,7 +149,7 @@ trait HasOptions
         $attributes = Evaluator::currentRequest()?->attributes;
 
         if ($attributes === null) {
-            return OptionList::normalize($this->evaluate($source), $this->label);
+            return OptionList::normalize($this->evaluate($source, $this->blankRecord($source)), $this->label);
         }
 
         $memo = $attributes->get('lathe.options');
@@ -159,7 +159,20 @@ trait HasOptions
         }
 
         /** @var WeakMap<Closure, list<array{value: string, label: string, group?: string, color?: string, icon?: string}>> $memo */
-        return $memo[$source] ??= OptionList::normalize($this->evaluate($source), $this->label);
+        return $memo[$source] ??= OptionList::normalize($this->evaluate($source, $this->blankRecord($source)), $this->label);
+    }
+
+    /**
+     * For a closure that names the record, read where there is no row (the column's list, a
+     * create form, a filter, the Board's columns): a new, unsaved model of the type it names.
+     *
+     * @return array{record?: Model}
+     */
+    private function blankRecord(Closure $source): array
+    {
+        $class = $this->hasRecordOptions() ? Evaluator::for()->recordClass($source) : null;
+
+        return $class === null ? [] : ['record' => new $class];
     }
 
     /**

@@ -1564,6 +1564,7 @@ Lathe\Field\Evaluator::currentRequest(): ?Lathe\Http\Requests\LatheRequest  [sta
 Lathe\Field\Evaluator::for(?Lathe\Http\Requests\LatheRequest $request = NULL): Lathe\Field\Evaluator  [static]
 Lathe\Field\Evaluator::int $reflections
 Lathe\Field\Evaluator::namesRecord(Closure $callback): bool
+Lathe\Field\Evaluator::recordClass(Closure $callback): ?string
 Lathe\Field\Field::$macros  [protected]
 Lathe\Field\Field::?Closure $computed  [protected]
 Lathe\Field\Field::?Closure $displayCallback  [protected]

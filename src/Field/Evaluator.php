@@ -103,6 +103,25 @@ class Evaluator
     }
 
     /**
+     * The model class the closure's record parameter is typed as, when it names one that can be
+     * made: what a call with no record hands it as a new, unsaved record.
+     *
+     * @return class-string<Model>|null
+     */
+    public function recordClass(Closure $callback): ?string
+    {
+        foreach ($this->plan($callback) as $parameter) {
+            foreach ($parameter['types'] as $type) {
+                if (is_a($type, Model::class, true) && (new \ReflectionClass($type))->isInstantiable()) {
+                    return $type;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * @param  array{name: string, types: list<string>, optional: bool, default: mixed, nullable: bool}  $parameter
      * @param  array<string, mixed>  $values
      * @param  list<mixed>  $positional
