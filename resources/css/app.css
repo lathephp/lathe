@@ -987,15 +987,6 @@
     .lathe-preview {
       @apply inset-0 z-50 w-auto border-0;
     }
-
-    /* The title takes a row of its own, so a style's wide uppercase buttons never cut it. */
-    .lathe-preview-header {
-      @apply flex-wrap;
-    }
-
-    .lathe-preview-header > :first-child {
-      @apply basis-full;
-    }
   }
 
   @media (width < 48rem) {

@@ -152,16 +152,11 @@ export function PreviewPanel({ resource, table, id, row, onClose }: PreviewPanel
           </h2>
           {cell(card?.badge)}
         </div>
-        <div className="flex shrink-0 items-center gap-1">
-          <Link href={recordPath} className={buttonClass('outline', 'sm')}>
-            {__('Open full page')}
-          </Link>
-          {/* An X below 768 px, so the buttons leave the title its width. */}
-          <Button variant="ghost" size="sm" aria-label={__('Close')} onClick={onClose}>
-            <X aria-hidden="true" className="md:hidden" />
-            <span className="max-md:hidden">{__('Close')}</span>
-          </Button>
-        </div>
+        {/* An X below 768 px, so the title keeps its width. */}
+        <Button variant="ghost" size="sm" aria-label={__('Close')} onClick={onClose} className="shrink-0">
+          <X aria-hidden="true" className="md:hidden" />
+          <span className="max-md:hidden">{__('Close')}</span>
+        </Button>
       </header>
       {failed === 404 ? (
         <p className="p-4 text-sm">{__('This :resource was deleted.', { resource: label })}</p>
@@ -175,7 +170,10 @@ export function PreviewPanel({ resource, table, id, row, onClose }: PreviewPanel
         </div>
       ) : (
         <>
-          <div className="flex flex-wrap items-center gap-2 px-4 pt-3 empty:hidden">
+          <div className="flex flex-wrap items-center gap-2 px-4 pt-3">
+            <Link href={recordPath} className={buttonClass('outline', 'sm')}>
+              {__('Open full page')}
+            </Link>
             {data.actions.actions.length > 0 && (
               <Suspense fallback={null}>
                 <RecordActionMenu uriKey={resource.uriKey} id={data.id} actions={data.actions.actions} />

@@ -66,10 +66,8 @@ describe('the preview panel layout', () => {
   });
 
   // At 390 px in sera a browser measured "ORD-7917..." cut by the uppercase, tracked Open full page and Close beside it.
-  it('gives the title a row of its own below 768 px, with the buttons under it', () => {
-    const phone = media('width < 48rem', '.lathe-preview-header');
-
-    expect(rule(phone, '.lathe-preview-header')).toContain('flex-wrap');
-    expect(rule(phone, '.lathe-preview-header > :first-child')).toContain('basis-full');
+  // The header now holds the title and Close only, an X below 768 px, so it stays one row.
+  it('keeps the title and Close on one row below 768 px', () => {
+    expect(media('width < 48rem', '.lathe-preview-header')).toBe('');
   });
 });

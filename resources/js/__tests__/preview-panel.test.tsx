@@ -78,6 +78,10 @@ describe('the preview panel', () => {
     // Below 768 px Close is an X, named by its label, so the title keeps the width.
     const close = within(aside).getByRole('button', { name: 'Close' });
     expect(close.getAttribute('aria-label')).toBe('Close');
+    // The header is the title and Close, one row; Open full page leads the row of Actions and Edit.
+    expect(close.closest('header')?.querySelector('h2')?.textContent).toBe('ORD-79194426');
+    expect(within(aside).getByRole('link', { name: 'Open full page' }).closest('header')).toBeNull();
+    expect(within(aside).getByRole('link', { name: 'Open full page' }).parentElement).toBe(within(aside).getByRole('link', { name: 'Edit' }).parentElement);
     expect(close.querySelector('svg')?.getAttribute('class')?.split(' ')).toContain('md:hidden');
     expect(within(close).getByText('Close').className.split(' ')).toContain('max-md:hidden');
 
