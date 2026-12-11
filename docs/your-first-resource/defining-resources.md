@@ -227,6 +227,14 @@ Space on any list cell opens the same [preview panel](../querying/preview-panel.
 return $definition->model(\App\Models\Post::class)->perPage([25, 50, 100]);
 ```
 
+Add `'all'` to let staff see every matching row on one page, with no pager:
+
+```php
+return $definition->model(\App\Models\Product::class)->perPage([25, 50, 100, 'all']);
+```
+
+The page-size select lists All once the list's count is known and is no more than the count cap (10,000 by default, set by `limits.count_cap` or `countStrategy()`). The URL then reads `per_page=all`. When more rows match than the cap, the server answers the first size instead, so it never reads more rows than the cap. `'all'` cannot be the first value, because the default page size must be a number. Lenses and relation panels keep whole-number sizes.
+
 `paginationType()` takes `PaginationType::Links` (page numbers), `Simple` (previous and next) or `LoadMore`. To set the page size of a relation panel, call `perPageOptions()` on the relation field. See [Relationships](relationships.md).
 
 A list offers "Select all N" once the page is ticked. Call `selectAllMatching(false)` to remove it, and the `mod+shift+a` shortcut with it. The server then answers 422 to a bulk request that selects every matching row, so staff act on the rows they ticked.

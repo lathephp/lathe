@@ -3366,6 +3366,7 @@ Lathe\Query\ResourceQuery::array $withoutScopes  [protected]
 Lathe\Query\ResourceQuery::bool $hasMorePages  [protected]
 Lathe\Query\ResourceQuery::bool $lensFiltered  [protected]
 Lathe\Query\ResourceQuery::bool $lensOrdered  [protected]
+Lathe\Query\ResourceQuery::bool $showsAll  [protected]
 Lathe\Query\ResourceQuery::cappedCount(int $cap, ?Illuminate\Database\Eloquent\Builder $counted = NULL): Lathe\Query\Count  [protected]
 Lathe\Query\ResourceQuery::change(Closure $change): static  [protected]
 Lathe\Query\ResourceQuery::columnCount(string $attribute, ?string $value): Lathe\Query\Count
@@ -3382,6 +3383,7 @@ Lathe\Query\ResourceQuery::holdsAll(array $keys): bool
 Lathe\Query\ResourceQuery::holdsKey(Illuminate\Database\Eloquent\Model $model, string|int $id): bool  [static]
 Lathe\Query\ResourceQuery::holdsMoreThan(int $count): bool
 Lathe\Query\ResourceQuery::inColumn(Illuminate\Database\Eloquent\Builder $query, string $attribute, ?string $value): Illuminate\Database\Eloquent\Builder  [protected]
+Lathe\Query\ResourceQuery::offersAll(): bool
 Lathe\Query\ResourceQuery::onlyTrashed(): static
 Lathe\Query\ResourceQuery::option(string $key): ?Illuminate\Database\Eloquent\Model
 Lathe\Query\ResourceQuery::options(int $limit, bool $reorder = true): Illuminate\Database\Eloquent\Collection
@@ -3391,7 +3393,7 @@ Lathe\Query\ResourceQuery::perPageOptions(): array  [protected]
 Lathe\Query\ResourceQuery::perPageOptionsInUse(): array
 Lathe\Query\ResourceQuery::pivotColumns(): array  [protected]
 Lathe\Query\ResourceQuery::pivotFields(): array
-Lathe\Query\ResourceQuery::readPagination(): array  [protected]
+Lathe\Query\ResourceQuery::readPagination(bool $count = true): array  [protected]
 Lathe\Query\ResourceQuery::recordRelations(Lathe\Field\FieldContext $context): array  [protected]
 Lathe\Query\ResourceQuery::relatableHooks(?Closure $field, ?Closure $parent): static
 Lathe\Query\ResourceQuery::rows(): Illuminate\Database\Eloquent\Collection
@@ -3399,6 +3401,7 @@ Lathe\Query\ResourceQuery::savedTabCount(Lathe\SavedTabs\SavedTab $tab): Lathe\Q
 Lathe\Query\ResourceQuery::scoped(): Illuminate\Database\Eloquent\Builder
 Lathe\Query\ResourceQuery::scoutKeys(string $term): array  [protected]
 Lathe\Query\ResourceQuery::searchResults(int $limit): Illuminate\Database\Eloquent\Collection
+Lathe\Query\ResourceQuery::showsAll(): bool
 Lathe\Query\ResourceQuery::sortKeys(): array
 Lathe\Query\ResourceQuery::sortString(): string
 Lathe\Query\ResourceQuery::tabBadge(Lathe\Tabs\Tab $tab): string|int|null

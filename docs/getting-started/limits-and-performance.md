@@ -16,7 +16,7 @@ Every limit is enforced on the server, not only in the browser.
 |---|---|---|---|
 | Row count | Counts at most 10,001 rows and shows "10,000+". Pages past row 10,000 answer 422. | `limits.count_cap` | `countStrategy()` |
 | Pagination type | Numbered pages | `pagination.type` | `paginationType()` |
-| Page size | 25, with 25, 50 and 100 to choose from. At most 100. There is no "show all". | `pagination.per_page`, `pagination.per_page_options`, `limits.max_per_page` | `perPage()` |
+| Page size | 25, with 25, 50 and 100 to choose from. At most 100. A Resource's `perPage()` may add `'all'`, offered only while the filtered rows number no more than the row count cap. | `pagination.per_page`, `pagination.per_page_options`, `limits.max_per_page` | `perPage()` |
 | Relation picker | 25 results, searched on the server | `limits.picker_results` | `pickerResults()` |
 | Search | Matches the start of a column (`term%`); "contains" is opt-in per column. At most 100 characters and 8 words. | `limits.search_term_chars`, `limits.search_term_words` | `searchable()`, `searchTermChars()`, `searchTermWords()` |
 | Filter options | More than 100 options load as you type | `limits.filter_remote_threshold` | `filterRemoteThreshold()` |
