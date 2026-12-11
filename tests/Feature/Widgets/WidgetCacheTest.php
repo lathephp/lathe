@@ -152,6 +152,7 @@ it('shows a created order on the next request', function () {
 });
 
 it('shows an updated order on the next request', function () {
+    parkClockInOrderGap();
     $this->actingAs(cacheUser());
     $order = liveOrder();
     $before = cardValue('cancelled-orders');
@@ -249,6 +250,7 @@ it('flushes a card by a tag its calculate() names', function () {
 });
 
 it('shows the rows an action changed on the next request', function () {
+    parkClockInOrderGap();
     $this->actingAs(cacheUser());
     $before = cardValue('cancelled-orders');
 
