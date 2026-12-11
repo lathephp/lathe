@@ -90,8 +90,16 @@ it('rings a nova choice card with the offset focus ring', function () {
         ->not->toContain("{$on}:border-ring");
 });
 
+// The style's prefix makes a control's own focus-visible rule outrank the group-has one, so
+// each utility that undoes it inside a focused card needs the important flag to win.
 it('drops a control\'s own ring inside a choice card that has the focus', function (string $style, string $class) {
-    expect(styleRule($style, $class))->toContain('group-has-[:focus-visible]/field-label:ring-0');
+    $rule = styleRule($style, $class);
+    $undo = preg_grep('/^group-has-\[:focus-visible\]\/field-label:/', $rule) ?: [];
+
+    expect($rule)->toContain('group-has-[:focus-visible]/field-label:ring-0!');
+    foreach ($undo as $utility) {
+        expect($utility)->toEndWith('!');
+    }
 })->with(STYLE_RULES_STYLES)->with(['cn-checkbox', 'cn-radio-group-item', 'cn-switch']);
 
 // The CodeEditor draws its box with cn-textarea, but the focus sits in CodeMirror's content
