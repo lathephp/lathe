@@ -2757,7 +2757,7 @@ Lathe\Http\Payloads\IndexPayload::openSavedFilters(Lathe\Resources\Resource $res
 Lathe\Http\Payloads\IndexPayload::query(Lathe\Resources\Resource $resource, ?Lathe\Lenses\Lens $lens): Lathe\Query\ResourceQuery  [protected]
 Lathe\Http\Payloads\IndexPayload::remoteLabels(array $available, array $definitions, array $applied): array  [protected]
 Lathe\Http\Payloads\IndexPayload::resource(string $class): array
-Lathe\Http\Payloads\IndexPayload::rows(string $class, Lathe\Resources\Resource $resource, Illuminate\Database\Eloquent\Collection $rows, array $fields, Lathe\Actions\ActionMenu $menu, ?Lathe\Groups\Group $group = NULL): array
+Lathe\Http\Payloads\IndexPayload::rows(string $class, Lathe\Resources\Resource $resource, Illuminate\Database\Eloquent\Collection $rows, array $fields, Lathe\Actions\ActionMenu $menu, ?Lathe\Groups\Group $group = NULL, ?string $groupedRowKey = NULL): array
 Lathe\Http\Payloads\IndexPayload::savedPreferences(string $class, array $fields, bool $withColumns): array  [protected]
 Lathe\Http\Payloads\IndexPayload::savedTabModels(Lathe\Resources\Resource $resource): Illuminate\Database\Eloquent\Collection  [protected]
 Lathe\Http\Payloads\IndexPayload::savedTabs(Lathe\Resources\Resource $resource, Lathe\Query\ResourceQuery $query): array  [protected]
@@ -3021,6 +3021,7 @@ Lathe\Lenses\Lens::perPageOptions(): ?array  [static]
 Lathe\Lenses\Lens::polling(): bool
 Lathe\Lenses\Lens::pollingInterval(): int
 Lathe\Lenses\Lens::query(Lathe\Http\Requests\LatheRequest $request, Illuminate\Database\Eloquent\Builder $query): Illuminate\Database\Eloquent\Builder  [static]
+Lathe\Lenses\Lens::rowKey(): ?string  [static]
 Lathe\Lenses\Lens::searchable(): bool  [static]
 Lathe\Lenses\Lens::searchableColumns(): array
 Lathe\Lenses\Lens::showPollingToggle(): bool

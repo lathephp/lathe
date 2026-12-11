@@ -251,7 +251,8 @@ class ResourceQuery
 
         // One row past the page tells whether a next page exists without waiting for the count.
         // All reads the cap and no more: readPagination() counted no more rows than that.
-        $rows = $this->applySort($this->withRelations($query))
+        // A grouped lens row is an aggregate: the Resource's eager loads and counts read record columns it lacks.
+        $rows = $this->applySort($this->groupedRowKey() !== null ? $query : $this->withRelations($query))
             ->offset(($page - 1) * $perPage)
             ->limit($this->showsAll ? $perPage : $perPage + 1)
             ->get();
@@ -1131,7 +1132,8 @@ class ResourceQuery
         }
 
         $last = $default[1] ?? ($plan === [] ? 'desc' : $plan[array_key_last($plan)]['direction']);
-        $columns += [$model->getQualifiedKeyName() => $last];
+        // Under GROUP BY only the row key names one row; the model's key is not in the select.
+        $columns += [$this->groupedRowKey() ?? $model->getQualifiedKeyName() => $last];
 
         foreach ($columns as $column => $direction) {
             $query->orderBy($column, $direction);
@@ -1347,8 +1349,9 @@ class ResourceQuery
             return ['column' => $this->relation->getTable().'.'.$key, 'relation' => null];
         }
 
+        // A grouped lens sorts by its select's own names, aggregates among them, so they stay bare.
         if (! str_contains($key, '.')) {
-            return ['column' => $model->qualifyColumn($key), 'relation' => null];
+            return ['column' => $this->groupedRowKey() !== null ? $key : $model->qualifyColumn($key), 'relation' => null];
         }
 
         [$name, $column] = explode('.', $key, 2);
@@ -1363,6 +1366,16 @@ class ResourceQuery
         return $relation instanceof BelongsTo
             ? ['column' => $relation->getRelated()->qualifyColumn($column), 'relation' => $relation]
             : null;
+    }
+
+    /**
+     * The row key of a lens whose query uses GROUP BY, else null.
+     *
+     * @internal
+     */
+    public function groupedRowKey(): ?string
+    {
+        return $this->lens !== null ? $this->lens::rowKey() : null;
     }
 
     /**

@@ -30,6 +30,7 @@ use Workbench\App\Lathe\Actions\Refund;
 use Workbench\App\Lathe\Filters\OrderCustomer;
 use Workbench\App\Lathe\Filters\OrderPlaced;
 use Workbench\App\Lathe\Filters\OrderStatus;
+use Workbench\App\Lathe\Lenses\CustomerTotals;
 use Workbench\App\Lathe\Lenses\PendingOrders;
 use Workbench\App\Lathe\ResourcePlugins\ActivityTimeline;
 use Workbench\App\Lathe\Widgets\Cancellations;
@@ -176,7 +177,7 @@ class Order extends Resource
 
     public function lenses(LatheRequest $request): array
     {
-        return [new PendingOrders];
+        return [new PendingOrders, new CustomerTotals];
     }
 
     public function actions(LatheRequest $request): array

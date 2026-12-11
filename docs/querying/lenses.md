@@ -115,6 +115,31 @@ public static function countQuery(LatheRequest $request, Builder $query): Builde
 }
 ```
 
+## Grouped lenses
+
+A lens whose `query()` uses `GROUP BY` lists one row per group, not one per record. Name the column that tells its rows apart with `rowKey()`:
+
+```php
+class CustomerTotals extends Lens
+{
+    public static function query(LatheRequest $request, Builder $query): Builder
+    {
+        return $query->join('customers', 'customers.id', '=', 'orders.customer_id')
+            ->select('orders.customer_id', 'customers.name as customer_name')
+            ->selectRaw('count(*) as orders_count')
+            ->selectRaw('sum(orders.total_cents) as spent_cents')
+            ->groupBy('orders.customer_id', 'customers.name');
+    }
+
+    public static function rowKey(): ?string
+    {
+        return 'customer_id';
+    }
+}
+```
+
+Lathe then breaks sort ties with the row key in place of the model's primary key, which the grouped select does not hold, and sorts a field by its name in the select, so `Field::number('Orders', 'orders_count')->sortable()` sorts by the count. The Resource's eager loads and `withCount()` stay off the grouped query. A row stands for many records, so clicking it opens no record and the preview panel stays closed. Lathe does not detect `GROUP BY` itself: a grouped lens without `rowKey()` breaks ties by the primary key, which MySQL and PostgreSQL refuse.
+
 ## Search
 
 A lens can have its own search, which the filter bar uses. The `#[Search]` attribute lists the columns. It takes one array:

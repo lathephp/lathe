@@ -284,7 +284,7 @@ it('shows the Pending Orders lens page with only pending rows and the lens colum
             ->where('table.columns', fn ($columns) => collect($columns)->pluck('label')->all() === ['Number', 'Customer', 'Status', 'Total', 'Placed'])
             ->where('table.rows', fn ($rows) => collect($rows)->pluck('id')->all() === array_slice(pendingOrderIds(), 0, 100))
             ->where('lens', ['uriKey' => 'pending-orders', 'name' => 'Pending Orders'])
-            ->where('lenses', [['uriKey' => 'pending-orders', 'name' => 'Pending Orders']]));
+            ->where('lenses', [['uriKey' => 'pending-orders', 'name' => 'Pending Orders'], ['uriKey' => 'customer-totals', 'name' => 'Customer Totals']]));
 });
 
 it("keeps the Resource's tabs and the user's saved views on a lens page, with no tab current", function () {
@@ -480,7 +480,7 @@ it('offers the lenses on the plain index page for the switcher', function () {
         ->get('/lathe/resources/orders')->assertOk()
         ->assertInertia(fn ($page) => $page
             ->where('lens', null)
-            ->where('lenses', [['uriKey' => 'pending-orders', 'name' => 'Pending Orders']]));
+            ->where('lenses', [['uriKey' => 'pending-orders', 'name' => 'Pending Orders'], ['uriKey' => 'customer-totals', 'name' => 'Customer Totals']]));
 });
 
 it('labels a lens after its class, with a singular form', function () {

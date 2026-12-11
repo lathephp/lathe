@@ -52,6 +52,15 @@ abstract class Lens
     }
 
     /**
+     * The column that names one row of a query() that uses GROUP BY, such as 'customer_id'. Lathe
+     * breaks sort ties with it, and keys selection and export by it. Null for a lens of records.
+     */
+    public static function rowKey(): ?string
+    {
+        return null;
+    }
+
+    /**
      * @return list<Filter>
      */
     public function filters(LatheRequest $request): array

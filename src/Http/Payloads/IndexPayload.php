@@ -9,6 +9,7 @@ use Illuminate\Support\Str;
 use Lathe\Actions\ActionMenu;
 use Lathe\Auth\Impersonation;
 use Lathe\Auth\ResourceAuthorization;
+use Lathe\Enums\ClickAction;
 use Lathe\Exceptions\DuplicateRowKeyException;
 use Lathe\Field\Contracts\PrimesForPage;
 use Lathe\Field\Field;
@@ -62,14 +63,15 @@ class IndexPayload
         $resource = $class::make();
         $query = $this->query($resource, $lens);
         $rows = $query->rows();
-        $rowKey = $class::rowKey();
+        $grouped = $query->groupedRowKey();
+        $rowKey = $grouped ?? $class::rowKey();
         $this->checkRowKeys($class, $rowKey, $rows);
         [$perPage, $page] = $query->page();
         $fields = $this->columns($resource, $lens);
 
         $menu = new ActionMenu($this->request, $this->authorization);
         $active = $query->activeGroup();
-        $mapped = $this->rows($class, $resource, $rows, $fields, $menu, $active['group'] ?? null);
+        $mapped = $this->rows($class, $resource, $rows, $fields, $menu, $active['group'] ?? null, $grouped);
         $available = $lens?->availableFilters($this->request) ?? $resource->availableFilters($this->request);
         $threshold = $resource->definition()->getFilterRemoteThreshold();
         $filters = $this->request->query('filter');
@@ -79,6 +81,12 @@ class IndexPayload
         ['choice' => $choice, 'previewOpen' => $previewOpen, 'layout' => $layout] = $this->savedPreferences($class, $fields, $lens === null);
         $board = $lens !== null ? null : $this->board($resource, $fields);
         $own = $this->resource($class);
+
+        // A grouped lens row is no record: a click opens nothing, and no preview or phone card opens a record by its key.
+        if ($grouped !== null) {
+            $own['definition']['clickAction'] = ClickAction::Ignore->value;
+            $previewOpen = false;
+        }
 
         return [
             // A lens totals its own fields, so it reserves the footer only when one of them summarizes.
@@ -93,7 +101,7 @@ class IndexPayload
                 'columnChoice' => $choice,
                 'previewOpen' => $previewOpen,
                 'allColumns' => $lens !== null ? [] : array_map(fn (Field $field) => ['key' => $field->key(), 'label' => $field->label()], $fields),
-                'phoneCard' => PhoneCard::pick($fields, $resource->definition()->getPhoneCard()),
+                ...($grouped === null ? ['phoneCard' => PhoneCard::pick($fields, $resource->definition()->getPhoneCard())] : []),
                 'board' => $board,
                 // The URL's layout, so a Board link opens the Board, else the one this user chose last.
                 'layout' => $board === null ? 'table' : $this->layout($layout),
@@ -134,17 +142,18 @@ class IndexPayload
      * @param  list<Field>  $fields
      * @return array<int, array<string, mixed>>
      */
-    public function rows(string $class, Resource $resource, Collection $rows, array $fields, ActionMenu $menu, ?Group $group = null): array
+    public function rows(string $class, Resource $resource, Collection $rows, array $fields, ActionMenu $menu, ?Group $group = null, ?string $groupedRowKey = null): array
     {
         foreach ($fields as $field) {
             if ($field instanceof PrimesForPage) {
                 $field->primeForPage($rows);
             }
         }
-        $rowKey = $class::rowKey();
+        $rowKey = $groupedRowKey ?? $class::rowKey();
         $softDeletes = $resource->definition()->usesSoftDeletes();
         $inline = $this->hasInlineColumn($fields);
-        $abilities = $this->authorization->abilitiesFor(
+        // A grouped lens row stands for many records and is none of them, so the record abilities have nothing to ask.
+        $abilities = $groupedRowKey !== null ? [] : $this->authorization->abilitiesFor(
             $this->request->user(),
             $class,
             $rows,
@@ -153,7 +162,7 @@ class IndexPayload
 
         // Not a policy ability: the user model's Impersonatable methods decide, from memory. The live
         // request holds the session, which the LatheRequest copy lacks.
-        if (Impersonation::uses($class::newModel())) {
+        if ($groupedRowKey === null && Impersonation::uses($class::newModel())) {
             foreach ($rows as $model) {
                 $abilities[$this->key($model)]['impersonate'] = Impersonation::availableTo(request(), $model);
             }
@@ -171,7 +180,7 @@ class IndexPayload
             ...(($tone = RowTone::of($class, $resource, $model)) === null ? [] : ['tone' => $tone]),
             'title' => $resource->forModel($model)->title(),
             'cells' => FieldResolver::cells($model, $fields),
-            'abilities' => $abilities[$this->key($model)] ?? [],
+            'abilities' => $groupedRowKey !== null ? [] : ($abilities[$this->key($model)] ?? []),
             'actions' => $menu->runnableOn($class, $rowActions, $model),
             ...($tokens ? ['updatedAt' => TrafficCop::token($model)] : []),
             ...($softDeletes ? ['trashed' => method_exists($model, 'trashed') && $model->trashed() === true] : []),
