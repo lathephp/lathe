@@ -333,7 +333,8 @@ export function ResourceTable({ resource, table, state, loading, selection, sort
   // Each column's cell classes, worked out once per render rather than once per cell.
   const cellClasses = columns.map((column, index) => {
     // The sticky title column takes at most 40% of a narrow table, so it never covers the columns that scroll beside it.
-    const base = cn(index === 0 ? 'max-w-[min(20rem,40cqi)]' : 'max-w-80', 'px-3 whitespace-nowrap', alignClass(column), pins[index]?.className, border, cursorCell);
+    // On a phone the pinned first column takes under a third, so the columns read beside it fit.
+    const base = cn(index === 0 ? 'max-w-[min(20rem,40cqi)] max-md:max-w-[30cqi]' : 'max-w-80', 'px-3 whitespace-nowrap', alignClass(column), pins[index]?.className, border, cursorCell);
 
     return { plain: cn(base, 'truncate'), inline: base, style: { ...columnWidth(column), ...pins[index]?.style } };
   });

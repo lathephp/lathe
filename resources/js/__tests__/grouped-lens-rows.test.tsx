@@ -100,3 +100,18 @@ describe("a grouped lens's search box", () => {
     expect(screen.getByRole('searchbox', { name: 'Search customers' })).toBeDefined();
   });
 });
+
+// jsdom lays nothing out; the browser probe and shots at 390 and 1280 hold the widths.
+describe("a grouped lens's columns", () => {
+  it('leave the first column a third of a phone, so the totals beside it fit', () => {
+    renderTotals();
+
+    expect(cellOf('Customer').className).toContain('max-md:max-w-[30cqi]');
+  });
+
+  it('hold Orders and Spent to fixed widths, so a search or a sort moves no column', () => {
+    renderTotals();
+
+    expect([cellOf('Orders').style.width, cellOf('Spent').style.width]).toEqual(['96px', '112px']);
+  });
+});

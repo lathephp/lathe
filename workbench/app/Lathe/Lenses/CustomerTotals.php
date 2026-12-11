@@ -21,11 +21,12 @@ class CustomerTotals extends Lens
 {
     public function fields(LatheRequest $request): array
     {
-        $spent = Field::currency('Spent', 'spent_cents')->asMinorUnits()->sortable();
+        // Fixed widths, so the Customer column takes the rest and no search or sort moves a column.
+        $spent = Field::currency('Spent', 'spent_cents')->asMinorUnits()->sortable()->indexWidth(112);
 
         return [
             Field::text('Customer', 'customer_name')->rules('required', 'max:255')->inline()->inlineRecord(fn (Order $row) => Customer::find($row->customer_id), 'name'),
-            Field::number('Orders', 'orders_count')->sortable(),
+            Field::number('Orders', 'orders_count')->sortable()->indexWidth(96),
             $spent->summarize(
                 Summary::using(fn (Builder $query) => DB::query()->fromSub($query, 'totals')->sum('spent_cents'))
                     ->label('Spent')
