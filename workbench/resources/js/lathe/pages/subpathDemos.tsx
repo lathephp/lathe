@@ -659,15 +659,19 @@ export const subpathDemos: [string, LazyExoticComponent<ComponentType>][] = [
                   <SidebarGroupAction aria-label={__('Add')}>+</SidebarGroupAction>
                   <SidebarGroupContent>
                     <SidebarMenu>
+                      {/* The badge and the action both sit at the item's end, so each has a row of its own. */}
                       <SidebarMenuItem>
                         <SidebarMenuButton isActive>{__('Orders')}</SidebarMenuButton>
-                        <SidebarMenuAction aria-label={__('More')}>…</SidebarMenuAction>
                         <SidebarMenuBadge>3</SidebarMenuBadge>
                         <SidebarMenuSub>
                           <SidebarMenuSubItem>
                             <SidebarMenuSubButton>{__('Paid')}</SidebarMenuSubButton>
                           </SidebarMenuSubItem>
                         </SidebarMenuSub>
+                      </SidebarMenuItem>
+                      <SidebarMenuItem>
+                        <SidebarMenuButton>{__('Customers')}</SidebarMenuButton>
+                        <SidebarMenuAction aria-label={__('More')}>…</SidebarMenuAction>
                       </SidebarMenuItem>
                       <SidebarMenuItem>
                         <SidebarMenuSkeleton />
