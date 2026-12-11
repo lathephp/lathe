@@ -9,7 +9,7 @@ import type { ComponentProps, KeyboardEvent } from 'react';
 // The kit item's own classes for an outline row with no gap, written out: each choice but the first
 // drops its start border, so the row reads as one segmented control.
 const item =
-  'cn-toggle-group-item cn-toggle cn-toggle-variant-outline cn-toggle-size-sm inline-flex shrink-0 items-center justify-center whitespace-nowrap outline-none hover:bg-muted focus-visible:z-10 border-s-0 first:border-s';
+  'cn-toggle-group-item cn-toggle cn-toggle-variant-outline cn-toggle-size-sm inline-flex shrink-0 items-center justify-center whitespace-nowrap outline-none border-s-0 first:border-s';
 
 function moveFocus(event: KeyboardEvent<HTMLButtonElement>) {
   const items = Array.from(event.currentTarget.parentElement?.children ?? []) as HTMLElement[];
