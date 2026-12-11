@@ -33,6 +33,9 @@ export function attachGrid(table: HTMLTableElement, select: { current: GridSelec
   let column = -1;
   // The row the cursor last told the table it reached; moveTo sets row before the focus lands.
   let reported = -1;
+  // The cell the focus was last in, while it stays in the grid: a row that leaves under it, such as
+  // one an inline save took off a filtered list, hands the focus to the row rising into its place.
+  let focused: HTMLTableCellElement | null = null;
 
   const rows = () => Array.from(table.querySelectorAll<HTMLTableRowElement>('tbody > tr[data-row]'));
 
@@ -75,6 +78,11 @@ export function attachGrid(table: HTMLTableElement, select: { current: GridSelec
     }
 
     cell.tabIndex = 0;
+
+    if (focused !== null && !focused.isConnected && (document.activeElement === null || document.activeElement === document.body)) {
+      focused = cell;
+      cell.focus();
+    }
   }
 
   function moveTo(nextRow: number, nextColumn: number) {
@@ -90,6 +98,7 @@ export function attachGrid(table: HTMLTableElement, select: { current: GridSelec
     const found = locate(event.target);
 
     if (found !== null) {
+      focused = found.cell;
       row = found.row;
       column = found.column;
       sync();
@@ -254,7 +263,15 @@ export function attachGrid(table: HTMLTableElement, select: { current: GridSelec
     }
   }
 
+  // The focus gone anywhere else, a toast's Undo or the search box, leaves the grid's cursor where it is.
+  function onDocumentFocusIn(event: FocusEvent) {
+    if (!(event.target instanceof Node) || !table.contains(event.target)) {
+      focused = null;
+    }
+  }
+
   table.addEventListener('focusin', onFocusIn);
+  document.addEventListener('focusin', onDocumentFocusIn);
   table.addEventListener('pointerdown', onPointerDown);
   table.addEventListener('click', onClick);
   table.addEventListener('keydown', onKeyDown);
@@ -266,6 +283,7 @@ export function attachGrid(table: HTMLTableElement, select: { current: GridSelec
     sync,
     detach() {
       table.removeEventListener('focusin', onFocusIn);
+      document.removeEventListener('focusin', onDocumentFocusIn);
       table.removeEventListener('pointerdown', onPointerDown);
       table.removeEventListener('click', onClick);
       table.removeEventListener('keydown', onKeyDown);

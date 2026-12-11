@@ -4,7 +4,7 @@ import { act, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearUndo } from '../index/undo';
 import { urlOf } from './preview-support';
-import { editCell, fakeInertiaServer, indexTable, pick, renderPage, type FakeRequest } from './support';
+import { cellOf, editCell, fakeInertiaServer, indexTable, pick, renderPage, type FakeRequest } from './support';
 
 // A Status save on Orders' Pending tab reloads the list through a real partial visit: the saved
 // order leaves, and its Undo brings it back with the counts.
@@ -120,5 +120,58 @@ describe('Undo after the saved row left the list', () => {
 
     expect(rowCount()).toBe(1);
     expect(railTabs()).toEqual(['Pending3', 'Paid2']);
+  });
+});
+
+describe('The cell cursor once the saved row left the list', () => {
+  it('lands on the same column of the row that rose into its place', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) =>
+      Promise.resolve(
+        init?.method === 'PATCH'
+          ? new Response(JSON.stringify({ field: 'status', fields: { status: { value: 'paid', display: 'paid' } }, updatedAt: 't1' }), { status: 200 })
+          : new Response(urlOf(input).includes('/preview') ? '{}' : null, { status: 204 }),
+      ),
+    );
+    // The pending order first, then the shipped one, which stays once the pending one leaves.
+    const both = () => {
+      const table = indexTable('orders');
+      table.rows.reverse();
+
+      return { ...table, sortKeys: [] };
+    };
+    renderPage(
+      'Resources/Index',
+      {
+        resource: { uriKey: 'orders', label: 'Orders', singularLabel: 'Order', perPageOptions: [25], searchable: false, softDeletes: false, abilities: { create: false }, definition },
+        table: both(),
+        state: { page: 1, perPage: 25, hasMorePages: false },
+        count: { value: 2, exact: true, capped: false, estimated: false },
+        tabs,
+        tabCounts: { pending: exact(3), paid: exact(2) },
+      },
+      { url: '/lathe/resources/orders?tab=pending' },
+    );
+
+    await editCell('Status');
+    await pick('Paid');
+    await waitFor(() => {
+      expect(requests).toHaveLength(1);
+    });
+    const left = both();
+    left.rows.splice(0, 1);
+    await act(async () => {
+      requests[0]?.respond(200, {
+        component: 'Resources/Index',
+        url: '/lathe/resources/orders?tab=pending',
+        props: { table: left, state: { page: 1, perPage: 25, hasMorePages: false }, count: { value: 1, exact: true, capped: false, estimated: false }, tabCounts: { pending: exact(2), paid: exact(3) } },
+      });
+      await Promise.resolve();
+    });
+
+    expect(rowCount()).toBe(1);
+    await waitFor(() => {
+      expect(document.activeElement).toBe(cellOf('Status', 0));
+    });
+    expect(cellOf('Status', 0).tabIndex).toBe(0);
   });
 });
