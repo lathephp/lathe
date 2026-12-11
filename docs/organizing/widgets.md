@@ -274,7 +274,7 @@ The date column defaults to the model's created-at column. `icon(Icon::ShoppingC
 ```php
 Revenue::make()->description('Paid and pending orders');
 
-Revenue::make()->description(fn (ValueResult $result, LatheRequest $request) => 'Over the last '.$request->query('range').' days');
+Revenue::make()->description(fn (ValueResult $result, LatheRequest $request) => $result->value > $result->previous ? 'Up on the period before' : 'Level or down on the period before');
 ```
 
 A card with no description draws no empty line.
