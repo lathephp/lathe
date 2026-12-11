@@ -97,6 +97,8 @@ Group::make('created_at')->date()
 
 For a datetime column, Lathe uses the day in the user's own time zone. The column holds wall time in the app's time zone, so on an app that runs on UTC a row stored at 23:30 on a Monday lands under Tuesday for a user in Tokyo. Subtotals use the same day boundaries, so a header and its subtotal agree.
 
+A day's header reads as the panel writes a date in the app's locale, such as `Mar 8, 2026`. The group's key in the URL and the payload stays `2026-03-08`. Pass `titleUsing()` to write it another way.
+
 ## Collapsible groups
 
 `collapsible()` lets the user fold a group from its header:

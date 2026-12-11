@@ -319,6 +319,8 @@ it('buckets a date column by day', function () {
     ['payload' => $payload, 'summaries' => $summaries] = groupPayload(GroupThings::class, ['group' => 'day:desc']);
 
     expect(array_column(array_column($payload['table']['rows'], 'group'), 'key'))->toBe(['2026-03-09', '2026-03-09', '2026-03-08', '2026-03-08'])
+        // The title names the day as the panel writes a date, not the key.
+        ->and(array_column(array_column($payload['table']['rows'], 'group'), 'title'))->toBe(['Mar 9, 2026', 'Mar 9, 2026', 'Mar 8, 2026', 'Mar 8, 2026'])
         ->and($summaries['groups'])->toEqual([
             '2026-03-09' => ['quantity' => [['label' => 'Sum', 'value' => '12']]],
             '2026-03-08' => ['quantity' => [['label' => 'Sum', 'value' => '3']]],

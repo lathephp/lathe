@@ -14,6 +14,7 @@ All notable changes to Lathe are listed here. The format follows [Keep a Changel
 ### Changed
 
 - An inline save sends the list's search, filters, tab, page and group as its query, so the row's closures that read `$request` give the cells the list drew: Orders grouped by Placed keeps each Placed cell at its time after a Status save. The record the save finds is the same as before.
+- A `date()` group's header reads its day as the panel writes a date, `Mar 8, 2026`, where it read the key `2026-03-08`; the key in the URL and the payload is unchanged, and `titleUsing()` still wins.
 
 ### Fixed
 

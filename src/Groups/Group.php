@@ -230,10 +230,25 @@ class Group
     public function titleFor(Model $model): string
     {
         $key = $this->keyFor($model);
-        $title = $this->title !== null ? ($this->title)($model) : ($key === self::NULL_KEY ? '—' : ($this->optionLabels[$key] ?? $key));
+        $title = $this->title !== null ? ($this->title)($model) : match (true) {
+            $key === self::NULL_KEY => '—',
+            // A day reads as the panel writes a date, Mar 8, 2026, not as its key.
+            $this->date && ! isset($this->optionLabels[$key]) => $this->dayTitle($key),
+            default => $this->optionLabels[$key] ?? $key,
+        };
         $title = is_scalar($title) ? (string) $title : '';
 
         return $this->prefixed ? "{$this->getLabel()}: {$title}" : $title;
+    }
+
+    /**
+     * A day key, 2026-03-08, as the panel writes a date in the app's locale: Mar 8, 2026.
+     */
+    private function dayTitle(string $key): string
+    {
+        $day = CarbonImmutable::parse($key)->locale(app()->getLocale());
+
+        return $day instanceof CarbonImmutable ? $day->isoFormat('ll') : $key;
     }
 
     public function descriptionFor(Model $model): ?string
