@@ -22,7 +22,7 @@ class ShipWithTracking extends Action
     {
         parent::__construct();
 
-        $this->withName('Ship with tracking')->group('Fulfilment')->icon('package-check')->formDefaults(fn (Order $order, LatheRequest $request) => [
+        $this->withName('Ship with tracking')->group('Fulfilment')->icon('package-check')->showInline()->formDefaults(fn (Order $order, LatheRequest $request) => [
             'carrier' => $order->customer->country === 'US' ? 'UPS' : 'DHL',
             'shipped_on' => app(Timezone::class)->localDay(Date::now(), app(Timezone::class)->forRequest($request)),
         ]);
