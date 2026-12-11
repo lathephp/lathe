@@ -113,6 +113,12 @@ it("renames Ada's customer from her row and answers with the row's fresh cells",
         ->and($rows[$this->ben->id]['cells']['customer_name']['value'])->toBe('Ben');
 });
 
+it('answers 422 to an empty name and keeps the old one', function () {
+    saveCustomerName($this->ada->id, '')->assertUnprocessable();
+
+    expect(Customer::findOrFail($this->ada->id)->name)->toBe('Ada');
+});
+
 it('marks the Customer column as saving to its own record', function () {
     $columns = collect($this->getJson('/lathe/api/resources/orders/lenses/customer-totals')->assertOk()->json('table.columns'))->keyBy('key');
 

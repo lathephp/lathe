@@ -97,7 +97,8 @@ class LensInlineUpdateController extends InlineUpdateController
         }
 
         /** @var Builder<Model> $grouped */
-        $grouped = $model->newQueryWithoutScopes()->fromSub($query, $model->getTable());
+        // A model query with no $with or $withCount, which read record columns a group lacks.
+        $grouped = $model->newModelQuery()->fromSub($query, $model->getTable());
 
         return $grouped->whereIn($rowKey, [$row])->first();
     }
