@@ -136,6 +136,8 @@ describe('inline cells', () => {
     // the next row's stuck cell would paint over it: the cell holding a message rises above them.
     expect(screen.getByRole('alert').closest('[data-inline-error]')).not.toBeNull();
     expect(cellOf('Status').className.split(' ')).toContain('has-[[data-inline-error]]:z-[2]');
+    // Below the last row the table's scrolling box ends and would clip it, so there it opens above.
+    expect(screen.getByRole('alert').closest('[data-inline-error]')?.className.split(' ')).toEqual(expect.arrayContaining(['in-[tr:last-child]:top-auto', 'in-[tr:last-child]:bottom-full']));
 
     fireEvent.keyDown(trigger, { key: 'Escape' });
 
