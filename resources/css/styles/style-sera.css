@@ -38,6 +38,10 @@
     @apply text-destructive bg-card *:data-[slot=alert-description]:text-destructive/90 *:[svg]:text-current after:bg-destructive;
   }
 
+  .cn-alert-variant-warning {
+    @apply bg-warning-subtle text-warning-subtle-foreground *:data-[slot=alert-description]:text-warning-subtle-foreground *:[svg]:text-current after:bg-warning;
+  }
+
   .cn-alert-title {
     @apply font-semibold group-has-[>svg]/alert:col-start-2 text-sm;
   }
