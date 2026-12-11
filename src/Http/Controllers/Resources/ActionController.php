@@ -9,6 +9,7 @@ use Lathe\Auth\ResourceAuthorization;
 use Lathe\Field\Field;
 use Lathe\Field\FieldCollection;
 use Lathe\Field\FieldContext;
+use Lathe\Field\FieldPatch;
 use Lathe\Http\Requests\LatheRequest;
 use Lathe\Query\QueryContext;
 use Lathe\Query\ResourceQuery;
@@ -77,11 +78,20 @@ class ActionController
             'fields' => array_values(array_intersect(array_map(fn (mixed $field) => $field instanceof Field ? $field->attribute() : null, $step->getFields()), $shown)),
         ], $found->steps($request)), fn (array $step) => $step['fields'] !== []));
 
+        $values = [];
+
+        foreach ($fields as $field) {
+            $values[$field->attribute()] = array_key_exists($field->attribute(), $defaults) ? $defaults[$field->attribute()] : $field->resolveDefaultValue($request);
+        }
+
         return new JsonResponse([
-            'fields' => array_values($fields->map(fn (Field $field) => [
-                ...$field->schema(FieldContext::Create, $request),
-                'value' => array_key_exists($field->attribute(), $defaults) ? $defaults[$field->attribute()] : $field->resolveDefaultValue($request),
-            ])->all()),
+            // What a field derives from the values, such as a date's Closure bound, opens worked out for them.
+            'fields' => array_values($fields->map(function (Field $field) use ($request, $values) {
+                $patch = new FieldPatch($field);
+                $field->patchDependent($patch, $values);
+
+                return [...$field->schema(FieldContext::Create, $request), ...$patch->jsonSerialize(), 'value' => $values[$field->attribute()]];
+            })->all()),
             ...($steps === [] ? [] : ['steps' => $steps]),
             'confirmText' => is_numeric($count) ? $found->confirmTextFor((int) $count, $title) : $metadata['confirmText'],
             'action' => $metadata,

@@ -37,7 +37,7 @@ class ShipWithTracking extends Action
             ]),
             Step::make('Dates')->fields([
                 Field::date('Shipped on')->required(),
-                Field::date('Delivery by')->nullable(),
+                Field::date('Delivery by')->nullable()->dependsOn('shipped_on')->min(fn (array $values) => $values['shipped_on'] ?? null),
             ]),
         ];
     }

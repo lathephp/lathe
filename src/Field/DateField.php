@@ -7,6 +7,7 @@ use DateTimeInterface;
 use Illuminate\Database\Eloquent\Model;
 use Lathe\Field\Contracts\FilterableField;
 use Lathe\Http\Requests\LatheRequest;
+use Lathe\Rules\DateBound;
 use LogicException;
 
 /**
@@ -20,20 +21,63 @@ class DateField extends Field implements FilterableField
 
     protected const string FORMAT = 'Y-m-d';
 
+    /** @var array<'min'|'max', Closure> */
+    protected array $boundCallbacks = [];
+
     public function __construct(string $label, string|Closure|null $attribute = null, ?Closure $resolver = null)
     {
         parent::__construct($label, $attribute, $resolver);
         $this->options = [...$this->options, 'min' => null, 'max' => null];
     }
 
-    public function min(string|DateTimeInterface $min): static
+    /**
+     * The first day the picker allows. A Closure takes the form's values by attribute and
+     * returns the day, so it follows the fields dependsOn() names.
+     */
+    public function min(string|DateTimeInterface|Closure $min): static
     {
-        return $this->option('min', $this->bound($min));
+        return $this->setBound('min', $min);
     }
 
-    public function max(string|DateTimeInterface $max): static
+    /**
+     * The last day the picker allows; a Closure as for min().
+     */
+    public function max(string|DateTimeInterface|Closure $max): static
     {
-        return $this->option('max', $this->bound($max));
+        return $this->setBound('max', $max);
+    }
+
+    /**
+     * Each Closure bound, worked out for the form's values, as the patch the browser applies.
+     */
+    public function patchDependent(FieldPatch $patch, array $values): void
+    {
+        if (isset($this->boundCallbacks['min'])) {
+            $patch->min(DateBound::resolve($this->boundCallbacks['min'], $values));
+        }
+
+        if (isset($this->boundCallbacks['max'])) {
+            $patch->max(DateBound::resolve($this->boundCallbacks['max'], $values));
+        }
+    }
+
+    /**
+     * @param  'min'|'max'  $side
+     */
+    protected function setBound(string $side, string|DateTimeInterface|Closure $bound): static
+    {
+        $this->mutate();
+
+        if ($bound instanceof Closure) {
+            $this->boundCallbacks[$side] = $bound;
+
+            // The field's own JSON never carries a Closure; the form and the lookup send the day.
+            return $this->option($side, null);
+        }
+
+        unset($this->boundCallbacks[$side]);
+
+        return $this->option($side, $this->bound($bound));
     }
 
     /**
@@ -76,6 +120,7 @@ class DateField extends Field implements FilterableField
             'date_format:'.static::FORMAT,
             $this->options['min'] === null ? null : "after_or_equal:{$this->optionText('min')}",
             $this->options['max'] === null ? null : "before_or_equal:{$this->optionText('max')}",
+            ...array_map(fn (string $side, Closure $bound) => new DateBound($side, $bound), array_keys($this->boundCallbacks), $this->boundCallbacks),
         ]));
     }
 

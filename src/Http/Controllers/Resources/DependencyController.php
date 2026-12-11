@@ -2,6 +2,7 @@
 
 namespace Lathe\Http\Controllers\Resources;
 
+use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Lathe\Auth\ResourceAuthorization;
@@ -79,10 +80,12 @@ class DependencyController
                 $patch = new FieldPatch($field);
 
                 foreach ($field->dependencies() as $dependency) {
-                    if ($dependency->appliesTo($context)) {
-                        $this->call($dependency, $patch, $request, new FormData($this->keys($values, $fields), $request));
+                    if ($dependency->appliesTo($context) && $dependency->callback !== null) {
+                        $this->call($dependency->callback, $patch, $request, new FormData($this->keys($values, $fields), $request));
                     }
                 }
+
+                $field->patchDependent($patch, $this->keys($values, $fields));
 
                 // A patch never overwrites what the user typed.
                 if ($patch->hasValue() && in_array($key, $dirty, true)) {
@@ -148,19 +151,19 @@ class DependencyController
         return $values;
     }
 
-    protected function call(Dependency $dependency, FieldPatch $patch, LatheRequest $request, FormData $data): void
+    protected function call(Closure $callback, FieldPatch $patch, LatheRequest $request, FormData $data): void
     {
         $byType = [FieldPatch::class => $patch, LatheRequest::class => $request, FormData::class => $data];
         $byName = ['field' => $patch, 'patch' => $patch, 'request' => $request, 'formData' => $data, 'data' => $data];
         $positional = [$patch, $request, $data];
         $arguments = [];
 
-        foreach ((new ReflectionFunction($dependency->callback))->getParameters() as $index => $parameter) {
+        foreach ((new ReflectionFunction($callback))->getParameters() as $index => $parameter) {
             $type = $parameter->getType();
             $name = $type instanceof ReflectionNamedType ? $type->getName() : null;
             $arguments[] = $byType[$name ?? ''] ?? $byName[$parameter->getName()] ?? $positional[$index] ?? null;
         }
 
-        ($dependency->callback)(...$arguments);
+        $callback(...$arguments);
     }
 }

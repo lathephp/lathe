@@ -9,6 +9,7 @@ use Illuminate\Support\Carbon;
 use Lathe\Field\Contracts\FilterableField;
 use Lathe\Http\Requests\LatheRequest;
 use Lathe\Support\Timezone;
+use LogicException;
 
 /**
  * A moment. It travels out as UTC ISO 8601 and is stored in the app timezone.
@@ -82,6 +83,20 @@ class DateTimeField extends DateField implements FilterableField
             ...parent::schema($context, $request, $model),
             'localValue' => $moment?->setTimezone($zone)->format(self::FORMAT),
         ];
+    }
+
+    /**
+     * A Closure bound compares calendar days, which a moment is not, so a date-time takes fixed bounds only.
+     *
+     * @param  'min'|'max'  $side
+     */
+    protected function setBound(string $side, string|DateTimeInterface|Closure $bound): static
+    {
+        if ($bound instanceof Closure) {
+            throw new LogicException("The date-time field [{$this->label}] takes a fixed {$side}(); a Closure bound is for a date field.");
+        }
+
+        return parent::setBound($side, $bound);
     }
 
     /**

@@ -1060,13 +1060,25 @@ class Field implements JsonSerializable
 
     /**
      * Ask the server about this field when the watched values change:
-     * fn (FieldPatch $field, LatheRequest $request, FormData $formData).
+     * fn (FieldPatch $field, LatheRequest $request, FormData $formData). With no callback the
+     * lookup only works out what the field derives from those values, such as a date's Closure min().
      *
      * @param  list<string>|string  $attributes
      */
-    public function dependsOn(array|string $attributes, Closure $callback): static
+    public function dependsOn(array|string $attributes, ?Closure $callback = null): static
     {
         return $this->addDependency($attributes, $callback, null);
+    }
+
+    /**
+     * What the field derives from the form's values by attribute, set on the lookup's patch after
+     * its callbacks, and on the action form as it opens. A date's Closure bound does; most fields derive nothing.
+     *
+     * @param  array<array-key, mixed>  $values
+     */
+    public function patchDependent(FieldPatch $patch, array $values): void
+    {
+        //
     }
 
     /**
@@ -1114,7 +1126,7 @@ class Field implements JsonSerializable
     /**
      * @param  list<string>|string  $attributes
      */
-    protected function addDependency(array|string $attributes, Closure $callback, ?FieldContext $context): static
+    protected function addDependency(array|string $attributes, ?Closure $callback, ?FieldContext $context): static
     {
         $this->mutate();
         $this->dependencies[] = new Dependency(is_string($attributes) ? [$attributes] : $attributes, $callback, $context);

@@ -11,7 +11,7 @@ use LogicException;
  */
 class FieldPatch implements JsonSerializable
 {
-    /** @var array{visible?: bool, value?: mixed, options?: list<array{value: string, label: string}>, readonly?: bool, required?: bool} */
+    /** @var array{visible?: bool, value?: mixed, options?: list<array{value: string, label: string}>, readonly?: bool, required?: bool, min?: string|null, max?: string|null} */
     protected array $changes = [];
 
     public function __construct(public readonly Field $field)
@@ -66,6 +66,26 @@ class FieldPatch implements JsonSerializable
     public function required(bool $required = true): static
     {
         $this->changes['required'] = $required;
+
+        return $this;
+    }
+
+    /**
+     * The first day a date picker allows, Y-m-d; null lifts the bound.
+     */
+    public function min(?string $date): static
+    {
+        $this->changes['min'] = $date;
+
+        return $this;
+    }
+
+    /**
+     * The last day a date picker allows, Y-m-d; null lifts the bound.
+     */
+    public function max(?string $date): static
+    {
+        $this->changes['max'] = $date;
 
         return $this;
     }
