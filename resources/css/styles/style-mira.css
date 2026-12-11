@@ -1417,4 +1417,17 @@
   .cn-button-variant-destructive-solid {
     @apply bg-destructive text-destructive-foreground hover:bg-destructive/90;
   }
+
+  /* MARK: Index
+     One size per row: the toolbar's Group select and Table/Board segments take the 12 px of its sm
+     buttons, and a sortable column header's xs button the size of its header cell. App.css's
+     13 px Group rule comes in a later layer than this sheet, so the toolbar's size holds with !. */
+  .lathe-toolbar .lathe-group,
+  .lathe-toolbar [data-slot="toggle-group-item"]:not(:where([role="dialog"], [role="alertdialog"]) *) {
+    @apply text-xs/relaxed!;
+  }
+
+  .lathe-sort {
+    @apply text-[length:inherit];
+  }
 }
