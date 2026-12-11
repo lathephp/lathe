@@ -138,6 +138,18 @@ describe('editing a cell in place', () => {
     expect(cellOf('Status').textContent).toBe('Pending');
   });
 
+  it('sizes the text editor to its value, so a cut cell edits its whole text over the next column', async () => {
+    renderOrders();
+    await editCell('Note', 'Shift');
+    fireEvent.doubleClick(cellOf('Note'));
+    const input = await screen.findByRole('textbox', { name: 'Note' });
+
+    fireEvent.change(input, { target: { value: 'dr.russ.schmeler.242@example.com' } });
+
+    // Never narrower than the cell; the grid holds the column widths while a cell edits.
+    expect(input.style.width).toBe('max(100%, 34ch)');
+  });
+
   it('opens text from a double-click, and Tab saves it and moves the cursor right', async () => {
     const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ field: 'note', fields: { note: { value: 'Gift wrap', display: 'Gift wrap' } }, updatedAt: '2026-10-14T09:00:02.000Z' }), { status: 200 }));
     renderOrders();

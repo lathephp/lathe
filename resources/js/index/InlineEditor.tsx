@@ -260,7 +260,10 @@ export function InlineEditor({ uriKey, rowId, column, cell, describedBy, invalid
       onBlur={() => {
         finish(true);
       }}
-      className="h-8 w-full"
+      // As wide as its text, never narrower than the cell: a cut cell edits its whole text over the
+      // next column, whose width the grid holds while a cell edits.
+      style={{ width: `max(100%, ${String(Math.min(text.length, 46) + 2)}ch)` }}
+      className="relative z-10 h-8"
     />
   );
 }
