@@ -123,52 +123,60 @@ function ButtonsBoard() {
 
   return (
     <Board name="buttons" title={__('Buttons')} description={__("One primary per view, rightmost. Sentence case. Pressed and pending show on pointerdown; pending keeps the button's width.")}>
-      <Panel className="grid! grid-cols-[150px_repeat(6,minmax(0,1fr))] items-center gap-x-3! gap-y-4!">
-        <span />
-        <Head>{__('Rest')}</Head>
-        <Head>{__('Hover')}</Head>
-        <Head>{__('Pressed')}</Head>
-        <Head>{__('Keyboard focus')}</Head>
-        <Head>{__('Disabled')}</Head>
-        <Head>{__('Pending')}</Head>
-        {rows.map((row) => (
-          <div key={row.variant} className="contents">
-            <RowLabel title={row.title} description={row.description} />
-            <div>
-              <Button variant={row.variant}>{row.label}</Button>
-            </div>
-            <div>
-              <Button variant={row.variant} className={held[row.variant].hover}>
-                {row.label}
-              </Button>
-            </div>
-            <div>
-              <Button variant={row.variant} className={held[row.variant].pressed}>
-                {row.label}
-              </Button>
-            </div>
-            <div>
-              <Button variant={row.variant} className={focusRing}>
-                {row.label}
-              </Button>
-            </div>
-            <div>
-              <Button variant={row.variant} disabled>
-                {row.label}
-              </Button>
-            </div>
-            <div>
-              {row.pending === null ? (
-                <Note>{row.note}</Note>
-              ) : (
-                <Button variant={row.variant} aria-busy="true" className="min-w-[116px]">
-                  <Spinner aria-label={row.pending} />
-                  {row.pending}
-                </Button>
-              )}
-            </div>
+      <Panel>
+        {/* Each state column is as wide as its widest button, so a style's wide labels never overlap;
+            a wider matrix scrolls in this box, as the card clips its overflow. The 4 px padding
+            keeps the held focus rings inside it. */}
+        <div className="-m-1 overflow-x-auto p-1">
+          <div className="grid grid-cols-[150px_repeat(6,minmax(max-content,1fr))] items-center gap-x-3 gap-y-4">
+            <span />
+            <Head>{__('Rest')}</Head>
+            <Head>{__('Hover')}</Head>
+            <Head>{__('Pressed')}</Head>
+            <Head>{__('Keyboard focus')}</Head>
+            <Head>{__('Disabled')}</Head>
+            <Head>{__('Pending')}</Head>
+            {rows.map((row) => (
+              <div key={row.variant} className="contents">
+                <RowLabel title={row.title} description={row.description} />
+                <div>
+                  <Button variant={row.variant}>{row.label}</Button>
+                </div>
+                <div>
+                  <Button variant={row.variant} className={held[row.variant].hover}>
+                    {row.label}
+                  </Button>
+                </div>
+                <div>
+                  <Button variant={row.variant} className={held[row.variant].pressed}>
+                    {row.label}
+                  </Button>
+                </div>
+                <div>
+                  <Button variant={row.variant} className={focusRing}>
+                    {row.label}
+                  </Button>
+                </div>
+                <div>
+                  <Button variant={row.variant} disabled>
+                    {row.label}
+                  </Button>
+                </div>
+                {/* A note takes the column's width and adds none, so it wraps instead of widening the column. */}
+                <div className={row.pending === null ? 'w-0 min-w-full' : undefined}>
+                  {row.pending === null ? (
+                    <Note>{row.note}</Note>
+                  ) : (
+                    <Button variant={row.variant} aria-busy="true" className="min-w-[116px]">
+                      <Spinner aria-label={row.pending} />
+                      {row.pending}
+                    </Button>
+                  )}
+                </div>
+              </div>
+            ))}
           </div>
-        ))}
+        </div>
       </Panel>
       <div className="grid grid-cols-3 gap-6">
         <Panel title={__('Sizes')}>

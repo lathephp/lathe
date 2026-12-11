@@ -23,6 +23,21 @@ it('builds the input group, chips and panel from kit parts', function () {
         ->and($source)->not->toContain('rounded-[10px] border border-border bg-card p-6 shadow-sm');
 });
 
+// Sera's uppercase tracked buttons are about 157 px wide, and minmax(0,1fr) gave them 128 px
+// columns at 1280, so neighbours overlapped. Each state column is at least as wide as its widest
+// button; a wider matrix scrolls in a box inside the card, since every style's card clips its
+// overflow. A note adds no width, or its sentence would widen the Pending column on one line.
+it('sizes the button matrix columns to their buttons and scrolls it inside its card', function () {
+    $source = primitiveBoardsSource();
+    $board = substr($source, (int) strpos($source, 'function ButtonsBoard()'));
+    $board = substr($board, 0, (int) strpos($board, "\nfunction ", 1));
+
+    expect($board)->toMatch('/<div className="[^"]*\boverflow-x-auto\b/')
+        ->toContain('grid-cols-[150px_repeat(6,minmax(max-content,1fr))]')
+        ->toContain("row.pending === null ? 'w-0 min-w-full'")
+        ->not->toContain('minmax(0,1fr)');
+});
+
 it('marks every hand-written input group and chip as a visual fixture', function () {
     $lines = explode("\n", primitiveBoardsSource());
     $unmarked = [];
