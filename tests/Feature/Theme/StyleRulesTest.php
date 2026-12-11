@@ -52,7 +52,7 @@ it('rings a nova control you press with the offset focus ring', function (string
 
     expect($rule)->toContain("{$on}:ring-2", "{$on}:ring-focus", "{$on}:ring-offset-2", "{$on}:ring-offset-background")
         ->and(array_values(preg_grep("/^{$on}:(ring-(\\d|\\[)|ring-ring|border-ring)/", $rule) ?: []))->toBe(["{$on}:ring-2"]);
-})->with(['cn-button', 'cn-toggle', 'cn-toggle-group-item', 'cn-checkbox', 'cn-radio-group-item', 'cn-switch', ['cn-slider-thumb', 'has-focus-visible'], 'cn-calendar-day-button', 'cn-badge', 'cn-tabs-trigger', 'cn-accordion-trigger']);
+})->with(['cn-button', 'cn-toggle', 'cn-toggle-group-item', 'cn-checkbox', 'cn-radio-group-item', 'cn-switch', ['cn-slider-thumb', 'has-focus-visible'], 'cn-calendar-day-button', 'cn-badge', 'cn-tabs-trigger', 'cn-accordion-trigger', 'cn-navigation-menu-trigger', 'cn-navigation-menu-link']);
 
 // Base UI moves the focus to a range input inside the slider thumb, so the thumb itself
 // never matches focus-visible; it rings while the input inside it has the focus.
@@ -71,7 +71,7 @@ it('rings a nova field you type in with its border', function (string $class) {
         ->toMatch('/(^| )(focus-visible|has-\[\[data-slot=input-group-control\]:focus-visible\]):ring-1( |$)/')
         ->toMatch('/(^| )(focus-visible|has-\[\[data-slot=input-group-control\]:focus-visible\]):ring-ring( |$)/')
         ->not->toMatch('/focus-visible\]?:ring-(3|2|\[)/');
-})->with(['cn-input', 'cn-textarea', 'cn-select-trigger', 'cn-input-otp-slot', 'cn-input-group']);
+})->with(['cn-input', 'cn-textarea', 'cn-select-trigger', 'cn-native-select', 'cn-input-otp-slot', 'cn-input-group']);
 
 // The CodeEditor draws its box with cn-textarea, but the focus sits in CodeMirror's content
 // inside it, so the box shows the textarea's ring through focus-within.
