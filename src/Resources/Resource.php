@@ -282,10 +282,13 @@ abstract class Resource
     /**
      * Every declared action, hidden ones included so a run of one answers 403, not 404.
      * Two actions sharing a uriKey, or a queued action with a file field, are refused.
+     * On a lens, named by $lens or else by the request's route or selection, the lens's actions().
      */
-    public function availableActions(LatheRequest $request): ActionCollection
+    public function availableActions(LatheRequest $request, ?string $lens = null): ActionCollection
     {
-        $actions = new ActionCollection($this->actions($request));
+        $viewed = $this->requestedLens($request, $lens);
+        $declared = $viewed?->actions($request) ?? ($viewed !== null && $viewed::rowKey() !== null ? [] : $this->actions($request));
+        $actions = new ActionCollection($declared);
         $seen = [];
 
         foreach ($actions as $action) {
@@ -308,6 +311,22 @@ abstract class Resource
         }
 
         return $actions;
+    }
+
+    /**
+     * The lens a request reads through: the key given, else the route's {lens}, else the
+     * selection's lens. Who may see it is checked where the lens is read.
+     */
+    protected function requestedLens(LatheRequest $request, ?string $key): ?Lens
+    {
+        $route = $request->route('lens');
+        $key ??= is_string($route) ? $route : null;
+
+        if ($key === null && $request->has('selection')) {
+            $key = rescue(fn () => $request->selection()->lens, null, false);
+        }
+
+        return $key === null ? null : collect($this->lenses($request))->first(fn (Lens $lens) => $lens->uriKey() === $key);
     }
 
     /**

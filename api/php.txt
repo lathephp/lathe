@@ -578,7 +578,7 @@ Lathe\Actions\Jobs\PlanBulkRun::?string $ability
 Lathe\Actions\Jobs\PlanBulkRun::?string $action
 Lathe\Actions\Jobs\PlanBulkRun::Lathe\Support\JobContext $context
 Lathe\Actions\Jobs\PlanBulkRun::__construct(string $bulkRunId, Lathe\Support\JobContext $context, string $resource, array $selection, ?string $action = NULL, array $fields = array ( ), ?string $ability = NULL)
-Lathe\Actions\Jobs\PlanBulkRun::actionFor(Lathe\Http\Requests\LatheRequest $request, string $resource, string $uriKey): Lathe\Actions\Action  [static]
+Lathe\Actions\Jobs\PlanBulkRun::actionFor(Lathe\Http\Requests\LatheRequest $request, string $resource, string $uriKey, ?string $lens = NULL): Lathe\Actions\Action  [static]
 Lathe\Actions\Jobs\PlanBulkRun::array $fields
 Lathe\Actions\Jobs\PlanBulkRun::array $selection
 Lathe\Actions\Jobs\PlanBulkRun::chunkSelection(array $selection, array $keys): Lathe\Query\Selection  [static]
@@ -3014,6 +3014,7 @@ Lathe\Layout\TabGroup::tabs(array $tabs): static
 Lathe\Layout\TabGroup::vertical(bool $vertical = true): static
 Lathe\Layout\TabGroup::withAttribute(string $attribute): static
 Lathe\Lenses\Lens::?Closure $seeCallback  [protected]
+Lathe\Lenses\Lens::actions(Lathe\Http\Requests\LatheRequest $request): ?array
 Lathe\Lenses\Lens::attribute(string $attribute): ?object  [protected static]
 Lathe\Lenses\Lens::authorizedToSee(Illuminate\Http\Request $request): bool
 Lathe\Lenses\Lens::availableFilters(Lathe\Http\Requests\LatheRequest $request): array
@@ -3479,7 +3480,7 @@ Lathe\Resources\Resource::afterUpdate(Lathe\Http\Requests\LatheRequest $request,
 Lathe\Resources\Resource::afterUpdateValidation(Lathe\Http\Requests\LatheRequest $request, Illuminate\Contracts\Validation\Validator $validator): void  [static]
 Lathe\Resources\Resource::afterValidation(Lathe\Http\Requests\LatheRequest $request, Illuminate\Contracts\Validation\Validator $validator): void  [static]
 Lathe\Resources\Resource::array $meta  [protected]
-Lathe\Resources\Resource::availableActions(Lathe\Http\Requests\LatheRequest $request): Lathe\Actions\ActionCollection
+Lathe\Resources\Resource::availableActions(Lathe\Http\Requests\LatheRequest $request, ?string $lens = NULL): Lathe\Actions\ActionCollection
 Lathe\Resources\Resource::availableFilters(Lathe\Http\Requests\LatheRequest $request): array
 Lathe\Resources\Resource::beforeCreate(Lathe\Http\Requests\LatheRequest $request, Illuminate\Database\Eloquent\Model $model): void  [static]
 Lathe\Resources\Resource::beforeDelete(Lathe\Http\Requests\LatheRequest $request, Illuminate\Database\Eloquent\Model $model): void  [static]
@@ -3526,6 +3527,7 @@ Lathe\Resources\Resource::relatableQuery(Lathe\Http\Requests\LatheRequest $reque
 Lathe\Resources\Resource::replicate(Illuminate\Database\Eloquent\Model $model): Illuminate\Database\Eloquent\Model  [static]
 Lathe\Resources\Resource::replicateExcept(): array  [static]
 Lathe\Resources\Resource::replicateQuery(Lathe\Http\Requests\LatheRequest $request, Illuminate\Database\Eloquent\Builder $query): Illuminate\Database\Eloquent\Builder  [static]
+Lathe\Resources\Resource::requestedLens(Lathe\Http\Requests\LatheRequest $request, ?string $key): ?Lathe\Lenses\Lens  [protected]
 Lathe\Resources\Resource::resolveAvatar(): ?Lathe\Field\Avatar
 Lathe\Resources\Resource::resolveText(Closure|string $source): string  [protected]
 Lathe\Resources\Resource::rowKey(): string  [static]

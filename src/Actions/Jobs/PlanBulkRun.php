@@ -114,13 +114,14 @@ class PlanBulkRun implements ShouldQueue
     }
 
     /**
-     * The action the Resource declares under the uriKey, built again in the worker.
+     * The action the Resource, or the lens the selection names, declares under the uriKey, built
+     * again in the worker.
      *
      * @param  class-string<\Lathe\Resources\Resource>  $resource
      */
-    public static function actionFor(LatheRequest $request, string $resource, string $uriKey): Action
+    public static function actionFor(LatheRequest $request, string $resource, string $uriKey, ?string $lens = null): Action
     {
-        return $resource::make()->availableActions($request)->findByUriKey($uriKey)
+        return $resource::make()->availableActions($request, $lens)->findByUriKey($uriKey)
             ?? throw new RuntimeException("The action [{$uriKey}] is no longer declared on [{$resource}].");
     }
 
@@ -140,7 +141,7 @@ class PlanBulkRun implements ShouldQueue
      */
     protected function planAction(Batch $batch, LatheRequest $request, ActionDispatcher $dispatcher, ActionEventRecorder $recorder): int
     {
-        $action = self::actionFor($request, $this->resource, (string) $this->action);
+        $action = self::actionFor($request, $this->resource, (string) $this->action, Selection::fromArray($this->selection)->lens);
         $resolver = new SelectionResolver($this->resource::make(), $request, Selection::fromArray($this->selection));
         $seen = 0;
 

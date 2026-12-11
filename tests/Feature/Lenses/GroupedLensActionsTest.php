@@ -5,6 +5,7 @@ namespace Lathe\Tests\Feature\Lenses\Grouped;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
+use Lathe\ActionEvents\ActionEvent;
 use Lathe\Actions\Action;
 use Lathe\Actions\ActionFields;
 use Lathe\Actions\ActionResult;
@@ -12,6 +13,8 @@ use Lathe\Actions\Export\Export;
 use Lathe\Http\Requests\LatheRequest;
 use Lathe\Lathe;
 use Lathe\Resources\ResourceDefinition;
+use Workbench\App\Lathe\Lenses\CustomerTotals;
+use Workbench\App\Lathe\Lenses\PendingOrders;
 use Workbench\App\Lathe\Resources\Order as OrderResource;
 use Workbench\App\Models\Customer;
 use Workbench\App\Models\Order;
@@ -46,7 +49,21 @@ class QueuedCollectGroupedRows extends CollectGroupedRows implements ShouldQueue
     }
 }
 
-/** Orders with the test actions, and Orders' lenses. */
+/** Customer totals offering the test actions, which run on its groups. */
+class CollectingCustomerTotals extends CustomerTotals
+{
+    public function uriKey(): string
+    {
+        return 'customer-totals';
+    }
+
+    public function actions(LatheRequest $request): array
+    {
+        return [new CollectGroupedRows, new QueuedCollectGroupedRows];
+    }
+}
+
+/** Orders with Customer totals offering the test actions. */
 class GroupedActionOrders extends OrderResource
 {
     protected function configure(ResourceDefinition $definition): ResourceDefinition
@@ -54,9 +71,9 @@ class GroupedActionOrders extends OrderResource
         return parent::configure($definition)->canonical(false);
     }
 
-    public function actions(LatheRequest $request): array
+    public function lenses(LatheRequest $request): array
     {
-        return [new CollectGroupedRows, new QueuedCollectGroupedRows];
+        return [new PendingOrders, new CollectingCustomerTotals];
     }
 }
 
@@ -193,3 +210,32 @@ it('still deletes the ticked rows of a lens of records', function () {
 
     expect(Order::pluck('id')->all())->toBe([$kept->id]);
 });
+
+it('offers only Export on Customer totals, in the menu and on each row', function () {
+    groupedCustomer('Ada', [1000]);
+
+    $menu = $this->getJson('/lathe/api/resources/orders/lenses/customer-totals/actions?display=index')->assertOk()->json('actions');
+    $rows = $this->getJson('/lathe/api/resources/orders/lenses/customer-totals')->assertOk()->json('table.rows');
+
+    expect(array_column($menu, 'uriKey'))->toBe(['export'])
+        ->and($rows[0]['actions'] ?? [])->toBe(['export']);
+});
+
+it('keeps every Orders action on Pending Orders', function () {
+    $menu = $this->getJson('/lathe/api/resources/orders/lenses/pending-orders/actions?display=index')->assertOk()->json('actions');
+
+    expect(array_column($menu, 'uriKey'))->toContain('mark-paid', 'refund', 'export');
+});
+
+it("answers 404 to an Orders action run on Customer totals' groups and changes no order", function (string $url, array $selection) {
+    $ada = groupedCustomer('Ada', [1000, 1000], 'pending');
+
+    $this->postJson($url, ['action' => 'mark-paid', 'selection' => ['mode' => 'ids', 'ids' => [$ada->id]] + $selection, 'fields' => []])
+        ->assertNotFound();
+
+    expect(Order::pluck('status')->unique()->all())->toBe(['pending'])
+        ->and(ActionEvent::count())->toBe(0);
+})->with([
+    'the lens route' => ['/lathe/api/resources/orders/lenses/customer-totals/action', []],
+    'the Resource route' => ['/lathe/api/resources/orders/action', ['lens' => 'customer-totals']],
+]);

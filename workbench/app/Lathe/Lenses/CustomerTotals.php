@@ -4,6 +4,7 @@ namespace Workbench\App\Lathe\Lenses;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Lathe\Actions\Export\ExportAction;
 use Lathe\Attributes\Lens\Search;
 use Lathe\Field\Field;
 use Lathe\Http\Requests\LatheRequest;
@@ -31,6 +32,14 @@ class CustomerTotals extends Lens
                     ->format(fn (int|float|string $cents) => (string) $spent->formatMoney((float) $cents / 100)),
             ),
         ];
+    }
+
+    /**
+     * Export only: Orders' own actions write to an order by its id, which a customer's row lacks.
+     */
+    public function actions(LatheRequest $request): array
+    {
+        return [ExportAction::make()];
     }
 
     public static function query(LatheRequest $request, Builder $query): Builder

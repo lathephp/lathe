@@ -16,6 +16,7 @@ use Lathe\Actions\BulkRun;
 use Lathe\Enums\ActionEventStatus;
 use Lathe\Http\Requests\LatheRequest;
 use Lathe\Lathe;
+use Lathe\Query\Selection;
 use Lathe\Query\SelectionResolver;
 use Lathe\Support\IsolatesJobContext;
 use Lathe\Support\JobContext;
@@ -64,7 +65,7 @@ class ExecuteAction implements ShouldQueue
         $request = PlanBulkRun::requestFor($this->context, $this->resource);
 
         try {
-            $action = PlanBulkRun::actionFor($request, $this->resource, $this->action);
+            $action = PlanBulkRun::actionFor($request, $this->resource, $this->action, Selection::fromArray($this->selection)->lens);
             $batchId = $action->recordsActionEvents() ? $batch->id : null;
             $action->withActionBatchId($batchId);
             $resolver = new SelectionResolver($this->resource::make(), $request, PlanBulkRun::chunkSelection($this->selection, $this->keys));

@@ -58,7 +58,7 @@ class ProcessExport implements ShouldQueue
         $request = LatheRequest::createFrom(Request::create('/', server: $this->context->server()));
         $request->setUserResolver(fn () => Auth::guard($this->context->guard)->user());
         $resource = $this->resource::make();
-        $action = $resource->availableActions($request)->findByUriKey($this->action);
+        $action = $resource->availableActions($request, Selection::fromArray($this->selection)->lens)->findByUriKey($this->action);
 
         if (! $action instanceof ExportAction) {
             throw new RuntimeException("The Export action {$this->action} is no longer on {$this->resource}.");

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Lathe\Actions\Action;
 use Lathe\Attributes\Lens\PerPage;
 use Lathe\Attributes\Lens\Polling;
 use Lathe\Attributes\Lens\Search;
@@ -56,6 +57,17 @@ abstract class Lens
      * breaks sort ties with it, and keys selection and export by it. Null for a lens of records.
      */
     public static function rowKey(): ?string
+    {
+        return null;
+    }
+
+    /**
+     * The actions the lens offers and runs, in place of the Resource's. Null keeps the Resource's
+     * on a lens of records and offers none on a grouped lens, whose rows hold no record's key.
+     *
+     * @return list<Action>|null
+     */
+    public function actions(LatheRequest $request): ?array
     {
         return null;
     }
