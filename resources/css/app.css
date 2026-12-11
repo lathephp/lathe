@@ -1146,6 +1146,31 @@
   }
 }
 
+/* Prose takes its colours from the theme, where the plugin's are a grey palette for a light page.
+   The plugin's .prose is a utility, so this rule sits in that layer, one step more specific. */
+@layer utilities {
+  :root .prose {
+    --tw-prose-body: var(--foreground);
+    --tw-prose-headings: var(--foreground);
+    --tw-prose-lead: var(--muted-foreground);
+    --tw-prose-links: var(--foreground);
+    --tw-prose-bold: var(--foreground);
+    --tw-prose-counters: var(--muted-foreground);
+    --tw-prose-bullets: var(--muted-foreground);
+    --tw-prose-hr: var(--border);
+    --tw-prose-quotes: var(--foreground);
+    --tw-prose-quote-borders: var(--border);
+    --tw-prose-captions: var(--muted-foreground);
+    --tw-prose-kbd: var(--foreground);
+    --tw-prose-kbd-shadows: color-mix(in oklab, var(--foreground) 10%, transparent);
+    --tw-prose-code: var(--foreground);
+    --tw-prose-pre-code: var(--foreground);
+    --tw-prose-pre-bg: var(--muted);
+    --tw-prose-th-borders: var(--border);
+    --tw-prose-td-borders: var(--border);
+  }
+}
+
 /* The layers of the surfaces the style draws as its popover, dialog and tooltip parts. The style
    gives them their corners and shadow; the panel stacks them. */
 @layer components {
