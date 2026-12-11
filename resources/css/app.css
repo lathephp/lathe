@@ -675,7 +675,7 @@
   }
 
   .lathe-cards a {
-    @apply flex flex-col gap-1.5 rounded-(--lathe-card-radius) border border-border bg-card px-3.5 py-3 text-sm text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring;
+    @apply flex flex-col gap-1.5 rounded-(--lathe-card-radius) border border-border bg-card px-3.5 py-3 text-sm text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-focus;
   }
 
   .lathe-cards a > span:first-child {
@@ -741,7 +741,7 @@
   }
 
   .lathe-tab {
-    @apply flex h-8 w-full min-w-0 items-center gap-2 rounded-(--lathe-control-radius) px-2.5 text-start text-[13px] leading-[18px] font-medium whitespace-nowrap text-muted-foreground outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:bg-accent aria-[current=page]:text-foreground;
+    @apply flex h-8 w-full min-w-0 items-center gap-2 rounded-(--lathe-control-radius) px-2.5 text-start text-[13px] leading-[18px] font-medium whitespace-nowrap text-muted-foreground outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-focus aria-[current=page]:bg-accent aria-[current=page]:text-foreground;
   }
 
   .lathe-tab-count,
@@ -772,7 +772,7 @@
   }
 
   .lathe-selection > button {
-    @apply text-[13px] font-medium outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring;
+    @apply text-[13px] font-medium outline-none hover:underline focus-visible:ring-2 focus-visible:ring-focus;
   }
 
   /* The toolbar's ghost buttons: 30 px, 13 px text, a muted 14 px icon. A dialog an action opens
@@ -911,7 +911,7 @@
 
   /* A sortable header shows both arrows; the current direction's arrow is in the text colour. */
   .lathe-sort {
-    @apply -mx-1 inline-flex items-center gap-1.5 px-1 tracking-[inherit] uppercase outline-none focus-visible:ring-2 focus-visible:ring-ring;
+    @apply -mx-1 inline-flex items-center gap-1.5 px-1 tracking-[inherit] uppercase outline-none focus-visible:ring-2 focus-visible:ring-focus;
   }
 
   .lathe-sort path {

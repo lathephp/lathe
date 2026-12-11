@@ -58,7 +58,7 @@ function PlainToasts() {
               key={link.href}
               href={link.href}
               {...(link.newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-              className="rounded-sm font-medium underline outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="rounded-sm font-medium underline outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
               {link.label}
             </a>

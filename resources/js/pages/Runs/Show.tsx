@@ -65,7 +65,7 @@ export default function Show({ type, id }: RunPageProps) {
   const title = type === 'export' ? __('Export #:id', { id }) : __('Import #:id', { id });
   const imported = type === 'import' && status !== null ? (status as ImportStatus) : null;
   const exported = type === 'export' && status !== null ? (status as ExportStatus) : null;
-  const linkClass = 'text-sm font-medium underline outline-none focus-visible:ring-2 focus-visible:ring-ring';
+  const linkClass = 'text-sm font-medium underline outline-none focus-visible:ring-2 focus-visible:ring-focus';
 
   return (
     <div className="space-y-6">

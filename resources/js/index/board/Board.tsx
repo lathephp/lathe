@@ -82,7 +82,7 @@ export function Board({ resource, table, board, preview }: BoardProps) {
             key={column.value ?? ''}
             ref={moves.dropTarget(column.value)}
             aria-label={label}
-            className={`flex max-w-80 min-w-0 flex-[1_0_196px] flex-col rounded-(--lathe-card-radius) bg-muted shadow-[inset_0_0_0_1px_var(--border)] ${moves.isOver(column.value) ? 'ring-2 ring-ring' : ''}`}
+            className={`flex max-w-80 min-w-0 flex-[1_0_196px] flex-col rounded-(--lathe-card-radius) bg-muted shadow-[inset_0_0_0_1px_var(--border)] ${moves.isOver(column.value) ? 'ring-2 ring-focus' : ''}`}
           >
             <header className="flex items-center justify-between gap-2 px-3 pt-2.5 pb-2 text-sm font-medium">
               {column.value !== null && styled(board.field) ? <SelectBadge field={board.field} value={column.value} /> : <span>{label}</span>}
@@ -104,7 +104,7 @@ export function Board({ resource, table, board, preview }: BoardProps) {
                         preview.show(row.id);
                       }}
                       {...moves.cardProps(row, column.value)}
-                      className="flex flex-col gap-1 rounded-(--lathe-card-radius) border border-border bg-card px-[11px] py-[9px] text-sm text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="flex flex-col gap-1 rounded-(--lathe-card-radius) border border-border bg-card px-[11px] py-[9px] text-sm text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-focus"
                     >
                       <span className="flex items-center justify-between gap-2">
                         <b className="min-w-0 truncate font-semibold text-foreground">{card?.title == null ? row.title : part(row, card.title)}</b>

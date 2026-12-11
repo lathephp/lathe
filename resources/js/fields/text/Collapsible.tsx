@@ -36,7 +36,7 @@ export function Collapsible({ lines, open = false, children }: CollapsibleProps)
       <CollapsibleTrigger
         open={expanded}
         aria-controls={id}
-        className="mt-1 text-sm font-medium text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+        className="mt-1 text-sm font-medium text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-focus"
         onClick={() => {
           setExpanded(!expanded);
         }}

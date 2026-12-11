@@ -225,7 +225,7 @@ export function EditCardHeader({ widget, draft, change }: EditCardHeaderProps) {
         className={[
           '-ms-1 h-7 w-6 shrink-0 touch-none text-muted-foreground hover:text-foreground',
           dragging ? 'cursor-grabbing' : 'cursor-grab',
-          picked ? 'bg-muted text-foreground ring-2 ring-ring' : '',
+          picked ? 'bg-muted text-foreground ring-2 ring-focus' : '',
         ].join(' ')}
         onKeyDown={onKeyDown}
         onPointerDown={onPointerDown}

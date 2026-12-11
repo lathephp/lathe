@@ -11,7 +11,7 @@ import type { FormProps } from '../types';
 type Tab = 'write' | 'preview';
 
 const tabClass =
-  'inline-flex h-7 items-center rounded-(--lathe-control-radius) px-2.5 text-[13px] font-medium text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring aria-selected:bg-card aria-selected:text-foreground aria-selected:shadow-xs';
+  'inline-flex h-7 items-center rounded-(--lathe-control-radius) px-2.5 text-[13px] font-medium text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-focus aria-selected:bg-card aria-selected:text-foreground aria-selected:shadow-xs';
 
 export interface MarkdownEditorProps extends FormFieldProps {
   /** Uploads a chosen image and returns its URL. Without it, the editor has no image button. */
@@ -117,7 +117,7 @@ export default function MarkdownEditor({ field, value, onChange, id, describedBy
         onChange={(event) => {
           onChange(event.target.value);
         }}
-        className="block resize-y rounded-none border-0 bg-card px-3 py-2.5 font-mono text-[13px] leading-5 shadow-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:opacity-60"
+        className="block resize-y rounded-none border-0 bg-card px-3 py-2.5 font-mono text-[13px] leading-5 shadow-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset disabled:opacity-60"
       />
       {tab === 'preview' && (
         <div role="tabpanel" aria-labelledby={`${id}-preview`} className="min-h-24 px-3 py-2.5">

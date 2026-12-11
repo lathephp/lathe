@@ -118,7 +118,7 @@ export default function TiptapEditor({ field, value, onChange, id, describedBy, 
 
   return (
     // One box: a muted toolbar row over the text, as the rich text board draws it.
-    <div className="overflow-hidden rounded-(--lathe-card-radius) border border-input bg-card focus-within:border-ring focus-within:ring-1 focus-within:ring-ring has-aria-[invalid]:border-destructive">
+    <div className="overflow-hidden rounded-(--lathe-card-radius) border border-input bg-card focus-within:ring-2 focus-within:ring-focus has-aria-[invalid]:border-destructive">
       <div role="toolbar" aria-label={__('Formatting')} className="flex h-[38px] items-center gap-0.5 border-b border-border bg-muted px-1.5">
         <Tool label={__('Bold')} icon={Bold} disabled={disabled} onClick={() => editor.chain().focus().toggleBold().run()} />
         <Tool label={__('Italic')} icon={Italic} disabled={disabled} onClick={() => editor.chain().focus().toggleItalic().run()} />

@@ -98,7 +98,7 @@ export default function CodeEditor({ field, value, onChange, id, describedBy, in
         onScroll={(event) => {
           if (gutter.current) gutter.current.scrollTop = event.currentTarget.scrollTop;
         }}
-        className="w-auto flex-1 resize-none rounded-none border-0 bg-transparent px-3 py-2 leading-6 shadow-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:opacity-60"
+        className="w-auto flex-1 resize-none rounded-none border-0 bg-transparent px-3 py-2 leading-6 shadow-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus disabled:opacity-60"
       />
     </div>
   );
