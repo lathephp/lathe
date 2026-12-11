@@ -179,8 +179,9 @@ export function InlineCell({ uriKey, rowId, column, cell, token, onRow }: Inline
             </Suspense>,
             document.body,
           )}
+      {/* The server's message on a surface of its own, which covers the row under it. */}
       {error === null ? null : (
-        <div data-inline-error="" className="bg-background absolute start-0 top-full z-10 mt-1 rounded-md px-1 whitespace-nowrap in-[tr:last-child]:top-auto in-[tr:last-child]:bottom-full in-[tr:last-child]:mt-0 in-[tr:last-child]:mb-1">
+        <div data-inline-error="" className="absolute start-0 top-full z-10 mt-1 rounded-md border border-border bg-popover px-2 py-1 whitespace-nowrap text-popover-foreground shadow-md in-[tr:last-child]:top-auto in-[tr:last-child]:bottom-full in-[tr:last-child]:mt-0 in-[tr:last-child]:mb-1">
           <FieldError id={errorId} message={error} />
         </div>
       )}
