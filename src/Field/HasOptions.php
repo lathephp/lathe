@@ -178,7 +178,7 @@ trait HasOptions
     /**
      * Whether the options come from a Closure that takes the record, so each record has its own.
      */
-    protected function hasRecordOptions(): bool
+    public function hasRecordOptions(): bool
     {
         return $this->remoteOptions === null && $this->optionSource instanceof Closure
             && Evaluator::for()->namesRecord($this->optionSource);
@@ -261,6 +261,25 @@ trait HasOptions
     protected function optionValues(?Model $record = null): array
     {
         return array_column($this->resolvedOptions($record), 'value');
+    }
+
+    /**
+     * The values a save may write besides the record's options: the one an undo puts back, which
+     * the record's options may no longer list. InlineUpdateController grants it from a signed token.
+     *
+     * @return list<string>
+     */
+    protected function undoneValues(?LatheRequest $request): array
+    {
+        $granted = $request?->attributes->get('lathe.undo');
+
+        if (! is_array($granted) || ! array_key_exists($this->key(), $granted)) {
+            return [];
+        }
+
+        $value = $granted[$this->key()];
+
+        return array_values(array_map(fn (mixed $item): string => is_scalar($item) ? (string) $item : '', is_array($value) ? $value : [$value]));
     }
 
     public function resolveForDisplay(object $record, ?string $attribute = null): mixed

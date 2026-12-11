@@ -168,6 +168,20 @@ describe('undoing cell edits', () => {
     expect(patches(fetch)[1]).toEqual({ value: 'pending', _updated_at: 't1' });
   });
 
+  it("sends the save's undo token with its undo, so the server lets the old value back", async () => {
+    const granted = new Response(JSON.stringify({ field: 'status', fields: { status: { value: 'paid', display: 'Paid' } }, updatedAt: 't1', undo: 'grant-1' }), { status: 200 });
+    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(granted).mockResolvedValueOnce(reply('pending', 't2'));
+    renderOrders();
+
+    await change('Paid');
+    undoKey();
+
+    await waitFor(() => {
+      expect(patches(fetch)).toHaveLength(2);
+    });
+    expect(patches(fetch)[1]).toEqual({ value: 'pending', _undo: 'grant-1', _updated_at: 't1' });
+  });
+
   it('undoes nothing after an action runs, so the records it changed stay as it left them', async () => {
     const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(reply('paid', 't1'));
     renderOrders();

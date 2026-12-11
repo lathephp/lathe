@@ -326,6 +326,23 @@ describe('undoing a move', () => {
     expect(headers()).toEqual(['Pending2,424', 'Paid2,552', 'Shipped2,564', 'Cancelled2,460']);
   });
 
+  it("sends the move's undo token with its undo, so the server lets the card go back", async () => {
+    const granted = new Response(JSON.stringify({ fields: { status: { value: 'paid', display: 'Paid' } }, updatedAt: 't1', undo: 'grant-1' }), { status: 200 });
+    const patches = moveServer([granted, ok('pending', 't2')]);
+    await openBoard();
+    press(79194426, 'ArrowRight');
+    await waitFor(() => {
+      expect(toasts()).toContain('Status changed to Paid.');
+    });
+
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'z', ctrlKey: true });
+
+    await waitFor(() => {
+      expect(patches).toHaveLength(2);
+    });
+    expect(patches[1]?.body).toEqual({ value: 'pending', _undo: 'grant-1', _updated_at: 't1' });
+  });
+
   it('still sends the undo when a search has since taken the card off the Board', async () => {
     const patches = moveServer([ok('paid', 't1'), ok('pending', 't2')]);
     await openBoard();

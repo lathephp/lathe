@@ -55,6 +55,9 @@ export function useCardMoves(uriKey: string, board: Board, columns: Columns, onS
   // the token that save got back, not the one the card showed when it moved.
   const queue = useRef(new Map<Row['id'], Promise<boolean>>());
   const tokens = useRef(new Map<Row['id'], { sent: string | null | undefined; got: string | null | undefined }>());
+  // The undo token each move got back, by card and the column it left, which the undo back to that
+  // column sends, so the server lets the card return there.
+  const grants = useRef(new Map<string, string>());
 
   // In the commit, so a key pressed as the cards draw, before passive effects run, moves the drawn card.
   useLayoutEffect(() => {
@@ -143,10 +146,15 @@ export function useCardMoves(uriKey: string, board: Board, columns: Columns, onS
       const shown = moved?.row.updatedAt;
       const last = tokens.current.get(row.id);
       const token = undoing ? lastToken(`${uriKey}/${String(row.id)}`) : last !== undefined && last.sent === shown ? last.got : shown;
-      const reply = await patchField({ apiPath, uriKey, rowId: row.id, key: board.field.key }, to, token);
+      const grant = undoing ? grants.current.get(`${String(row.id)}/${String(to)}`) : undefined;
+      const reply = await patchField({ apiPath, uriKey, rowId: row.id, key: board.field.key }, to, token, grant === undefined ? {} : { _undo: grant });
 
       if (reply !== null) {
         tokens.current.set(row.id, { sent: token, got: reply.updatedAt });
+
+        if (!undoing && reply.undo !== undefined) {
+          grants.current.set(`${String(row.id)}/${String(moved?.from ?? null)}`, reply.undo);
+        }
         latest.current.saved(row.id, reply.fields, reply.updatedAt);
         onSaved({ ...row, cells: { ...row.cells, ...reply.fields }, updatedAt: reply.updatedAt });
         reloadCounts();

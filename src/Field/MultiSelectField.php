@@ -45,7 +45,7 @@ class MultiSelectField extends Field implements FilterableField
         $remote = $this->remoteValuesRule();
 
         if ($values !== []) {
-            return [...$rules, "{$this->attribute}.*" => [Rule::in($values)]];
+            return [...$rules, "{$this->attribute}.*" => [Rule::in([...$values, ...$this->undoneValues($request)])]];
         }
 
         // The whole list in one rule, so the source is read once however many values arrive.

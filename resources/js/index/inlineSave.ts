@@ -11,6 +11,8 @@ export interface InlineReply {
   updatedAt?: string | null;
   /** The field's own toast text for this save, from inlineToast(). */
   toast?: string;
+  /** A signed token an undo of this save sends, so the value it replaced may come back. */
+  undo?: string;
 }
 
 /** The record and the field a save patches. */
@@ -241,7 +243,7 @@ export async function commit(save: InlineSave, value: unknown, shownWhilePending
       // A belongsTo or morphTo cell holds the related record; its undo sends that record's id, and type.
       const old = cell.value as { value?: unknown; id?: unknown; type?: unknown } | null;
       const before = column.component === 'belongs-to-field' ? (old?.value ?? null) : column.component === 'morph-to-field' ? (old?.id ?? null) : cell.value;
-      const restore = column.component === 'morph-to-field' ? { type: old?.type ?? null } : {};
+      const restore = { ...(column.component === 'morph-to-field' ? { type: old?.type ?? null } : {}), ...(reply.undo === undefined ? {} : { _undo: reply.undo }) };
       const display = reply.fields[column.key]?.display ?? save.displayOf(value);
       const take = pushUndo(() => undo(save, before, restore, cell));
 

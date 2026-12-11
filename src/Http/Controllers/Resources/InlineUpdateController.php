@@ -2,16 +2,21 @@
 
 namespace Lathe\Http\Controllers\Resources;
 
+use BackedEnum;
 use Closure;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Crypt;
 use Lathe\Auth\ResourceAuthorization;
 use Lathe\Events\ResourceUpdated;
 use Lathe\Field\Field;
 use Lathe\Field\FieldCollection;
 use Lathe\Field\FieldContext;
 use Lathe\Field\FieldResolver;
+use Lathe\Field\MultiSelectField;
 use Lathe\Field\Relations\MorphToField;
+use Lathe\Field\SelectField;
 use Lathe\Http\Requests\LatheRequest;
 use Lathe\Lathe;
 use Lathe\Menu\Navigation;
@@ -63,9 +68,17 @@ class InlineUpdateController
             ], 409);
         }
 
+        $undoable = ($target instanceof SelectField || $target instanceof MultiSelectField) && $target->hasRecordOptions();
+
+        if ($undoable && $this->undoes($request, $class, $model, $target)) {
+            // The value this undo puts back passes the options rule, though the record's options no longer list it.
+            $request->attributes->set('lathe.undo', [$target->key() => $request->input('value')]);
+        }
+
         // The value took the field's own key above, so the normal parse and validate path runs.
         (new ValidationPipeline(new FieldCollection([$target]), $request, FieldContext::Update, $class, $model))->validate();
 
+        $before = $undoable ? $this->stored($target->resolve($model)) : null;
         $this->save($request, $class, $model, $target);
         // The Resource's sidebar badge, such as a count of pending orders, shows the save at once.
         app(Navigation::class)->forgetBadge($request, '/'.trim(Lathe::path(), '/').'/resources/'.$class::uriKey());
@@ -77,7 +90,59 @@ class InlineUpdateController
             'fields' => FieldResolver::cells($model, $columns),
             'updatedAt' => TrafficCop::token($model),
             ...($toast === null ? [] : ['toast' => $toast]),
+            // The record's options may not list the value this save replaced; this token lets its undo put it back.
+            ...($undoable ? ['undo' => Crypt::encrypt([
+                'resource' => $class::uriKey(),
+                'id' => $this->stored($model->getKey()),
+                'field' => $target->key(),
+                'value' => $before,
+                'wrote' => $this->stored($target->resolve($model)),
+            ])] : []),
         ]);
+    }
+
+    /**
+     * Whether the request undoes a save of this field: its signed token names this record and
+     * field and the value that save replaced, and the field still holds the value that save wrote.
+     * The field, not the record's timestamp, so undoing two saves in turn reaches the older one.
+     *
+     * @param  class-string<\Lathe\Resources\Resource>  $class
+     */
+    protected function undoes(LatheRequest $request, string $class, Model $model, Field $field): bool
+    {
+        $token = $request->input('_undo');
+
+        try {
+            $grant = is_string($token) ? Crypt::decrypt($token) : null;
+        } catch (DecryptException) {
+            return false;
+        }
+
+        return is_array($grant)
+            && ($grant['resource'] ?? null) === $class::uriKey()
+            && ($grant['id'] ?? null) === $this->stored($model->getKey())
+            && ($grant['field'] ?? null) === $field->key()
+            && ($grant['wrote'] ?? null) === $this->stored($field->resolve($model))
+            && ($grant['value'] ?? null) === $this->stored($request->input('value'));
+    }
+
+    /**
+     * A value as a save sends it: an enum as its value, a list as its values in order.
+     */
+    protected function stored(mixed $value): mixed
+    {
+        if ($value instanceof BackedEnum) {
+            return (string) $value->value;
+        }
+
+        if (is_array($value)) {
+            $values = array_map(fn (mixed $item): mixed => $this->stored($item), array_values($value));
+            sort($values);
+
+            return $values;
+        }
+
+        return is_scalar($value) ? (string) $value : $value;
     }
 
     /**

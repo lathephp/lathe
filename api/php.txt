@@ -1843,7 +1843,7 @@ Lathe\Field\HasOptions::Closure|bool $searchable  [protected]
 Lathe\Field\HasOptions::bool $displayUsingLabels  [protected]
 Lathe\Field\HasOptions::cell(Illuminate\Database\Eloquent\Model $model): array
 Lathe\Field\HasOptions::displayUsingLabels(bool $show = true): static
-Lathe\Field\HasOptions::hasRecordOptions(): bool  [protected]
+Lathe\Field\HasOptions::hasRecordOptions(): bool
 Lathe\Field\HasOptions::isRemote(): bool
 Lathe\Field\HasOptions::jsonSerialize(): array
 Lathe\Field\HasOptions::optionValues(?Illuminate\Database\Eloquent\Model $record = NULL): array  [protected]
@@ -1856,6 +1856,7 @@ Lathe\Field\HasOptions::resolveForDisplay(object $record, ?string $attribute = N
 Lathe\Field\HasOptions::resolvedOptions(?Illuminate\Database\Eloquent\Model $record = NULL): array
 Lathe\Field\HasOptions::schema(Lathe\Field\FieldContext $context, Lathe\Http\Requests\LatheRequest $request, ?Illuminate\Database\Eloquent\Model $model = NULL): array
 Lathe\Field\HasOptions::searchable(Closure|bool $searchable = true): static
+Lathe\Field\HasOptions::undoneValues(?Lathe\Http\Requests\LatheRequest $request): array  [protected]
 Lathe\Field\HeadingField::__construct(string $label, Closure|string|null $attribute = NULL, ?Closure $resolver = NULL)
 Lathe\Field\HeadingField::fill(Lathe\Http\Requests\LatheRequest $request, object $model, ?string $requestAttribute = NULL): ?Closure
 Lathe\Field\HeadingField::jsonSerialize(): array
@@ -2599,6 +2600,8 @@ Lathe\Http\Controllers\Resources\IndexController::__invoke(Lathe\Http\Requests\L
 Lathe\Http\Controllers\Resources\IndexPageController::__invoke(Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization, Lathe\Http\Payloads\IndexPayload $payload): Symfony\Component\HttpFoundation\Response
 Lathe\Http\Controllers\Resources\InlineUpdateController::__invoke(Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization, string $resource, string $resourceId, string $field): Illuminate\Http\JsonResponse
 Lathe\Http\Controllers\Resources\InlineUpdateController::save(Lathe\Http\Requests\LatheRequest $request, string $class, Illuminate\Database\Eloquent\Model $model, Lathe\Field\Field $field): void  [protected]
+Lathe\Http\Controllers\Resources\InlineUpdateController::stored(mixed $value): mixed  [protected]
+Lathe\Http\Controllers\Resources\InlineUpdateController::undoes(Lathe\Http\Requests\LatheRequest $request, string $class, Illuminate\Database\Eloquent\Model $model, Lathe\Field\Field $field): bool  [protected]
 Lathe\Http\Controllers\Resources\LayoutPreferenceController::update(Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization): Illuminate\Http\Response
 Lathe\Http\Controllers\Resources\LensActionController::actions(Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization): Illuminate\Http\JsonResponse
 Lathe\Http\Controllers\Resources\LensActionController::associatable(Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization): Illuminate\Http\JsonResponse

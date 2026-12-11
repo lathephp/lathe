@@ -143,6 +143,10 @@ class SelectField extends Field implements FilterableField
         $values = $this->optionValues($model);
         $remote = $this->remoteValuesRule();
 
+        if ($values !== []) {
+            $values = [...$values, ...$this->undoneValues($request)];
+        }
+
         return match (true) {
             $values !== [] => [...$rules, $this->attribute => [...$rules[$this->attribute], Rule::in($values)]],
             $remote !== null => [...$rules, $this->attribute => [...$rules[$this->attribute], $remote]],
