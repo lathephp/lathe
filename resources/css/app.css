@@ -48,12 +48,13 @@
     }
   }
 
+  /* --lathe-dir is 1, and -1 under rtl, so the bar enters at the start edge and leaves at the end. */
   @keyframes lathe-indeterminate {
     from {
-      transform: translateX(-100%);
+      transform: translateX(calc(var(--lathe-dir, 1) * -100%));
     }
     to {
-      transform: translateX(250%);
+      transform: translateX(calc(var(--lathe-dir, 1) * 250%));
     }
   }
 }

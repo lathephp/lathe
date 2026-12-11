@@ -1204,6 +1204,16 @@
     @apply text-muted-foreground text-sm;
   }
 
+  /* MARK: Shimmer Bar */
+  .cn-shimmer-bar {
+    @apply h-[3px] *:bg-brand;
+  }
+
+  /* The indeterminate progress sweep runs the way the text does, like the shimmer bar. */
+  .cn-progress-indicator {
+    @apply rtl:[--lathe-dir:-1];
+  }
+
   /* MARK: Skeleton */
   .cn-skeleton {
     @apply bg-muted rounded-2xl animate-pulse motion-reduce:animate-none;
