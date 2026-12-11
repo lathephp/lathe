@@ -49,7 +49,7 @@ interface Options {
  */
 export function useDependentFields({ request: build, fields, values, dirty, apply }: Options): Record<string, FieldPatchData> {
   const { __ } = useTranslation();
-    const [patches, setPatches] = useState<Record<string, FieldPatchData>>({});
+  const [patches, setPatches] = useState<Record<string, FieldPatchData>>({});
   const previous = useRef(values);
   const latest = useRef({ fields, dirty, apply, values, build });
   // Lookups are numbered as they leave, and each field remembers the newest one that asked about it
@@ -70,9 +70,11 @@ export function useDependentFields({ request: build, fields, values, dirty, appl
       return undefined;
     }
 
-    const moved = Object.keys(values).filter((attribute) => values[attribute] !== before[attribute]);
+    const watches = (field: FormFieldData, attribute: string) => Array.isArray(field.dependsOn) && (field.dependsOn as string[]).includes(attribute);
+    // Only the moved values some field watches: another field typed in the same wait asks nothing.
+    const moved = Object.keys(values).filter((attribute) => values[attribute] !== before[attribute] && latest.current.fields.some((field) => watches(field, attribute)));
     const targets = latest.current.fields
-      .filter((field) => Array.isArray(field.dependsOn) && (field.dependsOn as string[]).some((attribute) => moved.includes(attribute)))
+      .filter((field) => moved.some((attribute) => watches(field, attribute)))
       .map((field) => field.key)
       .slice(0, MAX_FIELDS);
 
