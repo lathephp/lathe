@@ -125,11 +125,12 @@ trait HasOptions
 
     /**
      * The options as the client draws them. A Closure runs once per request, however many
-     * rows, columns and rules ask.
+     * rows, columns and rules ask. A Closure that names the record runs once per record given,
+     * and once more for the list without one.
      *
      * @return list<array{value: string, label: string, group?: string, color?: string, icon?: string}>
      */
-    public function resolvedOptions(): array
+    public function resolvedOptions(?Model $record = null): array
     {
         if ($this->remoteOptions !== null) {
             return $this->inlinedRemoteOptions() ?? [];
@@ -139,6 +140,10 @@ trait HasOptions
 
         if (! $source instanceof Closure) {
             return OptionList::normalize($source, $this->label);
+        }
+
+        if ($record !== null && $this->hasRecordOptions()) {
+            return $this->recordOptions($source, $record);
         }
 
         $attributes = Evaluator::currentRequest()?->attributes;
@@ -155,6 +160,54 @@ trait HasOptions
 
         /** @var WeakMap<Closure, list<array{value: string, label: string, group?: string, color?: string, icon?: string}>> $memo */
         return $memo[$source] ??= OptionList::normalize($this->evaluate($source), $this->label);
+    }
+
+    /**
+     * Whether the options come from a Closure that takes the record, so each record has its own.
+     */
+    protected function hasRecordOptions(): bool
+    {
+        return $this->remoteOptions === null && $this->optionSource instanceof Closure
+            && Evaluator::for()->namesRecord($this->optionSource);
+    }
+
+    /**
+     * The options of one record, once per record and request while its attributes stay the same.
+     *
+     * @return list<array{value: string, label: string, group?: string, color?: string, icon?: string}>
+     */
+    private function recordOptions(Closure $source, Model $record): array
+    {
+        $resolve = fn (): array => OptionList::normalize($this->evaluate($source, ['record' => $record]), $this->label);
+        $attributes = Evaluator::currentRequest()?->attributes;
+
+        if ($attributes === null) {
+            return $resolve();
+        }
+
+        $memo = $attributes->get('lathe.record-options');
+
+        if (! $memo instanceof WeakMap) {
+            $attributes->set('lathe.record-options', $memo = new WeakMap);
+        }
+
+        /** @var WeakMap<Closure, WeakMap<Model, array{state: array<string, mixed>, options: list<array{value: string, label: string, group?: string, color?: string, icon?: string}>}>> $memo */
+        if (! isset($memo[$source])) {
+            /** @var WeakMap<Model, array{state: array<string, mixed>, options: list<array{value: string, label: string, group?: string, color?: string, icon?: string}>}> $fresh */
+            $fresh = new WeakMap;
+            $memo[$source] = $fresh;
+        }
+
+        $records = $memo[$source];
+        $state = $record->getAttributes();
+        $entry = $records[$record] ?? null;
+
+        // An inline save checks the rule before it writes and builds the reply cell after, on the same model.
+        if ($entry === null || $entry['state'] !== $state) {
+            $records[$record] = $entry = ['state' => $state, 'options' => $resolve()];
+        }
+
+        return $entry['options'];
     }
 
     /**
@@ -192,9 +245,9 @@ trait HasOptions
     /**
      * @return list<string>
      */
-    protected function optionValues(): array
+    protected function optionValues(?Model $record = null): array
     {
-        return array_column($this->resolvedOptions(), 'value');
+        return array_column($this->resolvedOptions($record), 'value');
     }
 
     public function resolveForDisplay(object $record, ?string $attribute = null): mixed
@@ -205,7 +258,9 @@ trait HasOptions
     }
 
     /**
-     * @return array{value: mixed, display: string}
+     * The cell, with the record's own options when the options name the record.
+     *
+     * @return array{value: mixed, display: string, options?: list<array{value: string, label: string, group?: string, color?: string, icon?: string}>}
      */
     public function cell(Model $model): array
     {
@@ -213,6 +268,10 @@ trait HasOptions
 
         if (is_array($cell['value']) && array_is_list($cell['value'])) {
             $cell['display'] = implode(', ', array_filter($cell['value'], is_scalar(...)));
+        }
+
+        if ($this->hasRecordOptions()) {
+            $cell['options'] = $this->resolvedOptions($model);
         }
 
         return $cell;

@@ -82,6 +82,27 @@ class Evaluator
     }
 
     /**
+     * Whether call() fills one of the closure's parameters with the record: one named
+     * record, resource or model, or one typed as a Model.
+     */
+    public function namesRecord(Closure $callback): bool
+    {
+        foreach ($this->plan($callback) as $parameter) {
+            if ((self::NAMES[$parameter['name']] ?? null) === 'record') {
+                return true;
+            }
+
+            foreach ($parameter['types'] as $type) {
+                if (is_a($type, Model::class, true)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * @param  array{name: string, types: list<string>, optional: bool, default: mixed, nullable: bool}  $parameter
      * @param  array<string, mixed>  $values
      * @param  list<mixed>  $positional

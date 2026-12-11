@@ -41,7 +41,7 @@ class MultiSelectField extends Field implements FilterableField
     public function getRules(FieldContext $context, ?LatheRequest $request = null, ?Model $model = null): array
     {
         $rules = parent::getRules($context, $request, $model);
-        $values = $this->optionValues();
+        $values = $this->optionValues($model);
         $remote = $this->remoteValuesRule();
 
         if ($values !== []) {

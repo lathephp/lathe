@@ -2,11 +2,13 @@
 
 namespace Lathe\Field;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\Rule;
 use InvalidArgumentException;
 use Lathe\Field\Contracts\FilterableField;
 use Lathe\Filters\FieldOptionsFilter;
 use Lathe\Filters\Filter;
+use Lathe\Http\Requests\LatheRequest;
 use LogicException;
 
 /**
@@ -131,18 +133,20 @@ class SelectField extends Field implements FilterableField
     }
 
     /**
-     * The submitted value must be one of the options. A select with no options of its own
-     * (its list arrives from a dependency) states no list to check against.
+     * The submitted value must be one of the options, the record's own when they name it. A
+     * select with no options of its own (its list arrives from a dependency) states no list
+     * to check against.
      */
-    protected function impliedRules(): array
+    public function getRules(FieldContext $context, ?LatheRequest $request = null, ?Model $model = null): array
     {
-        $values = $this->optionValues();
+        $rules = parent::getRules($context, $request, $model);
+        $values = $this->optionValues($model);
         $remote = $this->remoteValuesRule();
 
         return match (true) {
-            $values !== [] => [Rule::in($values)],
-            $remote !== null => [$remote],
-            default => [],
+            $values !== [] => [...$rules, $this->attribute => [...$rules[$this->attribute], Rule::in($values)]],
+            $remote !== null => [...$rules, $this->attribute => [...$rules[$this->attribute], $remote]],
+            default => $rules,
         };
     }
 
