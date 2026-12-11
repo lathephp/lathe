@@ -703,12 +703,9 @@ class ResourceQuery
 
         // All is one page of every matching row, offered while one count limited to the cap
         // plus one finds no more rows than the cap; past it the list falls back to the first size.
-        if ($perPage === 'all' && $this->offersAll()) {
+        // validate() skips the count and checks the page as the fallback would read it.
+        if ($perPage === 'all' && $count && $this->offersAll()) {
             $cap = $this->resource->definition()->getCountCap();
-
-            if (! $count) {
-                return [$cap, 1];
-            }
 
             if (! $this->cappedCount($cap)->capped) {
                 $this->showsAll = true;

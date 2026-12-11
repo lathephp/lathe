@@ -78,11 +78,12 @@ class IndexPayload
         // A lens keeps its code columns: the saved choice is the Resource index's only.
         ['choice' => $choice, 'previewOpen' => $previewOpen, 'layout' => $layout] = $this->savedPreferences($class, $fields, $lens === null);
         $board = $lens !== null ? null : $this->board($resource, $fields);
+        $own = $this->resource($class);
 
         return [
             // A lens totals its own fields, so it reserves the footer only when one of them summarizes.
-            // A lens keeps to whole-number page sizes, so it sends its query's own, All left out.
-            'resource' => $lens === null ? $this->resource($class) : [...$this->resource($class), 'hasSummaries' => ResourceSummaries::summarized($fields) !== [], 'perPageOptions' => $query->perPageOptionsInUse()],
+            // A lens keeps to whole-number page sizes, so it leaves All out.
+            'resource' => $lens === null ? $own : [...$own, 'hasSummaries' => ResourceSummaries::summarized($fields) !== [], 'perPageOptions' => array_values(array_filter($own['perPageOptions'], 'is_int'))],
             'table' => [
                 'columns' => $choice === null ? $fields : $this->chosenColumns($fields, $choice),
                 'titleColumn' => $this->titleColumn($resource, $fields),
