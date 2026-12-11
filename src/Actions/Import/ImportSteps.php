@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Lathe\Actions\ActionResult;
 use Lathe\Auth\ResourceAuthorization;
 use Lathe\Http\Requests\LatheRequest;
@@ -118,6 +119,16 @@ class ImportSteps
         $import = Import::find($request->integer('fields.import_id'));
 
         abort_unless($import !== null && $import->ownedBy($this->uploads->ownerId($request->user())) && $import->model_class === $action->getModel(), 404);
+
+        // Refused before the claim, so the import stays uploaded and the step can be sent again.
+        $mapped = $request->array('fields.column_map');
+        $unmapped = array_filter($action->getColumns(), fn (ImportColumn $column) => $column->requiresMapping() && ! in_array($column->getName(), $mapped, true));
+
+        if ($unmapped !== []) {
+            throw ValidationException::withMessages([
+                'fields.column_map' => array_values(array_map(fn (ImportColumn $column) => Lathe::__('Map a CSV column to :label', ['label' => $column->getLabel()]), $unmapped)),
+            ]);
+        }
 
         $before = ['status' => $import->status, 'mode' => $import->mode];
 

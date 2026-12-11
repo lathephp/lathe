@@ -46,10 +46,17 @@ interface ImportStatus {
 
 type ImportRun = ActionRun & { import_run?: { id: number } };
 
+/** The action's sample file: a header of column names and one row of their examples. */
+interface ImportSample {
+  file: string;
+  columns: string[];
+  example: (string | number)[];
+}
+
 interface ImportModalProps {
   /** The API base of the Resource: .../resources/products. */
   base: string;
-  action: ActionMeta;
+  action: ActionMeta & { sample?: ImportSample };
   selection: SelectionDescriptor;
   onClose: () => void;
 }
@@ -62,6 +69,20 @@ function firstError(data: unknown): string | null {
 
 function cell(value: unknown): string {
   return typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean' ? String(value) : '';
+}
+
+/** A CSV line: a cell holding a comma, a quote or a line break is quoted, its quotes doubled. */
+function csvLine(cells: (string | number)[]): string {
+  return cells.map((value) => (/[",\r\n]/.test(String(value)) ? `"${String(value).replaceAll('"', '""')}"` : String(value))).join(',') + '\n';
+}
+
+function downloadSample(sample: ImportSample) {
+  const url = URL.createObjectURL(new Blob([csvLine(sample.columns) + csvLine(sample.example)], { type: 'text/csv' }));
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = sample.file;
+  anchor.click();
+  URL.revokeObjectURL(url);
 }
 
 /**
@@ -227,6 +248,7 @@ export function ImportModal({ base, action, selection, onClose }: ImportModalPro
     }
   }
 
+  const sample = action.sample;
   const missing = detected?.columns.filter((column) => column.required && !map.includes(column.name)) ?? [];
   const steps = [__('File'), __('Map columns'), __('Check'), __('Import')];
   const current = detected === null ? 0 : !mapped ? 1 : report?.status === 'completed' ? 3 : 2;
@@ -270,6 +292,19 @@ export function ImportModal({ base, action, selection, onClose }: ImportModalPro
               {__('Upload')}
             </FilePicker>
             <p className="text-xs text-muted-foreground">{busy ? __('Uploading…') : __('Choose a CSV or XLSX file.')}</p>
+            {sample !== undefined && (
+              <Button
+                type="button"
+                variant="link"
+                size="xs"
+                className="self-start px-0"
+                onClick={() => {
+                  downloadSample(sample);
+                }}
+              >
+                {__('Download sample CSV')}
+              </Button>
+            )}
           </div>
         )}
       </div>
@@ -317,7 +352,11 @@ export function ImportModal({ base, action, selection, onClose }: ImportModalPro
               </tbody>
             </table>
           </div>
-          {missing.length > 0 && <p className="text-xs text-muted-foreground">{__('Map every required column: :columns.', { columns: missing.map((column) => column.label).join(', ') })}</p>}
+          {missing.map((column) => (
+            <p key={column.name} className="text-xs text-muted-foreground">
+              {__('Map a CSV column to :label', { label: column.label })}
+            </p>
+          ))}
           <div className="overflow-x-auto">
             <p className="text-xs font-semibold tracking-[0.04em] text-muted-foreground uppercase">{__('Preview')}</p>
             <table className="w-full text-sm">

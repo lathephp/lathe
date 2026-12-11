@@ -14,10 +14,10 @@ class ImportProducts extends ImportAction
         parent::__construct();
 
         $this->withColumns(
-            ImportColumn::make('name')->rules('required'),
-            ImportColumn::make('sku')->rules('required'),
-            ImportColumn::make('price')->numeric(2)->rules('required', 'numeric'),
-            ImportColumn::make('released_on')->label('Released')->date()->nullable(),
+            ImportColumn::make('name')->rules('required')->requiredMapping()->example('Desk lamp'),
+            ImportColumn::make('sku')->label('SKU')->rules('required')->requiredMapping()->example('LAMP-01'),
+            ImportColumn::make('price')->numeric(2)->rules('required', 'numeric')->example('24.99'),
+            ImportColumn::make('released_on')->label('Released')->date()->nullable()->example('2026-03-08'),
         )
             ->upsertBy('sku')
             ->beforeSave(function (array $row) {

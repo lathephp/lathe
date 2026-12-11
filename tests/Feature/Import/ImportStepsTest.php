@@ -128,7 +128,7 @@ it('stores the uploaded file and answers its headers, preview and mapping', func
                 ],
                 'columns' => [
                     ['name' => 'name', 'label' => 'Name', 'required' => true],
-                    ['name' => 'sku', 'label' => 'Sku', 'required' => true],
+                    ['name' => 'sku', 'label' => 'SKU', 'required' => true],
                     ['name' => 'price', 'label' => 'Price', 'required' => true],
                     ['name' => 'released_on', 'label' => 'Released', 'required' => false],
                 ],
@@ -215,6 +215,17 @@ it('imports the file on the same row', function () {
         ->and(Product::count())->toBe(502)
         ->and(Product::where('sku', 'SKU-00001')->value('name'))->toBe('Updated Product One');
 });
+
+it('answers 422 to a run that maps no CSV column to a required column, and keeps the import uploaded', function (string $step) {
+    $importId = uploadedProductsImport();
+
+    importStep(['import_step' => $step, 'import_id' => $importId, 'column_map' => ['name', null, 'price']])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['fields.column_map' => 'Map a CSV column to SKU']);
+
+    expect(Import::findOrFail($importId)->status)->toBe('uploaded')
+        ->and(Product::count())->toBe(500);
+})->with(['dry_run', 'import']);
 
 it('answers 404 for an import of another user', function () {
     Storage::disk('local')->put('lathe-imports/theirs.csv', importFixture('products.csv'));

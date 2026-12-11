@@ -36,6 +36,13 @@ class ImportColumn implements JsonSerializable
 
     protected bool $ignoreAutoMapping = false;
 
+    protected string|int|float|null $example = null;
+
+    protected bool $requiredMapping = false;
+
+    /** @var non-empty-string|null */
+    protected ?string $separator = null;
+
     final public function __construct(protected string $name)
     {
         //
@@ -121,6 +128,38 @@ class ImportColumn implements JsonSerializable
         return $this;
     }
 
+    /**
+     * The value this column holds in the sample file the import dialog offers.
+     */
+    public function example(string|int|float $value): static
+    {
+        $this->example = $value;
+
+        return $this;
+    }
+
+    /**
+     * The dialog and the run refuse a column map that names no CSV column for this one.
+     */
+    public function requiredMapping(bool $required = true): static
+    {
+        $this->requiredMapping = $required;
+
+        return $this;
+    }
+
+    /**
+     * Split a cell into a list on the separator.
+     *
+     * @param  non-empty-string  $separator
+     */
+    public function array(string $separator = ','): static
+    {
+        $this->separator = $separator;
+
+        return $this;
+    }
+
     public function getName(): string
     {
         return $this->name;
@@ -155,6 +194,27 @@ class ImportColumn implements JsonSerializable
     public function isRequired(): bool
     {
         return in_array('required', $this->rules, true);
+    }
+
+    /**
+     * A column with requiredMapping(), or with a required rule, which an unmapped column would fail on every row.
+     */
+    public function requiresMapping(): bool
+    {
+        return $this->requiredMapping || $this->isRequired();
+    }
+
+    public function getExample(): string|int|float|null
+    {
+        return $this->example;
+    }
+
+    /**
+     * @return non-empty-string|null
+     */
+    public function getSeparator(): ?string
+    {
+        return $this->separator;
     }
 
     public function ignoresAutoMapping(): bool
@@ -201,7 +261,8 @@ class ImportColumn implements JsonSerializable
         return [
             'name' => $this->name,
             'label' => $this->getLabel(),
-            'required' => $this->isRequired(),
+            // The dialog reads it as "needs a mapped CSV column".
+            'required' => $this->requiresMapping(),
         ];
     }
 }

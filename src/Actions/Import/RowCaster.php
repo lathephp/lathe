@@ -40,6 +40,17 @@ class RowCaster
 
     public function cast(ImportColumn $column, mixed $value): mixed
     {
+        $separator = $column->getSeparator();
+        $callback = $column->getCastUsing();
+
+        // A list column turns even an empty cell into a list, so it skips the nullable and type casts.
+        if (is_string($value) && $separator !== null) {
+            $parts = array_map(trim(...), explode($separator, $this->clean($value)));
+            $value = array_values(array_filter($parts, fn (string $part) => $part !== ''));
+
+            return $callback === null ? $value : $callback($value);
+        }
+
         if (is_string($value)) {
             $value = $this->clean($value);
 
@@ -58,8 +69,6 @@ class RowCaster
             'date' => $this->toDate($value, $column->getDateFormat(), $this->model !== null && DateField::castsToDay($this->model, $column->getName())),
             default => $value,
         };
-
-        $callback = $column->getCastUsing();
 
         return $callback === null ? $value : $callback($value);
     }

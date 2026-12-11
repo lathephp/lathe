@@ -97,7 +97,7 @@ function server(poll?: () => Promise<Response>, dryRun?: () => Promise<Response>
                 ],
                 columns: [
                   { name: 'name', label: 'Name', required: true },
-                  { name: 'sku', label: 'Sku', required: true },
+                  { name: 'sku', label: 'SKU', required: true },
                   { name: 'price', label: 'Price', required: true },
                 ],
                 auto_mapping: ['name', 'sku', 'price'],
@@ -234,7 +234,7 @@ describe('import modal', () => {
     // picked, and a required column set to Skip holds Continue back.
     expect((await screen.findByLabelText('Name')).textContent).toBe('Name');
     expect(current()).toBe('Map columns');
-    expect(screen.getByLabelText('SKU').textContent).toBe('Sku');
+    expect(screen.getByLabelText('SKU').textContent).toBe('SKU');
     expect(screen.getByLabelText('Price').textContent).toBe('Price');
     expect(screen.getByText('Camp Kettle')).toBeTruthy();
     expect(container.querySelector('select')).toBeNull();
@@ -243,7 +243,7 @@ describe('import modal', () => {
     expect(screen.getAllByRole('option').map((option) => [option.textContent, option.getAttribute('aria-disabled') === 'true'])).toEqual([
       ['Skip', false],
       ['Name', true],
-      ['Sku', true],
+      ['SKU', true],
       ['Price', false],
     ]);
     fireEvent.keyDown(screen.getByRole('listbox'), { key: 'Escape' });
@@ -303,5 +303,63 @@ describe('import modal', () => {
       ['SKU', 'SKU-90001'],
       ['Price', '12.50'],
     ]);
+  });
+
+  /** Keep each Blob the dialog makes, and the anchor it clicks. */
+  function captureDownloads() {
+    const blobs: Blob[] = [];
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((blob: Blob | MediaSource) => {
+      blobs.push(blob as Blob);
+
+      return 'blob:sample';
+    });
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+
+    return { blobs, anchor: () => click.mock.contexts[0] as HTMLAnchorElement };
+  }
+
+  it('downloads a sample CSV built from the column examples', async () => {
+    const sample = { file: 'products-sample.csv', columns: ['name', 'sku', 'price', 'released_on'], example: ['Desk lamp', 'LAMP-01', '24.99', '2026-03-08'] };
+    const { blobs, anchor } = captureDownloads();
+    render(<ImportModal base="/lathe/api/resources/products" action={{ ...action, sample }} selection={selection} onClose={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Download sample CSV' }));
+
+    expect(anchor().download).toBe('products-sample.csv');
+    expect(anchor().getAttribute('href')).toBe('blob:sample');
+    expect(blobs).toHaveLength(1);
+    expect(await blobs[0]?.text()).toBe('name,sku,price,released_on\nDesk lamp,LAMP-01,24.99,2026-03-08\n');
+  });
+
+  it('quotes a sample cell holding a comma, a quote or a newline', async () => {
+    const sample = { file: 'import-sample.csv', columns: ['name', 'note'], example: ['Lamp, desk', 'Says "hi"\nthen'] };
+    const { blobs } = captureDownloads();
+    render(<ImportModal base="/lathe/api/resources/products" action={{ ...action, sample }} selection={selection} onClose={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Download sample CSV' }));
+
+    expect(await blobs[0]?.text()).toBe('name,note\n"Lamp, desk","Says ""hi""\nthen"\n');
+  });
+
+  it('offers no sample CSV when the action has none', () => {
+    render(<ImportModal base="/lathe/api/resources/products" action={action} selection={selection} onClose={vi.fn()} />);
+
+    expect(screen.queryByRole('button', { name: 'Download sample CSV' })).toBeNull();
+  });
+
+  it('names each required column left unmapped and holds Continue back', async () => {
+    server();
+    render(<ImportModal base="/lathe/api/resources/products" action={action} selection={selection} onClose={vi.fn()} />);
+    pickFile(screen.getByLabelText('File'), new File(['Name,SKU,Price\n'], 'products.csv', { type: 'text/csv' }));
+    await screen.findByLabelText('SKU');
+    expect(screen.queryByText('Map a CSV column to SKU')).toBeNull();
+
+    await choose(screen.getByLabelText('SKU'), 'Skip');
+    await choose(screen.getByLabelText('Price'), 'Skip');
+
+    expect(screen.getByText('Map a CSV column to SKU')).toBeTruthy();
+    expect(screen.getByText('Map a CSV column to Price')).toBeTruthy();
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Continue' }).disabled).toBe(true);
   });
 });

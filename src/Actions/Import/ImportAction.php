@@ -319,7 +319,18 @@ class ImportAction extends Action
      */
     public function jsonSerialize(): array
     {
-        return [...parent::jsonSerialize(), 'import' => true];
+        $data = [...parent::jsonSerialize(), 'import' => true];
+
+        // The dialog builds the sample file itself from the column names and examples.
+        if (array_filter($this->columns, fn (ImportColumn $column) => $column->getExample() !== null) !== []) {
+            $data['sample'] = [
+                'file' => ($this->resourceClass === null ? 'import' : $this->resourceClass::uriKey()).'-sample.csv',
+                'columns' => array_map(fn (ImportColumn $column) => $column->getName(), $this->columns),
+                'example' => array_map(fn (ImportColumn $column) => $column->getExample() ?? '', $this->columns),
+            ];
+        }
+
+        return $data;
     }
 
     /**
