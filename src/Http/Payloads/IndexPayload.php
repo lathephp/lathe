@@ -81,7 +81,8 @@ class IndexPayload
 
         return [
             // A lens totals its own fields, so it reserves the footer only when one of them summarizes.
-            'resource' => $lens === null ? $this->resource($class) : [...$this->resource($class), 'hasSummaries' => ResourceSummaries::summarized($fields) !== []],
+            // A lens keeps to whole-number page sizes, so it sends its query's own, All left out.
+            'resource' => $lens === null ? $this->resource($class) : [...$this->resource($class), 'hasSummaries' => ResourceSummaries::summarized($fields) !== [], 'perPageOptions' => $query->perPageOptionsInUse()],
             'table' => [
                 'columns' => $choice === null ? $fields : $this->chosenColumns($fields, $choice),
                 'titleColumn' => $this->titleColumn($resource, $fields),
@@ -116,7 +117,7 @@ class IndexPayload
             'actions' => $menu->build($class, 'index'),
             'state' => [
                 'page' => $page,
-                'perPage' => $perPage,
+                'perPage' => $query->showsAll() ? 'all' : $perPage,
                 'hasMorePages' => $query->hasMorePages(),
                 'sort' => $query->sortString(),
             ],
@@ -369,18 +370,19 @@ class IndexPayload
      * The Resource's own part of the payload, which reads no rows, so a refused URL can still draw the page.
      *
      * @param  class-string<\Lathe\Resources\Resource>  $class
-     * @return array{uriKey: string, label: string, singularLabel: string, perPageOptions: non-empty-list<int>, searchable: bool, softDeletes: bool, abilities: array{create: bool}, hasSummaries: bool, definition: array<string, mixed>, meta: array<string, mixed>, extra: array<string, mixed>}
+     * @return array{uriKey: string, label: string, singularLabel: string, perPageOptions: non-empty-list<int|'all'>, searchable: bool, softDeletes: bool, abilities: array{create: bool}, hasSummaries: bool, definition: array<string, mixed>, meta: array<string, mixed>, extra: array<string, mixed>}
      */
     public function resource(string $class): array
     {
         $resource = $class::make();
         $definition = $resource->definition();
+        $query = new ResourceQuery($resource, $this->request);
 
         return [
             'uriKey' => $class::uriKey(),
             'label' => $class::label(),
             'singularLabel' => $class::singularLabel(),
-            'perPageOptions' => (new ResourceQuery($resource, $this->request))->perPageOptionsInUse(),
+            'perPageOptions' => [...$query->perPageOptionsInUse(), ...($query->offersAll() ? ['all'] : [])],
             'searchable' => $resource->searchableColumns() !== [] || $definition->getUseScout() === true,
             // The filter panel offers Without, With and Only trashed when true.
             'softDeletes' => $definition->usesSoftDeletes(),

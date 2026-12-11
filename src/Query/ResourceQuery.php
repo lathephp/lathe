@@ -61,6 +61,9 @@ class ResourceQuery
     /** @var array{0: int, 1: int}|null */
     protected ?array $pagination = null;
 
+    /** Whether per_page=all won: the page holds every matching row, the count cap at most. */
+    protected bool $showsAll = false;
+
     protected ?Lens $lens = null;
 
     /** @var Relation<Model, Model, mixed>|null The parent's relation the rows are read through. */
@@ -247,9 +250,10 @@ class ResourceQuery
         $query = $this->scoped();
 
         // One row past the page tells whether a next page exists without waiting for the count.
+        // All reads the cap and no more: readPagination() counted no more rows than that.
         $rows = $this->applySort($this->withRelations($query))
             ->offset(($page - 1) * $perPage)
-            ->limit($perPage + 1)
+            ->limit($this->showsAll ? $perPage : $perPage + 1)
             ->get();
 
         $this->hasMorePages = $rows->count() > $perPage;
@@ -455,12 +459,36 @@ class ResourceQuery
      */
     public function validate(): void
     {
-        $this->pagination();
+        if (! $this->relation instanceof HasOneThrough) {
+            $this->readPagination(count: false);
+        }
+
         $this->activeGroup();
         $this->applySort($this->scoped());
     }
 
     /**
+     * Whether per_page=all applies to the rows read, so the page holds every matching row.
+     */
+    public function showsAll(): bool
+    {
+        $this->pagination();
+
+        return $this->showsAll;
+    }
+
+    /**
+     * Whether the Resource offers All here: on its own index, never in a lens or a relation panel.
+     */
+    public function offersAll(): bool
+    {
+        return $this->relation === null && $this->lens === null
+            && in_array('all', $this->resource->definition()->getPerPage() ?? [], true);
+    }
+
+    /**
+     * The whole-number page sizes; All, which offersAll() tells, is never among them.
+     *
      * @return non-empty-list<int>
      */
     public function perPageOptionsInUse(): array
@@ -471,8 +499,9 @@ class ResourceQuery
         }
 
         $options = $this->relationField?->getPerPageOptions() ?: ($this->lens?->perPageOptions() ?? $this->resource->definition()->getPerPage());
+        $options = array_values(array_filter($options ?? [], 'is_int'));
 
-        return $options !== null && $options !== [] ? $options : $this->perPageOptions();
+        return $options !== [] ? $options : $this->perPageOptions();
     }
 
     /**
@@ -654,21 +683,38 @@ class ResourceQuery
     }
 
     /**
+     * @param  bool  $count  false for validate(), which reads no rows and so leaves All's count to the page read
      * @return array{0: int, 1: int}
      */
-    protected function readPagination(): array
+    protected function readPagination(bool $count = true): array
     {
         $perPage = $this->request->query('per_page');
         $page = $this->request->query('page');
         $options = $this->perPageOptionsInUse();
 
-        // A whole number outside the options falls back below; anything else is 422.
-        if ($perPage !== null && (! is_string($perPage) || preg_match('/^-?\d+$/', $perPage) !== 1)) {
+        // A whole number outside the options, or all where it is not offered, falls back below; anything else is 422.
+        if ($perPage !== null && $perPage !== 'all' && (! is_string($perPage) || preg_match('/^-?\d+$/', $perPage) !== 1)) {
             throw ValidationException::withMessages(['per_page' => 'The page size must be a whole number.']);
         }
 
         if ($page !== null && (! is_string($page) || ! ctype_digit($page) || (int) $page < 1)) {
             throw ValidationException::withMessages(['page' => 'The page must be a whole number of 1 or more.']);
+        }
+
+        // All is one page of every matching row, offered while one count limited to the cap
+        // plus one finds no more rows than the cap; past it the list falls back to the first size.
+        if ($perPage === 'all' && $this->offersAll()) {
+            $cap = $this->resource->definition()->getCountCap();
+
+            if (! $count) {
+                return [$cap, 1];
+            }
+
+            if (! $this->cappedCount($cap)->capped) {
+                $this->showsAll = true;
+
+                return [$cap, 1];
+            }
         }
 
         $perPage = in_array((int) $perPage, $options, true) ? (int) $perPage : $options[0];

@@ -355,9 +355,15 @@ class ResourceRegistry
 
         $max = $this->config->integer('limits.max_per_page');
 
-        foreach ($definition->getPerPage() ?? [] as $option) {
-            if ($option < 1 || $option > $max) {
-                throw new InvalidConfigurationException("{$class}: perPage: every value must be an integer from 1 to {$max}; got {$option}. Set limits.max_per_page higher or remove {$option}.");
+        $perPage = $definition->getPerPage() ?? [];
+
+        if (($perPage[0] ?? null) === 'all') {
+            throw new InvalidConfigurationException("{$class}: perPage: the first value is the default page size and must be an integer; got all. Put a number first.");
+        }
+
+        foreach ($perPage as $option) {
+            if ($option !== 'all' && ($option < 1 || $option > $max)) {
+                throw new InvalidConfigurationException("{$class}: perPage: every value must be an integer from 1 to {$max} or all; got {$option}. Set limits.max_per_page higher or remove {$option}.");
             }
         }
 

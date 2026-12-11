@@ -50,7 +50,7 @@ class ResourceDefinition
     /** @var list<string> */
     protected array $withCount = [];
 
-    /** @var list<int>|null */
+    /** @var list<int|'all'>|null */
     protected ?array $perPage = null;
 
     protected ?string $group = null;
@@ -203,9 +203,10 @@ class ResourceDefinition
     }
 
     /**
-     * Page size options; the first is the default.
+     * Page size options; the first is the default and must be a number. 'all' lists every
+     * matching row on one page while they number no more than the count cap.
      *
-     * @param  list<int>  $options
+     * @param  list<int|'all'>  $options
      */
     public function perPage(array $options): static
     {
@@ -598,7 +599,7 @@ class ResourceDefinition
     }
 
     /**
-     * @return list<int>|null
+     * @return list<int|'all'>|null
      */
     public function getPerPage(): ?array
     {
