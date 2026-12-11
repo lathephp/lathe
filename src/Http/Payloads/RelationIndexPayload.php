@@ -3,6 +3,7 @@
 namespace Lathe\Http\Payloads;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Lathe\Actions\Action;
@@ -50,7 +51,7 @@ class RelationIndexPayload
         $rowKey = $class::rowKey();
         $columns = array_values(array_filter(
             $this->index->columns($resource),
-            fn (Field $column) => ! ($column instanceof RelationField && $column->pointsBackAt($parent, $field->attribute())),
+            fn (Field $column) => ! ($column instanceof RelationField && $column->pointsBackAt($parent, $field->attribute())) && ! $this->readsParent($column, $class, $parent),
         ));
         $pivotFields = array_values((new FieldCollection($query->pivotFields()))->forContext(FieldContext::Index, $this->request)->authorized($this->request)->all());
 
@@ -117,5 +118,26 @@ class RelationIndexPayload
         }
 
         return FieldResolver::cells($relation->newExistingPivot($values), $fields);
+    }
+
+    /**
+     * Whether a dotted column reads the panel's parent itself, as customer.email does on a
+     * customer's Orders panel: every row would show the same value.
+     *
+     * @internal
+     *
+     * @param  class-string<\Lathe\Resources\Resource>  $class
+     */
+    protected function readsParent(Field $column, string $class, Model $parent): bool
+    {
+        $relation = $column->throughRelation();
+
+        if ($relation === null) {
+            return false;
+        }
+
+        $model = $class::newModel();
+
+        return $model->isRelation($relation) && ($through = $model->{$relation}()) instanceof BelongsTo && $through->getRelated() instanceof $parent;
     }
 }

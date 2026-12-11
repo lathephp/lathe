@@ -305,3 +305,12 @@ class TabbedPanelCustomers extends Customer
         return [Field::text('Name'), Field::hasMany('Orders', 'orders', TabbedPanelOrders::class)];
     }
 }
+
+it('leaves out of a customer\'s Orders panel the columns that read the customer itself', function () {
+    $customer = Order::query()->findOrFail(12)->customer_id;
+
+    $json = $this->getJson("/lathe/api/resources/customers/{$customer}/orders")->assertOk()->json();
+
+    expect(collect($json['columns'])->pluck('key')->all())->not->toContain('customer')->not->toContain('customer.email')
+        ->and(array_keys($json['rows'][0]['cells']))->not->toContain('customer.email');
+});

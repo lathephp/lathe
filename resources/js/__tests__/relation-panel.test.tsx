@@ -391,6 +391,58 @@ describe('relation panel', () => {
     ]);
   });
 
+  it('saves a dotted cell of a related row against its own token and keeps the row token for the next cell', async () => {
+    const { columns: orderColumns, rows: orderRows } = indexTable('orders');
+    const columns = orderColumns.map((column) => (column.key === 'number' ? { ...column, inline: true } : 'meter' in column ? { ...column, meter: null } : column));
+    const [row] = orderRows;
+    const email = (row?.cells as Record<string, { updatedAt?: string }> | undefined)?.['customer.email'];
+    // The customer's token, unlike the order's: the save must send this one.
+    if (email !== undefined) {
+      email.updatedAt = '2026-01-15T09:30:05.000Z';
+    }
+    const patches: { url: string; body: Record<string, unknown> }[] = [];
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
+      const url = typeof input === 'string' ? input : '';
+
+      if (init?.method === 'PATCH') {
+        patches.push({ url, body: JSON.parse(init.body as string) as Record<string, unknown> });
+        const field = url.includes('customer.email') ? { 'customer.email': { value: 'ada@lovelace.dev', display: 'ada@lovelace.dev', updatedAt: '2026-01-15T09:30:09.000Z' } } : { number: { value: 'ORD-7', display: 'ORD-7' } };
+
+        return Promise.resolve(new Response(JSON.stringify({ fields: field, updatedAt: row?.updatedAt })));
+      }
+
+      const body = url.includes('/relate-authorization')
+        ? {}
+        : url.includes('/filters')
+          ? { filters: [] }
+          : { columns, sortKeys: [], rows: [{ ...row, related_id: row?.id }], count: null, page: 1, perPage: 25, perPageOptions: [25], hasMore: false, searchable: false };
+
+      return Promise.resolve(new Response(JSON.stringify(body), { status: 200 }));
+    });
+    renderDetail([relationBlock({ resource: 'orders' })]);
+    await screen.findByRole('gridcell', { name: /^Customer email: / });
+
+    await editCell('Customer email');
+    const address = await screen.findByRole<HTMLInputElement>('textbox', { name: 'Customer email' });
+    fireEvent.change(address, { target: { value: 'ada@lovelace.dev' } });
+    fireEvent.keyDown(address, { key: 'Enter' });
+    await waitFor(() => {
+      expect(patches).toHaveLength(1);
+    });
+    await editCell('Number');
+    const number = await screen.findByRole<HTMLInputElement>('textbox', { name: 'Number' });
+    fireEvent.change(number, { target: { value: 'ORD-7' } });
+    fireEvent.keyDown(number, { key: 'Enter' });
+    await waitFor(() => {
+      expect(patches).toHaveLength(2);
+    });
+
+    expect(patches.map((patch) => [patch.url, patch.body._updated_at])).toEqual([
+      [`/lathe/api/resources/orders/${String(row?.id)}/field/customer.email`, '2026-01-15T09:30:05.000Z'],
+      [`/lathe/api/resources/orders/${String(row?.id)}/field/number`, row?.updatedAt],
+    ]);
+  });
+
   it('says why the server refused a search, and still searches after Reset', async () => {
     const long = 'x'.repeat(300);
     const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {

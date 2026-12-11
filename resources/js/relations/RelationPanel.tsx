@@ -389,9 +389,13 @@ function PanelBody({ parent, field, bodyId, onToggle, tab }: RelationPanelProps 
                                 rowId={row.related_id}
                                 column={column as unknown as FieldSchema}
                                 cell={cell}
-                                token={fresh === undefined ? row.updatedAt : fresh.updatedAt}
+                                token={cell.updatedAt ?? (fresh === undefined ? row.updatedAt : fresh.updatedAt)}
                                 onRow={(cells, updatedAt) => {
-                                  setSaved((current) => ({ ...current, [String(row.related_id)]: { over: row, cells: { ...row.cells, ...cells }, updatedAt } }));
+                                  // A dotted cell's save leaves the row's own token as it was.
+                                  setSaved((current) => ({
+                                    ...current,
+                                    [String(row.related_id)]: { over: row, cells: { ...row.cells, ...cells }, updatedAt: updatedAt === undefined ? (current[String(row.related_id)]?.updatedAt ?? row.updatedAt) : updatedAt },
+                                  }));
                                 }}
                               />
                             ) : (
