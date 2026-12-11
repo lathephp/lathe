@@ -54,6 +54,13 @@ describe('the filter bar on a phone', () => {
 
     expect(rule(phone, '.lathe-bar')).toEqual(expect.arrayContaining(['order-last', 'basis-full', 'min-w-0']));
     expect(rule(phone, '.lathe-bar + .lathe-button')).toContain('ms-auto');
+    // A list with a standalone action keeps Actions on that first row: the left group opens into the
+    // toolbar's own wrapping row, so the bar spans the toolbar and not only the group beside Actions.
+    expect(rule(phone, '.lathe-toolbar:not([data-selecting])')).toContain('flex-wrap');
+    expect(rule(phone, '.lathe-toolbar:not([data-selecting]) > div:first-child')).toContain('contents!');
+    expect(rule(phone, '.lathe-toolbar:not([data-selecting]) > div:first-child + div')).toContain('ms-0!');
+    // Items that draw nothing on a phone would each still take a gap and pull Filter off the row's end.
+    expect(rule(phone, '.lathe-toolbar:not([data-selecting]) > div:first-child + div:not(:has(> :not(.lathe-polling):not(:empty)))')).toContain('hidden!');
   });
 
   // At 390 px a browser measured the suggestions as a sheet pinned to the screen's bottom, 460 px below the search box, with the cards showing through it.

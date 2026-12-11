@@ -1038,12 +1038,28 @@
       @apply flex-nowrap gap-2 border-0 p-3;
     }
 
-    .lathe-toolbar > div:first-child {
-      @apply min-w-0 flex-1;
+    /* The left group opens into the toolbar's own row, which wraps, so Views, Filter and Actions share
+       the first row and the filter bar takes the whole row under them: a chip, whose text the server
+       may write at any length, fits on one line and moves nothing. */
+    .lathe-toolbar:not([data-selecting]) {
+      @apply flex-wrap;
     }
 
-    /* Views and Filter share the first row and the filter bar takes the whole row under them, so a
-       chip, whose text the server may write at any length, fits on one line and moves nothing. */
+    .lathe-toolbar:not([data-selecting]) > div:first-child {
+      @apply contents!;
+    }
+
+    /* Filter's own margin, not the Actions group's, takes the row's free space, so they end it together. */
+    .lathe-toolbar:not([data-selecting]) > div:first-child + div {
+      @apply ms-0!;
+    }
+
+    /* Group's wrapper, and an Actions group with nothing in it, draw nothing here; gone, they take no gap. */
+    .lathe-toolbar:not([data-selecting]) div:has(> .lathe-group),
+    .lathe-toolbar:not([data-selecting]) > div:first-child + div:not(:has(> :not(.lathe-polling):not(:empty))) {
+      @apply hidden!;
+    }
+
     .lathe-bar {
       @apply order-last mx-0 min-w-0 basis-full;
     }
