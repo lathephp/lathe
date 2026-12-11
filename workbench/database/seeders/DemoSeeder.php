@@ -104,12 +104,12 @@ class DemoSeeder extends Seeder
         $rows = [];
 
         foreach ([
-            ['Ann Taylor', 'ann.taylor@gmail.com'],
-            ['Anna Kowalski', 'anna.kowalski@gmail.com'],
-            ['Annette Fox', 'annette.fox@gmail.com'],
-            ['Ada Quinn', 'ada.quinn@example.com'],
-        ] as [$name, $email]) {
-            $rows[] = ['name' => $name, 'email' => $email, 'country' => 'US', 'credit' => '100.00', 'created_at' => $now, 'updated_at' => $now];
+            ['Ann Taylor', 'ann.taylor@gmail.com', ['tier' => 'gold', 'vat' => 'GB123456789']],
+            ['Anna Kowalski', 'anna.kowalski@gmail.com', ['tier' => 'silver']],
+            ['Annette Fox', 'annette.fox@gmail.com', null],
+            ['Ada Quinn', 'ada.quinn@example.com', ['vat' => 'US99887766']],
+        ] as [$name, $email, $details]) {
+            $rows[] = ['name' => $name, 'email' => $email, 'country' => 'US', 'credit' => '100.00', 'details' => $details === null ? null : json_encode($details), 'created_at' => $now, 'updated_at' => $now];
         }
 
         for ($i = count($rows) + 1; $i <= $this->customerCount(); $i++) {
@@ -121,6 +121,7 @@ class DemoSeeder extends Seeder
                 'email' => Str::slug($name, '.').".{$i}@".self::DOMAINS[mt_rand(0, 3)],
                 'country' => self::COUNTRIES[mt_rand(0, 9)],
                 'credit' => mt_rand(0, 4) === 0 ? null : number_format(mt_rand(0, 500000) / 100, 2, '.', ''),
+                'details' => null,
                 'created_at' => $now,
                 'updated_at' => $now,
             ];

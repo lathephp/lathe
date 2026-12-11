@@ -21,6 +21,13 @@ class DefaultLifecycle implements FieldLifecycle
 
     public function extract(object $record, string $attribute): mixed
     {
+        // A JSON arrow path (details->vat) reads one key of the column, which Eloquent casts to an array.
+        if (str_contains($attribute, '->')) {
+            [$column, $path] = explode('->', $attribute, 2);
+
+            return data_get(data_get($record, $column), str_replace('->', '.', $path));
+        }
+
         return data_get($record, $attribute);
     }
 
