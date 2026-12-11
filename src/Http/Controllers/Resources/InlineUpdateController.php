@@ -6,8 +6,10 @@ use BackedEnum;
 use Closure;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Validation\ValidationException;
 use Lathe\Auth\ResourceAuthorization;
 use Lathe\Events\ResourceUpdated;
 use Lathe\Field\Field;
@@ -23,6 +25,7 @@ use Lathe\Menu\Navigation;
 use Lathe\Query\QueryContext;
 use Lathe\Query\ResourceQuery;
 use Lathe\Resources\Resource;
+use Lathe\Resources\ResourceRegistry;
 use Lathe\Resources\RowTone;
 use Lathe\Resources\TrafficCop;
 use Lathe\Resources\ValidationPipeline;
@@ -52,21 +55,40 @@ class InlineUpdateController
 
         abort_if($target === null, 403, Lathe::__('This field cannot be edited inline.'));
 
+        // A dotted cell (customer.email) saves to the row's belongsTo record, under that record's
+        // Resource: its policy, rules, hooks, audit and stale-edit token.
+        [$savedClass, $saved, $editing] = [$class, $model, $target];
+        $relation = $target->throughRelation();
+
+        if ($relation !== null) {
+            abort_unless($model->isRelation($relation) && $model->{$relation}() instanceof BelongsTo, 403, Lathe::__('This field cannot be edited inline.'));
+            $saved = $model->getRelationValue($relation);
+
+            if (! $saved instanceof Model) {
+                throw ValidationException::withMessages([$target->key() => Lathe::__('This field cannot be edited inline.')]);
+            }
+
+            $savedClass = app(ResourceRegistry::class)->forModel($saved::class);
+            abort_if($savedClass === null, 403, Lathe::__('This field cannot be edited inline.'));
+            abort_unless($authorization->allows($request->user(), $savedClass, 'update', $saved), 403, $authorization->denialMessage($savedClass));
+            $editing = $target->onRelatedRecord();
+        }
+
         // Only the edited cell is the user's to write; its conditions read the rest from the record.
         $request->attributes->set('lathe.writable', [$target->attribute()]);
         // A morphTo cell sends its type beside the record key.
-        $request->merge([$target->attribute() => $target instanceof MorphToField
+        $request->merge([$editing->attribute() => $target instanceof MorphToField
             ? ['type' => $request->input('type'), 'id' => $request->input('value')]
             : $request->input('value')]);
         abort_if($target->isReadonly($request, $model) || ! $target->isVisibleFor($request, $model), 403, Lathe::__('This field cannot be edited inline.'));
 
-        if ($class::make()->definition()->usesTrafficCop() && TrafficCop::isStale($model, $request->input('_updated_at'))) {
+        if ($savedClass::make()->definition()->usesTrafficCop() && TrafficCop::isStale($saved, $request->input('_updated_at'))) {
             $tone = RowTone::of($class, $class::make($model), $model);
 
             return new JsonResponse([
                 'error' => 'conflict',
                 'message' => Lathe::__('This record was changed by someone else since you opened it.'),
-                'updatedAt' => TrafficCop::token($model),
+                'updatedAt' => TrafficCop::token($saved),
                 'fields' => FieldResolver::cells($model, $columns),
                 ...($tone === null ? [] : ['tone' => $tone]),
             ], 409);
@@ -80,10 +102,10 @@ class InlineUpdateController
         }
 
         // The value took the field's own key above, so the normal parse and validate path runs.
-        (new ValidationPipeline(new FieldCollection([$target]), $request, FieldContext::Update, $class, $model))->validate();
+        (new ValidationPipeline(new FieldCollection([$editing]), $request, FieldContext::Update, $savedClass, $saved))->validate();
 
         $before = $undoable ? $this->stored($target->resolve($model)) : null;
-        $this->save($request, $class, $model, $target);
+        $this->save($request, $savedClass, $saved, $editing);
         // The Resource's sidebar badge, such as a count of pending orders, shows the save at once.
         app(Navigation::class)->forgetBadge($request, '/'.trim(Lathe::path(), '/').'/resources/'.$class::uriKey());
 

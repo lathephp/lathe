@@ -229,6 +229,44 @@
                 "createTitle": null
             },
             {
+                "key": "customer.email",
+                "attribute": "customer.email",
+                "label": "Customer email",
+                "component": "text-field",
+                "sortable": false,
+                "sortKey": "customer.email",
+                "computed": false,
+                "inline": true,
+                "refreshesTable": true,
+                "visibleWhen": null,
+                "requiredWhen": null,
+                "readonlyWhen": null,
+                "dependsOn": [],
+                "optionsFrom": null,
+                "nullable": false,
+                "stacked": false,
+                "fullWidth": false,
+                "columnSpan": null,
+                "indexWidth": null,
+                "borderless": false,
+                "compact": false,
+                "textAlign": "left",
+                "placeholder": null,
+                "help": null,
+                "helpWidth": null,
+                "wrapping": false,
+                "section": "details",
+                "autocomplete": null,
+                "copyable": false,
+                "maxlength": null,
+                "enforceMaxlength": false,
+                "asHtml": false,
+                "asEncodedHtml": false,
+                "translatable": null,
+                "meta": [],
+                "suggestions": []
+            },
+            {
                 "key": "status",
                 "attribute": "status",
                 "label": "Status",
@@ -377,6 +415,11 @@
                         },
                         "display": "Grace Hopper"
                     },
+                    "customer.email": {
+                        "value": "grace@example.com",
+                        "display": "grace@example.com",
+                        "updatedAt": "2026-01-15T09:30:00.000Z"
+                    },
                     "status": {
                         "value": "shipped",
                         "display": "shipped",
@@ -421,6 +464,11 @@
                             "href": "/lathe/resources/customers/1"
                         },
                         "display": "Ada Lovelace"
+                    },
+                    "customer.email": {
+                        "value": "ada@example.com",
+                        "display": "ada@example.com",
+                        "updatedAt": "2026-01-15T09:30:00.000Z"
                     },
                     "status": {
                         "value": "pending",

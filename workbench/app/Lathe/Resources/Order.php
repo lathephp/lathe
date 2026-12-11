@@ -107,6 +107,8 @@ class Order extends Resource
         return [
             Field::text('Number')->sortable(),
             Field::belongsTo('Customer')->sortable(),
+            // Saves to the order's customer, under the customer's policy and rules.
+            Field::text('Customer email', 'customer.email')->rules('email', 'max:255', 'unique:customers,email,{{resourceId}}')->inline()->refreshesTable(),
             $this->status(),
             $this->total()->summarize(Summary::sum()->label('Revenue')->format(fn (int|float|string $cents) => (string) $this->total()->formatMoney((float) $cents / 100)))
                 // The list counts the items in its rows query (withCount() above); a saved row counts its own.

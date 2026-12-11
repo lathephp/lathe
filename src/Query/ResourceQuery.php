@@ -616,6 +616,11 @@ class ResourceQuery
             if ($field instanceof RelationField && $field->loadsWithRecord()) {
                 $loads = [...$loads, ...$field->eagerLoad()];
             }
+
+            // A dotted inline cell saves to the record it reads through, so each row holds that record.
+            if (($through = $field->throughRelation()) !== null && $field->isInlineEditable($this->request)) {
+                $loads[$through] ??= static fn (Relation $relation) => null;
+            }
         }
 
         return $loads;

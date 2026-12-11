@@ -468,6 +468,32 @@ class Field implements JsonSerializable
         return $this->attribute;
     }
 
+    /**
+     * The relation a dotted attribute reads through: customer of customer.email. Null for a
+     * column of the record itself or a deeper path.
+     *
+     * @internal
+     */
+    public function throughRelation(): ?string
+    {
+        return substr_count($this->attribute, '.') === 1 ? Str::before($this->attribute, '.') : null;
+    }
+
+    /**
+     * This field as the related record holds it: customer.email validates and fills the
+     * customer's email. Its messages name it by its path, "customer email", unless it names itself.
+     *
+     * @internal
+     */
+    public function onRelatedRecord(): static
+    {
+        $field = clone $this;
+        $field->attribute = Str::after($this->attribute, '.');
+        $field->validationAttribute ??= str_replace(['.', '_'], ' ', $this->attribute);
+
+        return $field;
+    }
+
     public function label(): string
     {
         return $this->label;
