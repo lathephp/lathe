@@ -49,4 +49,15 @@ describe('the chart y-axis', () => {
   ] as const)('stays on the left in a left-to-right %s card', (card, span) => {
     expect(plot('ltr', card)).toEqual(span);
   });
+
+  // A tick label inherits the page's direction, and in right-to-left "start" is the text's right
+  // edge: anchored there, a label on the right-hand axis grows leftward over the plot. "end" is the
+  // edge away from the plot on whichever side the axis sits.
+  it.each(['trend', 'bar'] as const)('anchors its labels on the side away from the plot in a right-to-left %s card', (card) => {
+    plot('rtl', card);
+    const anchors = [...document.querySelectorAll('.recharts-yAxis-tick-labels text')].map((text) => text.getAttribute('text-anchor'));
+
+    expect(anchors.length).toBeGreaterThan(0);
+    expect(new Set(anchors)).toEqual(new Set(['end']));
+  });
 });
