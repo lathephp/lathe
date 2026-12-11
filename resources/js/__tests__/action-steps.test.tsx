@@ -140,6 +140,8 @@ describe('a stepped action form', () => {
 
     expect(await within(dialog).findByText('The tracking number field is required.')).toBeTruthy();
     expect(steps(dialog)).toEqual(['Carrier (current)', 'Dates']);
+    // The focus lands on the field to fix, as the record form's failed save puts it.
+    expect(document.activeElement).toBe(within(dialog).getByLabelText('Tracking number'));
     expect(fetch.mock.calls.map(([url]) => url)).toEqual([formUrl, checkUrl]);
     const sent = body(fetch.mock.calls[1]?.[1]) as { fields: unknown };
     expect(sent).toMatchObject({ action: 'ship-with-tracking', selection: { mode: 'ids', ids: [firstId] }, step: 0 });
@@ -206,7 +208,7 @@ describe('a stepped action form', () => {
 
     expect(await within(dialog).findByText('The tracking number field is required.')).toBeTruthy();
     expect(steps(dialog)).toEqual(['Carrier (current)', 'Dates']);
-    expect(document.activeElement).toBe(within(dialog).getByRole('combobox'));
+    expect(document.activeElement).toBe(within(dialog).getByLabelText('Tracking number'));
   });
 
   it('draws no step bar for a plain form and runs on Enter', async () => {

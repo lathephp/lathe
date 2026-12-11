@@ -11,7 +11,7 @@ interface FormFilterFormProps {
   onApply: (value: Record<string, string>) => void;
 }
 
-/** A form filter's inputs, drawn as the create form draws them, and Apply. */
+/** A form filter's inputs under its name, each labelled as the action dialog labels its fields, and Apply. */
 export function FormFilterForm({ ref, filter, onApply }: FormFilterFormProps) {
   const { __ } = useTranslation();
   const prefix = useId();
@@ -23,18 +23,24 @@ export function FormFilterForm({ ref, filter, onApply }: FormFilterFormProps) {
   return (
     <form
       ref={ref}
-      className="grid gap-3 p-2"
+      aria-labelledby={`${prefix}-title`}
+      className="grid gap-3 p-3"
       onSubmit={(event) => {
         event.preventDefault();
         onApply(set);
       }}
     >
+      <div className="cn-popover-header">
+        <h2 id={`${prefix}-title`} className="cn-popover-title">
+          {filter.name}
+        </h2>
+      </div>
       {fields.map((field) => {
         const id = `${prefix}-${field.attribute}`;
 
         return (
-          <div key={field.attribute} className="grid gap-1 text-sm">
-            <label htmlFor={id} className="font-medium">
+          <div key={field.attribute} className="grid gap-1.5 text-sm">
+            <label htmlFor={id} className="cn-label">
               {field.label}
             </label>
             <FormField
@@ -52,7 +58,8 @@ export function FormFilterForm({ ref, filter, onApply }: FormFilterFormProps) {
           </div>
         );
       })}
-      <Button type="submit" size="sm" className="justify-self-end" disabled={Object.keys(set).length === 0}>
+      {/* On a phone, Apply stands at the 40 px of the search box above it. */}
+      <Button type="submit" size="sm" className="justify-self-end max-md:h-10" disabled={Object.keys(set).length === 0}>
         {__('Apply')}
       </Button>
     </form>

@@ -47,9 +47,13 @@ function rule(source: string, selector: string): string[] {
 }
 
 describe('the filter bar on a phone', () => {
-  it('drops its 320 px floor to 160 px, so a 390 px page never scrolls sideways and the buttons beside it wrap before its input gets narrower than 120 px', () => {
+  // At 390 px a browser measured a server-written chip wrapping the box to two lines and pushing Filter to a row of its own.
+  it('takes a whole row under Views and Filter and drops its 320 px floor, so a chip fits on one line and the page never scrolls sideways', () => {
     expect(rule(css, '.lathe-bar')).toContain('min-w-[320px]');
-    expect(rule(media('width < 48rem', '.lathe-bar {'), '.lathe-bar')).toContain('min-w-[160px]');
+    const phone = media('width < 48rem', '.lathe-bar {');
+
+    expect(rule(phone, '.lathe-bar')).toEqual(expect.arrayContaining(['order-last', 'basis-full', 'min-w-0']));
+    expect(rule(phone, '.lathe-bar + .lathe-button')).toContain('ms-auto');
   });
 
   // At 390 px a browser measured the suggestions as a sheet pinned to the screen's bottom, 460 px below the search box, with the cards showing through it.

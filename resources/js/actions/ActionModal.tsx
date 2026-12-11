@@ -94,6 +94,20 @@ export function ActionModal({ base, action, count, label = formatNumber(count), 
     setStep(index);
   }
 
+  // A 422 shows its messages and puts the focus on the first field to fix, opening an earlier
+  // step that holds it, as the record form's failed save does.
+  function refused(found: Record<string, string>) {
+    setErrors(found);
+    const first = form?.fields.find((field) => found[field.attribute] !== undefined)?.attribute;
+    const at = first === undefined ? -1 : (steps?.findIndex((each) => each.fields.includes(first)) ?? -1);
+
+    if (at !== -1 && at !== step) {
+      setStep(at);
+    }
+
+    focusOn.current = first ?? null;
+  }
+
   useEffect(() => {
     let live = true;
 
@@ -126,15 +140,7 @@ export function ActionModal({ base, action, count, label = formatNumber(count), 
       await onRun(values);
     } catch (error) {
       if (error instanceof ApiError && error.status === 422) {
-        const found = firstErrors(error.data);
-        setErrors(found);
-        // A message for a field of an earlier step opens that step, so it shows.
-        const first = Object.keys(found)[0];
-        const at = first === undefined ? -1 : (steps?.findIndex((each) => each.fields.includes(first)) ?? -1);
-
-        if (at !== -1 && at !== step) {
-          go(at);
-        }
+        refused(firstErrors(error.data));
       }
     } finally {
       setBusy(false);
@@ -151,7 +157,7 @@ export function ActionModal({ base, action, count, label = formatNumber(count), 
       go(step + 1);
     } catch (error) {
       if (error instanceof ApiError && error.status === 422) {
-        setErrors(firstErrors(error.data));
+        refused(firstErrors(error.data));
       } else {
         toast.error(__('Something went wrong. Please try again.'));
       }
@@ -223,11 +229,13 @@ export function ActionModal({ base, action, count, label = formatNumber(count), 
             </div>
           </AssociatableEndpoint>
         )}
-        {/* Back sits at the start, as in the import; Cancel and the step's primary at the end. */}
-        <ModalFooter>
+        {/* Back sits at the start, as in the import; Cancel and the step's primary at the end.
+            On a phone, Back and the primary share the top row and Cancel stretches under them. */}
+        <ModalFooter className={step > 0 ? 'max-md:flex-row max-md:flex-wrap' : undefined}>
           {step > 0 && (
             <Button
               variant="outline"
+              className="max-md:order-1"
               disabled={busy}
               onClick={() => {
                 go(step - 1);
@@ -237,11 +245,16 @@ export function ActionModal({ base, action, count, label = formatNumber(count), 
             </Button>
           )}
           {/* Only beside the others: an auto margin in the phone's stack would stop the stretch. */}
-          <Button variant="outline" className={step > 0 ? 'md:ms-auto' : undefined} onClick={onClose}>
+          <Button variant="outline" className={step > 0 ? 'max-md:order-3 max-md:basis-full md:ms-auto' : undefined} onClick={onClose}>
             {action.cancelButtonText}
           </Button>
           {/* A destructive action confirms with the solid destructive button. */}
-          <Button type="submit" variant={last && action.destructive ? 'destructive-solid' : 'default'} disabled={busy || form === null}>
+          <Button
+            type="submit"
+            variant={last && action.destructive ? 'destructive-solid' : 'default'}
+            className={step > 0 ? 'max-md:order-2 max-md:flex-1' : undefined}
+            disabled={busy || form === null}
+          >
             {!last ? __('Next') : busy && action.asBlob ? __('Preparing file') : action.confirmButtonText}
           </Button>
         </ModalFooter>

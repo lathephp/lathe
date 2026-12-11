@@ -157,6 +157,9 @@ describe('a form filter in the filter bar', () => {
     renderPage('Resources/Index', orders(), { url: '/lathe/resources/orders' });
 
     await fillUsCompany();
+    // The form is titled by its filter, the one name the list showed for it.
+    expect(screen.getByRole('form', { name: 'Customer profile' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Customer profile' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
 
     await vi.waitFor(() => {

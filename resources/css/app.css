@@ -1038,14 +1038,18 @@
       @apply flex-nowrap gap-2 border-0 p-3;
     }
 
-    /* The Views menu and the filter bar share one line. */
     .lathe-toolbar > div:first-child {
-      @apply min-w-0 flex-1 flex-nowrap;
+      @apply min-w-0 flex-1;
     }
 
-    /* 160 px keeps the input at least 120 px wide: the Views and Filter buttons wrap to a row of their own first. */
+    /* Views and Filter share the first row and the filter bar takes the whole row under them, so a
+       chip, whose text the server may write at any length, fits on one line and moves nothing. */
     .lathe-bar {
-      @apply mx-0 min-w-[160px];
+      @apply order-last mx-0 min-w-0 basis-full;
+    }
+
+    .lathe-bar + .lathe-button {
+      @apply ms-auto;
     }
 
     .lathe-bar-box {

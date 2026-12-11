@@ -337,8 +337,9 @@ export function FilterBarEditor({ host, label, urlChips, leave, onChips, text, f
         />
         {host.shortcut ? <kbd aria-hidden="true">/</kbd> : null}
       </ComboboxChips>
-      <ComboboxContent anchor={caret} className="lathe-bar-list">
-        {/* A form filter's form takes the list's place. */}
+      {/* The list follows the text cursor; a form filter's form, which takes its place, hangs from the
+          box's own edge and width. */}
+      <ComboboxContent anchor={form === undefined ? caret : anchor} className="lathe-bar-list">
         {form === undefined ? (
           <ComboboxList>
             {items.map((item, index) => (
