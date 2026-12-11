@@ -15,6 +15,7 @@ const KIT_ACTION_ROUTES = [
     'GET actions/{action}/form' => 'actionForm',
     'POST actions/{action}/uploads/{field}' => 'startActionUpload',
     'POST action' => 'runAction',
+    'POST action/check' => 'checkActionStep',
     'PATCH action' => 'actionDependencies',
     'GET action/associatable' => 'actionAssociatable',
     'DELETE batch' => 'batchDelete',

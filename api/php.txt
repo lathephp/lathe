@@ -4104,6 +4104,7 @@ Lathe\Testing\ResourceTester::base(): string  [protected]
 Lathe\Testing\ResourceTester::batchDelete(array $selection): Illuminate\Testing\TestResponse
 Lathe\Testing\ResourceTester::batchForceDelete(array $selection): Illuminate\Testing\TestResponse
 Lathe\Testing\ResourceTester::batchRestore(array $selection): Illuminate\Testing\TestResponse
+Lathe\Testing\ResourceTester::checkActionStep(string $action, int $step, array $selection, array $fields = array ( )): Illuminate\Testing\TestResponse
 Lathe\Testing\ResourceTester::count(array $params = array ( )): Illuminate\Testing\TestResponse
 Lathe\Testing\ResourceTester::createSavedTab(array $data): Illuminate\Testing\TestResponse
 Lathe\Testing\ResourceTester::creationFields(array $query = array ( )): Illuminate\Testing\TestResponse

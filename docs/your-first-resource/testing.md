@@ -184,6 +184,7 @@ If any value is an `UploadedFile`, the tester sends a multipart request, as a br
 | `runAction(string $action, array $selection, array $fields = [])` | A run, as JSON or multipart. |
 | `postAction(string $action, array $selection, array $fields = [])` | A run, always as JSON. |
 | `actionDependencies(string $action, string $field, array $values = [], array $dirty = [])` | The lookup for a dependent field of the action form. |
+| `checkActionStep(string $action, int $step, array $selection, array $fields = [])` | Checks one step of a stepped action form, numbered from 0, as Next does: 204, or 422 under the step's fields. |
 | `actionAssociatable(string $action, string $field, array $query = [])` | One page of a relation field's picker in the action form. |
 | `startActionUpload(string $action, string $field, array $body)` | Opens a chunked upload for a file field. |
 

@@ -323,6 +323,18 @@ class ResourceTester
     }
 
     /**
+     * Check one step of a stepped action's form, numbered from 0, as Next does: 204 or 422.
+     *
+     * @param  array<string, mixed>  $selection
+     * @param  array<string, mixed>  $fields
+     * @return TestResponse<Response>
+     */
+    public function checkActionStep(string $action, int $step, array $selection, array $fields = []): TestResponse
+    {
+        return $this->postJson($this->base().'/action/check', ['action' => $action, 'selection' => $selection, 'fields' => $fields, 'step' => $step]);
+    }
+
+    /**
      * The dependent-field lookup of an action's modal: the field the user changed and the values.
      *
      * @param  array<string, mixed>  $values

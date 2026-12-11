@@ -8,6 +8,7 @@ use Lathe\Actions\Action;
 use Lathe\Actions\Step;
 use Lathe\Field\Field;
 use Lathe\Http\Requests\LatheRequest;
+use Lathe\Testing\LatheTest;
 use Workbench\App\Models\Order;
 use Workbench\App\Models\User;
 use Workbench\Database\Seeders\DemoSeeder;
@@ -105,7 +106,7 @@ it('answers 404 for a step check of an unknown action and 422 for a step the act
 });
 
 it('checks a step of an action run from a lens', function () {
-    $this->postJson('/lathe/api/resources/orders/lenses/pending-orders/action/check', [...shipBody([1], ['carrier' => 'UPS']), 'step' => 0])
+    LatheTest::resource('orders')->lens('pending-orders')->checkActionStep('ship-with-tracking', 0, ['mode' => 'ids', 'ids' => [1]], ['carrier' => 'UPS'])
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['tracking_number']);
 });
