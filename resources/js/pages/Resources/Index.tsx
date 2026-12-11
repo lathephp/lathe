@@ -159,7 +159,11 @@ function IndexPage({ resource, table, state, count, error, lens, actions, widget
       {widgets.length > 0 && (
         <div className="max-md:px-3">
           <Suspense fallback={<div aria-hidden="true" className="min-h-40" />}>
-            <ResourceWidgets widgets={widgets} path={lens == null ? `resources/${resource.uriKey}` : `resources/${resource.uriKey}/lenses/${lens.uriKey}`} />
+            <ResourceWidgets
+              widgets={widgets}
+              path={lens == null ? `resources/${resource.uriKey}` : `resources/${resource.uriKey}/lenses/${lens.uriKey}`}
+              list={lens == null ? { ...(index.state.tab === undefined ? {} : { tab: index.state.tab }), ...(index.state.q === undefined ? {} : { q: index.state.q }) } : undefined}
+            />
           </Suspense>
         </div>
       )}

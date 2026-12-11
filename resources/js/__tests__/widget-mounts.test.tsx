@@ -1,4 +1,5 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { router } from '@inertiajs/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { WidgetDescriptor } from '../widgets/types';
 import { renderPage } from './support';
@@ -47,7 +48,7 @@ function answer() {
 
 const definition = { debounce: 0.5, paginationType: 'links', clickAction: 'detail', polling: null, showPollingToggle: false, tableStyle: 'default', showColumnBorders: false, softDeletes: false };
 
-function renderIndex(widgets: WidgetDescriptor[], lens: { uriKey: string; name: string } | null = null) {
+function renderIndex(widgets: WidgetDescriptor[], lens: { uriKey: string; name: string } | null = null, url = '/lathe/resources/orders') {
   return renderPage(
     'Resources/Index',
     {
@@ -59,7 +60,7 @@ function renderIndex(widgets: WidgetDescriptor[], lens: { uriKey: string; name: 
       lenses: lens === null ? [] : [lens],
       widgets,
     },
-    { url: lens === null ? '/lathe/resources/orders' : `/lathe/resources/orders/lens/${lens.uriKey}` },
+    { url: lens === null ? url : `/lathe/resources/orders/lens/${lens.uriKey}` },
   );
 }
 
@@ -93,6 +94,23 @@ describe('the cards of a Resource page', () => {
       expect(within(card()).getByText('3').tagName).toBe('P');
     });
     expect(card().closest('.lathe-index > *')?.className.split(' ')).toContain('max-md:px-3');
+  });
+
+  it('sends the index URL tab with the first request and the search once the URL carries it', async () => {
+    const widgetCalls = answer();
+    renderIndex([orders], null, '/lathe/resources/orders?tab=pending');
+
+    await waitFor(() => {
+      expect(widgetCalls()).toEqual(['/lathe/api/resources/orders/widgets/orders?tab=pending']);
+    });
+
+    act(() => {
+      router.replace({ url: '/lathe/resources/orders?tab=pending&q=ORD-1001', preserveState: true });
+    });
+
+    await waitFor(() => {
+      expect(widgetCalls()).toEqual(['/lathe/api/resources/orders/widgets/orders?tab=pending', '/lathe/api/resources/orders/widgets/orders?tab=pending&q=ORD-1001']);
+    });
   });
 
   it('asks a lens card for its value under the lens', async () => {
