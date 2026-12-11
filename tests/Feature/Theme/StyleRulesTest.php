@@ -110,6 +110,13 @@ it('slides a checked switch thumb toward the leading end under right to left', f
     }
 })->with(STYLE_RULES_STYLES);
 
+// From sm up the header sets its media beside the text. With two implicit auto columns the free
+// space split between them, so the title began 90 to 145 px right of a 64 px media. The media's
+// column is as wide as the media, and the title starts one column gap after it.
+it('sizes the media column of an alert dialog header to the media', function (string $style) {
+    expect(styleRule($style, 'cn-alert-dialog-header'))->toContain('sm:group-data-[size=default]/alert-dialog-content:has-data-[slot=alert-dialog-media]:grid-cols-[auto_1fr]');
+})->with(STYLE_RULES_STYLES);
+
 /** A light token from app.css's :where(:root) block, as #rrggbb. */
 function styleRulesLightToken(string $name): string
 {
