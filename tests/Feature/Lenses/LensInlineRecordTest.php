@@ -113,6 +113,15 @@ it("renames Ada's customer from her row and answers with the row's fresh cells",
         ->and($rows[$this->ben->id]['cells']['customer_name']['value'])->toBe('Ben');
 });
 
+it('answers with the new name when the rename takes the row out of the search', function () {
+    // The list's search rides on the URL, as inlineSave sends it.
+    $response = $this->patchJson("/lathe/api/resources/orders/lenses/customer-totals/{$this->ada->id}/field/customer_name?q=Ada", ['value' => 'Zed King'])->assertOk();
+
+    expect(Customer::findOrFail($this->ada->id)->name)->toBe('Zed King')
+        ->and($response->json('fields.customer_name.value'))->toBe('Zed King')
+        ->and((int) $response->json('fields.orders_count.value'))->toBe(2);
+});
+
 it('answers 422 to an empty name and keeps the old one', function () {
     saveCustomerName($this->ada->id, '')->assertUnprocessable();
 

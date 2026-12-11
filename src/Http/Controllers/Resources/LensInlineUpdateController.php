@@ -71,10 +71,19 @@ class LensInlineUpdateController extends InlineUpdateController
 
         $toast = $target->inlineToastFor($request, $saved);
 
+        // The lens computes its own cells, so the reply reads the row again through the lens. A save
+        // that takes the row out of the list's search or filters answers from the row it read before,
+        // with the saved value.
+        $fresh = $this->lensRow($request, $class, $viewed, $id);
+
+        if ($fresh === null) {
+            $fresh = $lensRow;
+            $fresh->setAttribute($target->attribute(), $saved->getAttribute($editing->attribute()));
+        }
+
         return new JsonResponse([
             'field' => $target->key(),
-            // The lens computes its own cells, so the reply reads the row again through the lens.
-            'fields' => FieldResolver::cells($this->lensRow($request, $class, $viewed, $id) ?? $lensRow, $columns),
+            'fields' => FieldResolver::cells($fresh, $columns),
             'updatedAt' => TrafficCop::token($saved),
             ...($toast === null ? [] : ['toast' => $toast]),
         ]);
