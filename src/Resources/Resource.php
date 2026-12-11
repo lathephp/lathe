@@ -7,6 +7,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOneOrMany;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -39,6 +40,7 @@ use Lathe\Search\SearchableColumn;
 use Lathe\Support\SafeHtml;
 use Lathe\Tabs\Tab;
 use Lathe\Widgets\Widget;
+use LogicException;
 
 /**
  * One block of the layout tree.
@@ -138,10 +140,29 @@ abstract class Resource
 
         $fields = new FieldCollection(SectionPresenter::flattenFields($this->layoutItemsFor($context, $request), 'Details'));
         $fields->each(fn (Field $field) => ($field instanceof RelationField ? $field->ownedBy(static::class) : $field)->freeze());
+        $fields->each(fn (Field $field) => $this->assertInlinePath($field, $request));
 
         $request->attributes->set($key, $fields);
 
         return $fields;
+    }
+
+    /**
+     * A list cell writes one record: the row's own, or its belongsTo record for relation.column.
+     */
+    private function assertInlinePath(Field $field, LatheRequest $request): void
+    {
+        $path = explode('.', $field->attribute());
+
+        if (count($path) === 1 || ! $field->isInlineEditable($request)) {
+            return;
+        }
+
+        $model = static::newModel();
+
+        if (count($path) > 2 || ! $model->isRelation($path[0]) || ! $model->{$path[0]}() instanceof BelongsTo) {
+            throw new LogicException("The field [{$field->label()}] cannot be edited inline: it reads \"{$field->attribute()}\", and a list cell edits only a column of a belongsTo relation, as customer.email.");
+        }
     }
 
     /**
@@ -383,7 +404,7 @@ abstract class Resource
     {
         $model = static::make()->definition()->getModel();
 
-        return $model ?? throw new \LogicException(static::class.' has no model.');
+        return $model ?? throw new LogicException(static::class.' has no model.');
     }
 
     public static function newModel(): Model
