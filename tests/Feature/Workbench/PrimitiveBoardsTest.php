@@ -72,6 +72,18 @@ it('draws the Segmented card with the kit ToggleGroup, not Tabs', function () {
         ->and($card)->not->toContain('<Tabs');
 });
 
+// In sera a third of the board is a 307 px card: the joined range group needs 344 px at its default
+// size and about 300 px small, and the dialog footer's Keep order and Delete order need 322 px. The
+// Segmented card takes the board's whole row, and the In place button rows wrap.
+it('keeps the Segmented and In place demos whole inside their cards in sera', function () {
+    $source = primitiveBoardsSource();
+    $inPlace = substr($source, (int) strpos($source, "title={__('In place')}"));
+    $inPlace = substr($inPlace, 0, (int) strpos($inPlace, '</Panel>'));
+
+    expect($source)->toMatch("/<Panel title=\\{__\\('Segmented'\\)\\} className=\"[^\"]*\\bcol-span-full\\b/")
+        ->and(substr_count($inPlace, 'flex flex-wrap justify-end gap-2'))->toBe(2);
+});
+
 it('draws the Filter count as a Badge, not a hand-drawn round pill', function () {
     $source = primitiveBoardsSource();
     $filter = substr($source, (int) strpos($source, "{__('Filter')}"));

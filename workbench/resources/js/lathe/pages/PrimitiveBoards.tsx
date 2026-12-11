@@ -223,14 +223,14 @@ function ButtonsBoard() {
         <Panel title={__('In place')}>
           <div className="flex flex-col gap-1.5">
             <Head>{__('Page header')}</Head>
-            <div className="flex justify-end gap-2">
+            <div className="flex flex-wrap justify-end gap-2">
               <Button variant="outline">{__('Import')}</Button>
               <Button>{__('Create order')}</Button>
             </div>
           </div>
           <div className="flex flex-col gap-1.5">
             <Head>{__('Confirm dialog footer')}</Head>
-            <div className="flex justify-end gap-2">
+            <div className="flex flex-wrap justify-end gap-2">
               <Button variant="outline">{__('Keep order')}</Button>
               <Button variant="destructive-solid">{__('Delete order')}</Button>
             </div>
@@ -753,7 +753,7 @@ function ChoicesBoard() {
         <Switch aria-label={__('Disabled')} disabled />
         <Note>{__('None: a switch is never invalid')}</Note>
       </Panel>
-      <div className="grid grid-cols-3 gap-6">
+      <div className="grid grid-cols-2 gap-6">
         <Panel title={__('With labels')} className="gap-3.5!">
           <LabelledCheckbox title={__('Track inventory')} description={__('Stops selling at zero stock.')} checked />
           <LabelledCheckbox title={__('Featured on the storefront')} description={__('Shown on the home page for 30 days.')} checked={false} />
@@ -780,7 +780,7 @@ function ChoicesBoard() {
             ))}
           </RadioGroup>
         </Panel>
-        <Panel title={__('Segmented')}>
+        <Panel title={__('Segmented')} className="col-span-full">
           <div className="flex flex-col gap-1.5">
             <Note>{__('Widget range')}</Note>
             <ToggleGroup aria-label={__('Range')} defaultValue={['30']}>
