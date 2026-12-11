@@ -1,15 +1,18 @@
 import { ApiError, formatNumber, request, toast, useTranslation } from '@lathephp/core';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Modal, ModalClose, ModalFooter, ModalHeader, ModalTitle } from '../components/Modal';
 import { AssociatableEndpoint } from '../fields/relation/useAssociatable';
 import type { FormFieldData } from '../fields/types';
 import { FormRow } from '../records/FormFields';
 import { firstErrors, initialValues } from '../records/useRecordForm';
+import { StepBar } from './StepBar';
 import type { ActionMeta } from './types';
 import { Button } from '../components/ui/Button';
 
 interface ActionForm {
   fields: FormFieldData[];
+  /** A stepped form's steps, each naming its fields' attributes in order; absent for a plain form. */
+  steps?: { label: string; fields: string[] }[];
   confirmText: string | null;
 }
 
@@ -25,6 +28,8 @@ interface ActionModalProps {
   onClose: () => void;
   /** Runs the action with the form's values; a 422 rejects with its ApiError and the modal shows it. */
   onRun: (fields: Record<string, unknown>) => Promise<void>;
+  /** Checks one step's fields, numbered from 0, without running; a 422 rejects with its ApiError. */
+  onCheck: (fields: Record<string, unknown>, step: number) => Promise<unknown>;
 }
 
 const sizes: Record<string, string> = {
@@ -47,13 +52,31 @@ const sizes: Record<string, string> = {
  * Confirms an action and collects its fields. The fields resolve once per opening; a 422
  * shows its messages under the fields and keeps every value.
  */
-export function ActionModal({ base, action, count, label = formatNumber(count), resourceId, onClose, onRun }: ActionModalProps) {
+export function ActionModal({ base, action, count, label = formatNumber(count), resourceId, onClose, onRun, onCheck }: ActionModalProps) {
   const { __ } = useTranslation();
   const titleId = useId();
   const [form, setForm] = useState<ActionForm | null>(null);
   const [values, setValues] = useState<Record<string, unknown>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const [step, setStep] = useState(0);
+  const focusOn = useRef<string | null>(null);
+  const steps = form?.steps;
+  const last = steps === undefined || step === steps.length - 1;
+  const shown = form === null ? [] : steps === undefined ? form.fields : form.fields.filter((field) => steps[step]?.fields.includes(field.attribute));
+
+  // A move to another step puts the focus on its first field; the opening focus stays the Modal's.
+  useLayoutEffect(() => {
+    if (focusOn.current !== null) {
+      document.getElementById(`action-${action.uriKey}-${focusOn.current}`)?.focus();
+      focusOn.current = null;
+    }
+  });
+
+  function go(index: number) {
+    focusOn.current = steps?.[index]?.fields[0] ?? null;
+    setStep(index);
+  }
 
   useEffect(() => {
     let live = true;
@@ -87,7 +110,34 @@ export function ActionModal({ base, action, count, label = formatNumber(count), 
       await onRun(values);
     } catch (error) {
       if (error instanceof ApiError && error.status === 422) {
+        const found = firstErrors(error.data);
+        setErrors(found);
+        // A message for a field of an earlier step opens that step, so it shows.
+        const first = Object.keys(found)[0];
+        const at = first === undefined ? -1 : (steps?.findIndex((each) => each.fields.includes(first)) ?? -1);
+
+        if (at !== -1 && at !== step) {
+          go(at);
+        }
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function next() {
+    setBusy(true);
+    setErrors({});
+
+    try {
+      // The check posts JSON, so a file waits for the run, which sends it multipart.
+      await onCheck(Object.fromEntries(Object.entries(values).filter(([, value]) => !(value instanceof File))), step);
+      go(step + 1);
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 422) {
         setErrors(firstErrors(error.data));
+      } else {
+        toast.error(__('Something went wrong. Please try again.'));
       }
     } finally {
       setBusy(false);
@@ -111,13 +161,18 @@ export function ActionModal({ base, action, count, label = formatNumber(count), 
         className="contents"
         onSubmit={(event) => {
           event.preventDefault();
-          void submit();
+
+          // Enter on a step before the last moves on, so it never runs a half-filled action.
+          if (!busy && form !== null) {
+            void (last ? submit() : next());
+          }
         }}
       >
         {/* A confirm asks its question as the title; a form without one is titled by the action. */}
         <ModalHeader>
           <ModalTitle id={titleId}>{text ?? action.name}</ModalTitle>
         </ModalHeader>
+        {steps !== undefined && <StepBar steps={steps.map((each) => each.label)} current={step} />}
         {errors.selection !== undefined && (
           <p role="alert" className="text-sm text-destructive">
             {errors.selection}
@@ -128,7 +183,7 @@ export function ActionModal({ base, action, count, label = formatNumber(count), 
           <AssociatableEndpoint value={(attribute) => `${base}/action/associatable?${new URLSearchParams({ action: action.uriKey, field: attribute }).toString()}`}>
             {/* The rows sit 14 px apart with the label 6 px over its control. */}
             <div className="-my-[7px] flex flex-col [&>*]:gap-1.5 [&>*]:py-[7px]">
-              {form.fields.map((field) => (
+              {shown.map((field) => (
                 <FormRow
                   key={field.attribute}
                   field={field}
@@ -146,13 +201,26 @@ export function ActionModal({ base, action, count, label = formatNumber(count), 
             </div>
           </AssociatableEndpoint>
         )}
+        {/* Back sits at the start, as in the import; Cancel and the step's primary at the end. */}
         <ModalFooter>
-          <Button variant="outline" onClick={onClose}>
+          {step > 0 && (
+            <Button
+              variant="outline"
+              disabled={busy}
+              onClick={() => {
+                go(step - 1);
+              }}
+            >
+              {__('Back')}
+            </Button>
+          )}
+          {/* Only beside the others: an auto margin in the phone's stack would stop the stretch. */}
+          <Button variant="outline" className={step > 0 ? 'md:ms-auto' : undefined} onClick={onClose}>
             {action.cancelButtonText}
           </Button>
           {/* A destructive action confirms with the solid destructive button. */}
-          <Button type="submit" variant={action.destructive ? 'destructive-solid' : 'default'} disabled={busy || form === null}>
-            {busy && action.asBlob ? __('Preparing file') : action.confirmButtonText}
+          <Button type="submit" variant={last && action.destructive ? 'destructive-solid' : 'default'} disabled={busy || form === null}>
+            {!last ? __('Next') : busy && action.asBlob ? __('Preparing file') : action.confirmButtonText}
           </Button>
         </ModalFooter>
       </form>

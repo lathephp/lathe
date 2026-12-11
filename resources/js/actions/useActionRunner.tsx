@@ -1,5 +1,5 @@
 import { router, usePage } from '@inertiajs/react';
-import { ApiError, emit, toast, useTranslation, visit } from '@lathephp/core';
+import { ApiError, emit, request, toast, useTranslation, visit } from '@lathephp/core';
 import { lazy, Suspense, useCallback, useState, type ReactNode } from 'react';
 import type { SelectionDescriptor } from '../index/useRowSelection';
 import { ReauthModal } from '../records/ReauthModal';
@@ -130,6 +130,7 @@ export function useActionRunner({ base, onDone }: ActionRunnerOptions): { start:
           resourceId={running.selection.mode === 'ids' && running.selection.ids.length === 1 ? (running.selection.ids[0] ?? null) : null}
           onClose={closeRunning}
           onRun={(fields) => execute(running.action, running.selection, fields, true)}
+          onCheck={(fields, step) => request(`${base}/action/check`, { method: 'POST', body: { action: running.action.uriKey, selection: running.selection, fields, step }, toastOnError: false })}
         />
       )}
       {response !== null && <ResponseModal title={response.title} component={response.component} data={response.data} onClose={closeResponse} />}
