@@ -133,7 +133,7 @@ describe('a Board move with the preview open on its card', () => {
     fireEvent.click(card(79194426));
     const header = () => document.querySelector('[data-lathe-preview] header')?.textContent ?? '';
     await waitFor(() => {
-      expect(header()).toBe('ORD-79194426PendingOpen full pageClose');
+      expect(header()).toBe('ORD-79194426PendingClose');
     });
 
     moveRight(79194426);
@@ -142,7 +142,7 @@ describe('a Board move with the preview open on its card', () => {
       expect(toasts()).toContain('Status changed to Paid.');
     });
     await waitFor(() => {
-      expect(header()).toBe('ORD-79194426PaidOpen full pageClose');
+      expect(header()).toBe('ORD-79194426PaidClose');
     });
 
     act(() => {
@@ -152,7 +152,7 @@ describe('a Board move with the preview open on its card', () => {
     await waitFor(() => {
       expect(toasts()).toContain('Change undone');
     });
-    expect(header()).toBe('ORD-79194426PendingOpen full pageClose');
+    expect(header()).toBe('ORD-79194426PendingClose');
   });
 });
 
