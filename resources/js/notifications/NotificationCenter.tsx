@@ -41,7 +41,7 @@ export function NotificationCenter({ basePath, pollingInterval, showUnreadCount 
         {state.unread > 0 &&
           (showUnreadCount ? (
             // The primary pair is set here too, since nova's default badge is subtle and sera's has no ground.
-            <Badge className="absolute -end-1 -top-1 min-w-4 bg-primary px-1 text-primary-foreground">{state.unread > 99 ? '99+' : state.unread}</Badge>
+            <Badge className="absolute -end-1 -top-1 min-w-5 bg-primary px-1 text-primary-foreground">{state.unread > 99 ? '99+' : state.unread}</Badge>
           ) : (
             <span data-testid="unread-dot" className="absolute end-1.5 top-1.5 size-2 rounded-full bg-brand" />
           ))}
