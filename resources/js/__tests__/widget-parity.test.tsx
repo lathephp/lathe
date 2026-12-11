@@ -121,7 +121,8 @@ describe('a value card', () => {
     expect(within(document.body).getByRole('combobox', { name: 'Range' }).textContent).toBe('60 Days');
   });
 
-  it('draws the icon the descriptor names beside the number', async () => {
+  // In the title row, so the figure's line holds the figure alone and keeps its neighbours' size.
+  it('draws the icon the descriptor names before its title', async () => {
     answer();
     render(grid(descriptor({ icon: 'shopping-cart' })));
     await screen.findByText('12');
@@ -129,6 +130,9 @@ describe('a value card', () => {
     await waitFor(() => {
       expect(document.querySelector('[data-lathe-widget="orders"] svg.lucide-shopping-cart')).not.toBeNull();
     });
+    const title = within(document.querySelector('[data-lathe-widget="orders"]') as HTMLElement).getByRole('heading', { name: 'Orders' });
+    expect(title.previousElementSibling?.matches('svg.lucide-shopping-cart')).toBe(true);
+    expect(screen.getByText('12').closest('p')?.parentElement?.querySelector('svg')).toBeNull();
   });
 
   it('draws no icon when the descriptor names none', async () => {

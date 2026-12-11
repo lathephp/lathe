@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { cellClass } from '../widgets/layout';
 import type { WidgetDescriptor } from '../widgets/types';
@@ -36,22 +36,17 @@ describe('a value card', () => {
     expect((container.firstElementChild as HTMLElement).lastElementChild).toBe(line);
   });
 
-  it('keeps its icon beside the figure when it carries a description', async () => {
-    const { container } = render(<ValueCard widget={{ ...widget, icon: 'dollar-sign' }} value={{ value: 25, previous: 20, change: 25, previousLabel: null, prefix: '$', suffix: null, suffixInflection: true, format: null, allowZeroResult: false, copyable: false, lowerIsBetter: false, description: 'From 3 orders' }} />);
-
-    await waitFor(() => {
-      expect(container.querySelector('svg.lucide-dollar-sign')).not.toBeNull();
+  // The card's title row draws the icon, so the figure's line holds the figure alone at its row's size.
+  it('draws its figure and description with no icon of its own', async () => {
+    const { container } = render(<ValueCard widget={{ ...widget, icon: 'dollar-sign' }} value={{ value: 1889278.68, previous: 20, change: 25, previousLabel: null, prefix: '$', suffix: null, suffixInflection: true, format: null, allowZeroResult: false, copyable: false, lowerIsBetter: false, description: 'From 3 orders' }} />);
+    // The icon module loads on its own; once it has, a card that drew an icon would show it.
+    await act(async () => {
+      await import('../widgets/WidgetIcon');
     });
-    expect(screen.getByText('$25').closest('p')?.parentElement?.parentElement?.querySelector('svg.lucide-dollar-sign')).not.toBeNull();
+
+    expect(container.querySelector('svg.lucide-dollar-sign')).toBeNull();
+    expect(screen.getByText('$1,889,278.68')).toBeTruthy();
     expect(screen.getByText('From 3 orders')).toBeTruthy();
-  });
-
-  // The figure's type is a share of its own box, so an icon beside it leaves the whole number on one line.
-  it('sizes its figure by the room beside the icon, not by the whole card', () => {
-    render(<ValueCard widget={{ ...widget, icon: 'dollar-sign' }} value={{ value: 1889278.68, previous: null, change: null, previousLabel: null, prefix: '$', suffix: null, suffixInflection: true, format: null, allowZeroResult: false, copyable: false, lowerIsBetter: false }} />);
-    const box = (screen.getByText('$1,889,278.68').closest('p') as HTMLElement).parentElement as HTMLElement;
-
-    expect(box.className.split(' ')).toEqual(expect.arrayContaining(['@container', 'min-w-0', 'flex-1']));
   });
 
   it('draws no description line when the result has none', () => {

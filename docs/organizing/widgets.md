@@ -267,7 +267,7 @@ class Revenue extends ValueWidget
 }
 ```
 
-The date column defaults to the model's created-at column. `icon(Icon::ShoppingCart)` draws an icon beside the number.
+The date column defaults to the model's created-at column. `icon(Icon::ShoppingCart)` draws an icon before the card's title.
 
 `description()` adds a line of text under the card's number and change. Pass a string, or a Closure that gets the `ValueResult` and the request, so the line follows the selected range:
 

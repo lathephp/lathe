@@ -1,5 +1,5 @@
 import { on, useTranslation } from '@lathephp/core';
-import { type ReactNode, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react';
+import { lazy, type ReactNode, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Select } from '../components/ui/Select';
@@ -12,6 +12,8 @@ import { widgetRenderers } from './registry';
 import type { WidgetDescriptor } from './types';
 import { useWidgetValue } from './useWidgetValue';
 import { WidgetMenu } from './WidgetMenu';
+
+const WidgetIcon = lazy(() => import('./WidgetIcon'));
 
 /** The skeleton stays this long at least, so a fast answer does not flash. */
 const skeletonFloor = 300;
@@ -176,6 +178,12 @@ export function WidgetCard({ widget, url, params, register, range: hostRange, me
           )}
         >
           <div className="flex min-w-0 items-center gap-1">
+            {/* Before the title, so the figure's line holds the figure alone and keeps its row's size. */}
+            {typeof widget.icon === 'string' && (
+              <Suspense fallback={<span className="size-4 shrink-0" />}>
+                <WidgetIcon name={widget.icon} />
+              </Suspense>
+            )}
             {/* A title too long for its row wraps whole, as a legend label does. */}
             <h2 className={cn('wrap-break-word', compact ? 'text-xs font-medium text-muted-foreground md:text-[13px]' : 'text-sm font-semibold')}>{widget.name}</h2>
             {/* What the card follows on a narrowed list, such as a tab; it truncates so the row keeps one line. */}

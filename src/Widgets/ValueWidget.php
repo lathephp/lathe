@@ -50,7 +50,7 @@ abstract class ValueWidget extends Widget
     }
 
     /**
-     * An icon the card draws beside its number.
+     * An icon the card draws before its title.
      */
     public function icon(Icon $icon): static
     {
