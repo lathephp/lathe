@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -196,9 +197,29 @@ it('flushes a card tagged with the pivot table when a tag is attached or detache
     expect(cardValue('tagged-count'))->toBe($before);
 });
 
+/**
+ * Moves the clock a little later, to where the 30-day cards' lower edge sits 2 minutes into a
+ * gap of 5 minutes or more between seeded orders. The edge follows the clock, so an order on it
+ * leaves the count when a second passes between two reads.
+ */
+function parkClockInOrderGap(): void
+{
+    $times = DB::table('orders')->where('created_at', '>=', now()->subDays(30)->format('Y-m-d H:i:s'))->orderBy('created_at')->limit(500)->pluck('created_at')->map(fn ($time) => Carbon::parse($time))->all();
+
+    foreach ($times as $i => $time) {
+        if ($time->diffInSeconds($times[$i + 1]) >= 300) {
+            test()->travelTo($time->addSeconds(120)->addDays(30));
+
+            return;
+        }
+    }
+}
+
 it('shows an inline edit on the next request', function () {
+    parkClockInOrderGap();
     $this->actingAs(cacheUser());
     $before = cardValue('cancelled-orders');
+    $this->travel(1)->seconds();
 
     $this->patchJson('/lathe/api/resources/orders/'.liveOrder()['id'].'/field/status', ['value' => 'cancelled'])->assertOk();
 
