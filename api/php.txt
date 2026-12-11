@@ -411,23 +411,29 @@ Lathe\Actions\Import\ImportColumn::?int $decimalPlaces  [protected]
 Lathe\Actions\Import\ImportColumn::?string $cast  [protected]
 Lathe\Actions\Import\ImportColumn::?string $dateFormat  [protected]
 Lathe\Actions\Import\ImportColumn::?string $label  [protected]
+Lathe\Actions\Import\ImportColumn::?string $separator  [protected]
 Lathe\Actions\Import\ImportColumn::__construct(string $name)
 Lathe\Actions\Import\ImportColumn::array $messages  [protected]
 Lathe\Actions\Import\ImportColumn::array $rules  [protected]
+Lathe\Actions\Import\ImportColumn::array(string $separator = ','): static
 Lathe\Actions\Import\ImportColumn::bool $ignoreAutoMapping  [protected]
 Lathe\Actions\Import\ImportColumn::bool $nullable  [protected]
+Lathe\Actions\Import\ImportColumn::bool $requiredMapping  [protected]
 Lathe\Actions\Import\ImportColumn::boolean(): static
 Lathe\Actions\Import\ImportColumn::castUsing(Closure $callback): static
 Lathe\Actions\Import\ImportColumn::date(?string $format = NULL): static
+Lathe\Actions\Import\ImportColumn::example(string|int|float $value): static
 Lathe\Actions\Import\ImportColumn::getCast(): ?string
 Lathe\Actions\Import\ImportColumn::getCastUsing(): ?Closure
 Lathe\Actions\Import\ImportColumn::getDateFormat(): ?string
 Lathe\Actions\Import\ImportColumn::getDecimalPlaces(): ?int
+Lathe\Actions\Import\ImportColumn::getExample(): string|int|float|null
 Lathe\Actions\Import\ImportColumn::getLabel(): string
 Lathe\Actions\Import\ImportColumn::getMessages(): array
 Lathe\Actions\Import\ImportColumn::getName(): string
 Lathe\Actions\Import\ImportColumn::getRelationship(): ?array
 Lathe\Actions\Import\ImportColumn::getRules(): array
+Lathe\Actions\Import\ImportColumn::getSeparator(): ?string
 Lathe\Actions\Import\ImportColumn::ignoreAutoMapping(): static
 Lathe\Actions\Import\ImportColumn::ignoresAutoMapping(): bool
 Lathe\Actions\Import\ImportColumn::isNullable(): bool
@@ -439,8 +445,11 @@ Lathe\Actions\Import\ImportColumn::messages(array $messages): static
 Lathe\Actions\Import\ImportColumn::nullable(bool $nullable = true): static
 Lathe\Actions\Import\ImportColumn::numeric(?int $decimalPlaces = NULL): static
 Lathe\Actions\Import\ImportColumn::relationship(string $name, string $resolveBy = 'id'): static
+Lathe\Actions\Import\ImportColumn::requiredMapping(bool $required = true): static
+Lathe\Actions\Import\ImportColumn::requiresMapping(): bool
 Lathe\Actions\Import\ImportColumn::rules(string ...$rules): static
 Lathe\Actions\Import\ImportColumn::string $name  [protected]
+Lathe\Actions\Import\ImportColumn::string|int|float|null $example  [protected]
 Lathe\Actions\Import\ImportComplete::__construct(Lathe\Actions\Import\Import $import)
 Lathe\Actions\Import\ImportReader::__construct(string $path)
 Lathe\Actions\Import\ImportReader::count(): int
