@@ -252,7 +252,7 @@ Field::timezone();
 
 `options()` takes a list, a map of value to label, a closure, or a backed enum class. An enum may define `label()`, `color()` and `icon()`, and Lathe uses them. Wrap options in `OptionGroup::make($label, $options)` to group them. A select with more than 1,000 options throws, so use a relationship field, or `remoteOptions(Closure $query, string $column = 'name', ?int $inlineUpTo = null)`, for long lists.
 
-A closure that takes the record (a parameter named `$record`, `$resource` or `$model`, or one typed as a model) runs once per record. Each index cell gets that record's own options, and a save checks the value against them, so `fn (?Order $record) => $record?->status === 'paid' ? ['paid', 'shipped'] : ['pending', 'paid']` offers a pending order only pending and paid. The closure also runs once with a null record, for the column's labels and filter and for a create form, so it must accept null.
+A closure that takes the record (a parameter named `$record`, `$resource` or `$model`, or one typed as a model) runs once per record. Each index cell gets that record's own options, and a save checks the value against them, so `fn (?Order $record) => match ($record?->status) { null => ['pending', 'paid', 'shipped'], 'paid' => ['paid', 'shipped'], default => ['pending', 'paid'] }` offers a pending order only pending and paid. The closure also runs once with a null record, for the column's labels and filter and for a create form, so it must accept null and then return every option.
 
 `displayUsingLabels()` shows the label instead of the value. `searchable()` adds a search box. The submitted value must be one of the options. `Field::country()` stores the two-letter ISO code and needs the `intl` extension.
 
