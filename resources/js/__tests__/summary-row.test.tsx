@@ -91,6 +91,21 @@ describe('summary rows', () => {
     expect(label.nextSibling?.textContent).toBe('12,402,533.31');
   });
 
+  it('leaves out a caption that repeats its column header', () => {
+    renderSummaries({ allRecords: null, page: { total_cents: [{ label: 'Total', value: '250.00' }] }, message: null });
+
+    expect(footerRows()[0]).toEqual(['', 'This page', '', '250.00', '']);
+  });
+
+  // jsdom lays nothing out; the browser shots hold the widths. Out of the flow, a total wider than
+  // its column's rows leaves the column as wide as they are, and it ends on the column's edge.
+  it("anchors a total to its column's edge, out of the column's width", () => {
+    renderSummaries({ allRecords: null, page: { total_cents: [{ label: null, value: '12,402,533.31' }] }, message: null });
+
+    const total = screen.getByText('12,402,533.31').closest('[data-summary-total]');
+    expect(total?.className).toContain('absolute');
+  });
+
   it('shows the page totals and the message above the cap', () => {
     renderSummaries({
       allRecords: null,

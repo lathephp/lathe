@@ -933,9 +933,9 @@
     @apply bg-[var(--lathe-row-tone,var(--card))];
   }
 
-  /* The totals close the table on the muted ground, their figures in weight 600. */
+  /* The totals close the table on the muted ground, their figures in weight 600 at the rows' size. */
   [data-lathe-table] tfoot tr {
-    @apply bg-muted text-[13px] font-semibold tabular-nums;
+    @apply bg-muted font-semibold tabular-nums;
   }
 
   /* A tinted row's tone marks its start edge in the tone's solid colour, so the tone still shows
