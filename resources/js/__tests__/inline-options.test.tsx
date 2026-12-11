@@ -1,4 +1,6 @@
-import { screen, waitFor } from '@testing-library/react';
+import { router } from '@inertiajs/react';
+import { __panel } from '@lathephp/core';
+import { act, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { clearUndo } from '../index/undo';
 import { cellOf, editCell, indexTable, pick, renderPage } from './support';
@@ -43,9 +45,12 @@ describe("a select cell offers its own record's options", () => {
   });
 
   it("draws a shipped order's Status as read-only, since its options hold only Shipped", async () => {
+    const visit = vi.spyOn(router, 'visit').mockImplementation(() => undefined);
     renderOrders();
 
+    // Enter opens the record, as on any read-only cell.
     await editCell('Status', 'Enter', 0);
+    expect(visit).toHaveBeenCalledWith('/lathe/resources/orders/2', expect.anything());
 
     expect(cellOf('Status', 0).getAttribute('aria-label')).toBeNull();
     expect(cellOf('Status', 0).querySelector('[data-inline-cell]')).toBeNull();
@@ -70,5 +75,37 @@ describe("a select cell offers its own record's options", () => {
 
     await editCell('Status', 'Enter', 1);
     expect(await optionNames()).toEqual(['Paid', 'Shipped', 'Cancelled']);
+  });
+
+  it('draws the cell read-only once a save leaves its record nothing else, and editable again after Undo', async () => {
+    __panel.toasts.set([]);
+    const pending = [
+      { value: 'pending', label: 'Pending' },
+      { value: 'paid', label: 'Paid' },
+      { value: 'cancelled', label: 'Cancelled' },
+    ];
+    vi.spyOn(globalThis, 'fetch').mockImplementation((_input, init) => {
+      const value = (JSON.parse(init?.body as string) as { value: string }).value;
+      const options = value === 'cancelled' ? [{ value: 'cancelled', label: 'Cancelled' }] : pending;
+
+      return Promise.resolve(new Response(JSON.stringify({ field: 'status', fields: { status: { value, display: value, options } }, updatedAt: 't1', undo: 'grant-1' }), { status: 200 }));
+    });
+    renderOrders();
+
+    await editCell('Status', 'Enter', 1);
+    await pick('Cancelled');
+    await waitFor(() => {
+      expect(cellOf('Status', 1).getAttribute('aria-label')).toBeNull();
+    });
+
+    act(() => {
+      __panel.toasts.get().find((toast) => toast.action !== undefined)?.action?.onClick();
+    });
+
+    await waitFor(() => {
+      expect(cellOf('Status', 1).getAttribute('aria-label')).toBe('Status: Pending. Change status');
+    });
+    await editCell('Status', 'Enter', 1);
+    expect(await optionNames()).toEqual(['Pending', 'Paid', 'Cancelled']);
   });
 });
