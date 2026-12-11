@@ -115,21 +115,20 @@ function PasswordForm(props: FormFieldProps) {
   }
 
   // Only the input's type changes: the component stays 'password-field', so no draft keeps the value.
+  // The button sits inside the input's end, so the input keeps the column's full width.
   return (
-    <div className="flex items-center gap-2">
-      <div className="min-w-0 flex-1">
-        <TextInput {...props} kind={shown ? 'text' : 'password'} />
-      </div>
+    <div className="relative w-full [&_input]:pe-9">
+      <TextInput {...props} kind={shown ? 'text' : 'password'} />
       <Button
         variant="ghost"
-        size="icon-xs"
+        size="icon-sm"
         aria-label={shown ? __('Hide password') : __('Show password')}
-        className="text-muted-foreground"
+        className="absolute inset-y-1 end-1 h-auto text-muted-foreground"
         onClick={() => {
           setShown(!shown);
         }}
       >
-        {shown ? <EyeOff aria-hidden="true" className="size-3.5" /> : <Eye aria-hidden="true" className="size-3.5" />}
+        {shown ? <EyeOff aria-hidden="true" className="size-4" /> : <Eye aria-hidden="true" className="size-4" />}
       </Button>
     </div>
   );

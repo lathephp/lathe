@@ -167,6 +167,16 @@ describe('text field components', () => {
       expect(button.tabIndex).toBe(0);
     });
 
+    // The button sits inside the input's box at its end, so the input keeps the column's full width.
+    it('draws its button inside the input, which keeps the full width', () => {
+      renderPassword({ revealable: true });
+      const box = screen.getByRole('button', { name: 'Show password' }).parentElement as HTMLElement;
+
+      expect(box.contains(input())).toBe(true);
+      expect(box.className.split(' ')).toEqual(expect.arrayContaining(['relative', 'w-full']));
+      expect(screen.getByRole('button', { name: 'Show password' }).className.split(' ')).toEqual(expect.arrayContaining(['absolute', 'end-1']));
+    });
+
     it('has no button without revealable', () => {
       renderPassword({});
 
