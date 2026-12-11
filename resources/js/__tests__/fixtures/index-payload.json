@@ -379,7 +379,13 @@
                     },
                     "status": {
                         "value": "shipped",
-                        "display": "shipped"
+                        "display": "shipped",
+                        "options": [
+                            {
+                                "value": "shipped",
+                                "label": "Shipped"
+                            }
+                        ]
                     },
                     "total_cents": {
                         "value": "499.00",
@@ -417,7 +423,21 @@
                     },
                     "status": {
                         "value": "pending",
-                        "display": "pending"
+                        "display": "pending",
+                        "options": [
+                            {
+                                "value": "pending",
+                                "label": "Pending"
+                            },
+                            {
+                                "value": "paid",
+                                "label": "Paid"
+                            },
+                            {
+                                "value": "cancelled",
+                                "label": "Cancelled"
+                            }
+                        ]
                     },
                     "total_cents": {
                         "value": "12.50",

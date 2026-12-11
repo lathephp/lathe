@@ -51,7 +51,8 @@ export function InlineEditor({ uriKey, rowId, column, cell, describedBy, invalid
       menu.current?.querySelector<HTMLElement>('[role="combobox"]')?.focus();
     }
   }, [invalid]);
-  const options = (column.options as Option[] | undefined) ?? [];
+  // A record whose options closure takes it brings its own list; the column's is every option.
+  const options = cell.options ?? (column.options as Option[] | undefined) ?? [];
   const common = { 'aria-label': column.label, 'aria-describedby': describedBy, 'aria-invalid': invalid || undefined, size: 'sm' as const, className: 'max-w-full' };
 
   // Escape in a picker leaves the cell as it was.

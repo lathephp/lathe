@@ -345,6 +345,8 @@ describe('relation panel', () => {
     const { columns: orderColumns, rows: orderRows } = indexTable('orders');
     const columns = orderColumns.map((column) => (column.key === 'number' ? { ...column, inline: true } : 'meter' in column ? { ...column, meter: null } : column));
     const [row] = orderRows;
+    // The token chain is the point here: the shipped order offers every status, not only its own.
+    delete (row?.cells as Record<string, { options?: unknown }> | undefined)?.status?.options;
     const patches: { url: string; body: Record<string, unknown> }[] = [];
     const answers: ((response: Response) => void)[] = [];
     vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {

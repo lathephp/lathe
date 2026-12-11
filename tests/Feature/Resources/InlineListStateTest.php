@@ -85,7 +85,7 @@ it("reads only the time in Orders' Placed cells while the list is grouped by Pla
     $grouped = collect($this->getJson("/lathe/api/resources/orders?group=placed&q={$order->number}")->assertOk()->json('table.rows'))
         ->firstWhere('id', $order->id);
     $saved = $this->patchJson("/lathe/api/resources/orders/{$order->id}/field/status?group=placed", ['value' => 'paid'])->assertOk();
-    $plain = $this->patchJson("/lathe/api/resources/orders/{$order->id}/field/status", ['value' => 'pending'])->assertOk();
+    $plain = $this->patchJson("/lathe/api/resources/orders/{$order->id}/field/status", ['value' => 'cancelled'])->assertOk();
 
     expect($grouped['cells']['placed_at']['display'] ?? null)->toBe('14:30')
         ->and($saved->json('fields.placed_at.display'))->toBe('14:30')

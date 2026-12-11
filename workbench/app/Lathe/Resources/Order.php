@@ -126,7 +126,14 @@ class Order extends Resource
     protected function status(): SelectField
     {
         return Field::select('Status')
-            ->options(self::STATUSES)
+            // An order moves forward: pending to paid or cancelled, paid to shipped or cancelled.
+            // A new order, which has no status yet, may start at any of them.
+            ->options(fn (OrderModel $record) => array_intersect_key(self::STATUSES, array_flip(match ($record->status) {
+                'pending' => ['pending', 'paid', 'cancelled'],
+                'paid' => ['paid', 'shipped', 'cancelled'],
+                'shipped', 'cancelled' => [$record->status],
+                default => array_keys(self::STATUSES),
+            })))
             ->badges(['pending' => 'warning', 'paid' => 'info', 'shipped' => 'success', 'cancelled' => 'neutral'])
             ->meter(except: ['cancelled'])
             ->inline()

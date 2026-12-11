@@ -291,6 +291,18 @@ trait HasOptions
     }
 
     /**
+     * A saved record's form and detail page offer that record's own options when they name it.
+     *
+     * @return array<string, mixed>
+     */
+    public function schema(FieldContext $context, LatheRequest $request, ?Model $model = null): array
+    {
+        $schema = parent::schema($context, $request, $model);
+
+        return $model !== null && $model->exists && $this->hasRecordOptions() ? [...$schema, 'options' => $this->resolvedOptions($model)] : $schema;
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function jsonSerialize(): array

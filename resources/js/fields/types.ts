@@ -40,6 +40,8 @@ export interface FieldSchema {
 export interface Cell {
   value: unknown;
   display: string;
+  /** The record's own options, when the field's options closure takes the record. */
+  options?: { value: string; label: string }[];
 }
 
 /** A field on the detail page: its schema plus the record's cell. */

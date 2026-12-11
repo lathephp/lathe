@@ -13,6 +13,10 @@ const definition = { debounce: 0.5, paginationType: 'links', clickAction: 'detai
 function renderLens() {
   const table = Object.assign(indexTable('orders'), { phoneCard: { title: 'number', badge: 'status', meta: null, value: null } });
   table.rows.splice(1);
+  // The saves are the point here: the shipped order offers every status, not only its own.
+  table.rows.forEach((row) => {
+    delete (row.cells as Record<string, { options?: unknown }>).status?.options;
+  });
   table.columns.forEach((column) => {
     if (column.key === 'number') {
       Object.assign(column, { inline: true });
