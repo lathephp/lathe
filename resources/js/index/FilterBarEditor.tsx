@@ -13,6 +13,8 @@ import { Search } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { composing } from '../lib/keys';
 import { type BarHost, chipName } from './FilterBar';
+import { chipValue } from './FilterChips';
+import { FormFilterForm } from './FormFilterForm';
 import { chipFromResults, type FilterChip, type LookupResult, parseToken, splitInput, suggest, type Suggestion, toUrlState } from './filterTokens';
 import type { IndexFilter } from './types';
 import type { IndexUrlState } from './useIndexState';
@@ -105,8 +107,9 @@ export function FilterBarEditor({ host, label, urlChips, leave, onChips, text, f
         : [];
   const refused = searching !== undefined && found?.key === searching.filter.key && found.refused;
   const help = 'help' in suggested ? suggested.help : refused ? __('You may not list these records.') : undefined;
+  const form = 'form' in suggested ? suggested.form : undefined;
   // The list draws only when it has something to show, and only a drawn list takes Enter.
-  const shown = open && (items.length > 0 || help !== undefined);
+  const shown = open && (items.length > 0 || help !== undefined || form !== undefined);
   const searchFilter = searching?.filter;
   const searchTerm = searching?.term;
 
@@ -136,10 +139,17 @@ export function FilterBarEditor({ host, label, urlChips, leave, onChips, text, f
   }
 
   // A visit landed: the URL's chips come back, and the red ones, which the URL never holds, stay.
-  // A chip drawn with the same value keeps its label, since a relation tab gets no labels for a remote filter's records.
+  // A chip drawn with the same value keeps its label, since a relation tab gets no labels for a remote filter's records,
+  // unless the server wrote the chip's text.
   if (url !== seen) {
     setSeen(url);
-    setChips([...urlChips.map((chip) => chips.find((drawn) => applied(drawn) && drawn.key === chip.key && JSON.stringify(drawn.value) === JSON.stringify(chip.value)) ?? chip), ...chips.filter((chip) => !applied(chip))]);
+    setChips([
+      ...urlChips.map(
+        (chip) =>
+          (filters?.indications?.[chip.key] === undefined ? chips.find((drawn) => applied(drawn) && drawn.key === chip.key && JSON.stringify(drawn.value) === JSON.stringify(chip.value)) : undefined) ?? chip,
+      ),
+      ...chips.filter((chip) => !applied(chip)),
+    ]);
   }
 
   useLayoutEffect(() => {
@@ -210,12 +220,26 @@ export function FilterBarEditor({ host, label, urlChips, leave, onChips, text, f
       return;
     }
 
-    const next = [...chips.filter((chip) => chip.key !== item.chip.key), item.chip];
+    add(item.chip);
+  }
+
+  /** A value adds its filter's chip, in place of the one it had, and sends it. */
+  function add(chip: FilterChip) {
+    const next = [...chips.filter((other) => other.key !== chip.key), chip];
 
     setChips(next);
     setOpen(false);
     onSettle('');
     send(next);
+  }
+
+  /** A form filter's Apply: its set inputs become its chip. */
+  function applyForm(filter: IndexFilter, value: Record<string, string>) {
+    const label = `${filter.name}: ${chipValue(value, filter, undefined, __)}`;
+
+    add({ token: label, key: filter.key, value, label });
+    // Apply had the focus and leaves with the form, so the focus goes back to the bar.
+    input.current?.focus();
   }
 
   return (
@@ -304,19 +328,30 @@ export function FilterBarEditor({ host, label, urlChips, leave, onChips, text, f
         {host.shortcut ? <kbd aria-hidden="true">/</kbd> : null}
       </ComboboxChips>
       <ComboboxContent anchor={caret} className="lathe-bar-list">
-        <ComboboxList>
-          {items.map((item, index) => (
-            <ComboboxItem key={`${String(index)}:${item.label}`} value={item}>
-              {item.label}
-              {'text' in item ? (
-                <>
-                  {' '}
-                  <span className="lathe-bar-hint">{item.hint}</span>
-                </>
-              ) : null}
-            </ComboboxItem>
-          ))}
-        </ComboboxList>
+        {/* A form filter's form takes the list's place. */}
+        {form === undefined ? (
+          <ComboboxList>
+            {items.map((item, index) => (
+              <ComboboxItem key={`${String(index)}:${item.label}`} value={item}>
+                {item.label}
+                {'text' in item ? (
+                  <>
+                    {' '}
+                    <span className="lathe-bar-hint">{item.hint}</span>
+                  </>
+                ) : null}
+              </ComboboxItem>
+            ))}
+          </ComboboxList>
+        ) : (
+          <FormFilterForm
+            key={form.key}
+            filter={form}
+            onApply={(value) => {
+              applyForm(form, value);
+            }}
+          />
+        )}
         {help === undefined ? null : <p className="lathe-bar-help">{help}</p>}
       </ComboboxContent>
     </Combobox>

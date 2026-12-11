@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { ActionList } from '../actions/types';
-import type { FieldSchema } from '../fields/types';
+import type { FieldSchema, FormFieldData } from '../fields/types';
 import type { Cell } from '../table/cells';
 import type { FilterValue } from './useIndexState';
 
@@ -66,7 +66,7 @@ export interface FilterOption {
 export interface AvailableFilter {
   key: string;
   name: string;
-  /** select-filter, multi-select-filter, boolean-filter, range-filter or date-filter. */
+  /** select-filter, multi-select-filter, boolean-filter, range-filter, date-filter or form-filter. */
   component: string;
   /** Null for a remote picker, which pages its options from the server. */
   options: FilterOption[] | null;
@@ -78,6 +78,8 @@ export interface AvailableFilter {
   scale?: number;
   /** Whether a range filter takes the strict sides gt and lt, which the filter bar's >n and <n write. */
   strict?: boolean;
+  /** A form filter's inputs, each as the create form draws it, its value the default. */
+  fields?: FormFieldData[];
 }
 
 /** A filter as the index sends it, with its key and value kind in the filter bar. */

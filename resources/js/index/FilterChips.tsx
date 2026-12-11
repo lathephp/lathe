@@ -1,6 +1,6 @@
 import { router } from '@inertiajs/react';
 import { formatNumber, type Translator } from '@lathephp/core';
-import type { AvailableFilter } from './types';
+import type { AvailableFilter, FilterOption } from './types';
 import { type FilterValue, parseQuery } from './useIndexState';
 
 /** A bar's filter change that waits before it is sent, so chips added together send one visit. */
@@ -72,6 +72,17 @@ export function chipValue(value: FilterValue, filter: AvailableFilter | undefine
     return filter.options?.length === 1 && only !== undefined
       ? on(value[only.value]) ? __('Yes') : __('No')
       : (filter.options ?? []).filter((option) => on(value[option.value])).map((option) => option.label).join(', ');
+  }
+
+  // A form filter's inputs: each set input's option label, in the form's order.
+  if (typeof value === 'object' && !Array.isArray(value) && filter?.component === 'form-filter') {
+    return (filter.fields ?? [])
+      .flatMap(({ attribute, options }) => {
+        const input = value[attribute];
+
+        return input === undefined || input === '' ? [] : [(options as FilterOption[] | undefined)?.find((option) => option.value === input)?.label ?? input];
+      })
+      .join(', ');
   }
 
   if (typeof value === 'object' && !Array.isArray(value)) {

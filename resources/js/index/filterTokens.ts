@@ -173,6 +173,11 @@ export function parseToken(token: string, filters: IndexFilter[], options: { sof
   const name = filter.name;
   const chip = (value: FilterValue, shown: string): ParsedToken => ({ chip: { token, key: filter.key, value, label: `${name}: ${shown}` } });
 
+  // A form filter's value is a map of its inputs, which only its form writes.
+  if (filter.component === 'form-filter') {
+    return fail(filter.key, __(':filter is set in its form', { filter: name }));
+  }
+
   if (unquote(raw) === '') {
     return fail(filter.key, __(':filter needs a value', { filter: name }));
   }
@@ -272,8 +277,8 @@ export function parseToken(token: string, filters: IndexFilter[], options: { sof
 /** An item of the filter bar's list: a filter, whose token goes into the input, or a value, whose chip it adds. */
 export type Suggestion = { label: string; hint: string; text: string } | { label: string; chip: FilterChip };
 
-/** What the list shows for the bar's text: items, a relation search the server answers, or a line of help. */
-export type Suggested = { items: Suggestion[] } | { lookup: { filter: IndexFilter; term: string } } | { help: string };
+/** What the list shows for the bar's text: items, a relation search the server answers, a line of help, or a form filter's form. */
+export type Suggested = { items: Suggestion[] } | { lookup: { filter: IndexFilter; term: string } } | { help: string } | { form: IndexFilter };
 
 /** The bar's list for its text: the filters a bare word starts, or the values of the filter before the colon. */
 export function suggest(text: string, filters: IndexFilter[], options: { softDeletes: boolean }, __: Translator): Suggested {
@@ -315,6 +320,10 @@ export function suggest(text: string, filters: IndexFilter[], options: { softDel
           { label: __('Only trashed'), value: 'only' },
         ])
       : { items: [] };
+  }
+
+  if (filter.component === 'form-filter') {
+    return { form: filter };
   }
 
   switch (filter.kind) {
