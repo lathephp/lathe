@@ -88,3 +88,25 @@ it('records the details change on the inline save event', function () {
     expect($row->changes['details'])->toContain('GB123456')
         ->and($row->original['details'])->toBe(['tier' => 'gold', 'vat' => 'GB1']);
 });
+
+it('keeps a key the form changed in the whole column when the key field is left as it was', function () {
+    setDetails(1, ['tier' => 'gold', 'vat' => 'GB1']);
+    $customer = Customer::query()->findOrFail(1);
+    $base = ['name' => $customer->name, 'email' => $customer->email, 'country' => $customer->country, 'type' => $customer->type];
+
+    $this->putJson('/lathe/api/resources/customers/1', [...$base, 'details' => ['tier' => 'gold', 'vat' => 'CHANGED'], 'details->vat' => 'GB1'])->assertOk();
+
+    expect(storedDetails(1))->toBe(['tier' => 'gold', 'vat' => 'CHANGED']);
+});
+
+it('adds no empty key to a null column when the form leaves the key field blank', function () {
+    setDetails(1, null);
+    $customer = Customer::query()->findOrFail(1);
+
+    $this->putJson('/lathe/api/resources/customers/1', [
+        'name' => $customer->name, 'email' => $customer->email, 'country' => $customer->country, 'type' => $customer->type,
+        'details' => null, 'details->vat' => null,
+    ])->assertOk();
+
+    expect(storedDetails(1) ?? [])->not->toHaveKey('vat');
+});

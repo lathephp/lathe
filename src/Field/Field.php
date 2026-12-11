@@ -1365,7 +1365,28 @@ class Field implements JsonSerializable
             $value = $this->whenBlank($value);
         }
 
+        if ($this->keepsJsonKey($model, $value)) {
+            return null;
+        }
+
         return $this->lifecycle->persist($model, $this->attribute, $value);
+    }
+
+    /**
+     * Whether a JSON key field (details->vat) sends the key's stored value back unchanged. A form
+     * may also hold a field for the whole column, whose own edit of the key then stands.
+     *
+     * @internal
+     */
+    protected function keepsJsonKey(object $model, mixed $value): bool
+    {
+        if (! $model instanceof Model || ! $model->exists || ! str_contains($this->attribute, '->')) {
+            return false;
+        }
+
+        [$column, $path] = explode('->', $this->attribute, 2);
+
+        return data_get($model->getOriginal($column), str_replace('->', '.', $path)) === $value;
     }
 
     /**
