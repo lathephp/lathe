@@ -60,4 +60,14 @@ describe('the chart y-axis', () => {
     expect(anchors.length).toBeGreaterThan(0);
     expect(new Set(anchors)).toEqual(new Set(['end']));
   });
+
+  // With the value axis on the right, time runs from it too: the first point sits beside the axis,
+  // as a right-to-left reader starts there, and the line runs leftward.
+  it.each(['trend', 'bar'] as const)('runs time from the right in a right-to-left %s card', (card) => {
+    plot('rtl', card);
+    const xs = [...document.querySelectorAll('.recharts-xAxis-tick-labels text')].map((text) => Number(text.getAttribute('x')));
+
+    expect(xs.length).toBeGreaterThan(1);
+    expect(xs[0]).toBeGreaterThan(xs[xs.length - 1] ?? Infinity);
+  });
 });

@@ -67,7 +67,7 @@ export function BarCard({ widget, value }: WidgetRendererProps) {
   const categoryAxis = horizontal ? (
     <YAxis dataKey="label" type="category" tickLine={false} axisLine={false} width={90} hide={insideLabels} />
   ) : (
-    <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={6} fontSize={11} />
+    <XAxis dataKey="label" reversed={valueSide === 'right'} tickLine={false} axisLine={false} tickMargin={6} fontSize={11} />
   );
   const valueAxis = horizontal ? <XAxis type="number" hide /> : <YAxis orientation={valueSide} textAnchor="end" tickLine={false} axisLine={false} tickCount={3} width={36} fontSize={11} tickFormatter={short} />;
 
