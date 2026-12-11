@@ -47,6 +47,22 @@ class PathInlineOrder extends Resource
     }
 }
 
+class PathBoardOrder extends Resource
+{
+    protected function configure(ResourceDefinition $definition): ResourceDefinition
+    {
+        return $definition->model(Order::class)->title('number')->canonical(false)->board('status');
+    }
+
+    public function fields(LatheRequest $request): array
+    {
+        return [
+            Field::select('Status')->options(['pending' => 'Pending', 'paid' => 'Paid'])->inline(),
+            Field::text('Customer email', 'customer.email')->inline(),
+        ];
+    }
+}
+
 beforeEach(function () {
     $this->artisan('migrate')->assertSuccessful();
     $this->seed(DemoSeeder::class);
@@ -78,4 +94,10 @@ it('builds an inline dotted field on a belongsTo and a plain dotted field on a t
     PathInlineOrder::$fields = [Field::text('Customer email', 'customer.email')->inline(), Field::number('Quantity', 'items.quantity')];
 
     expect(PathInlineOrder::make()->fieldsFor(FieldContext::Index, LatheRequest::createFrom(request())))->toHaveCount(2);
+});
+
+it('builds the definition of a board Resource that has an inline dotted field', function () {
+    Lathe::registerResources(PathBoardOrder::class);
+
+    expect(PathBoardOrder::make()->definition()->getBoard())->toBe('status');
 });

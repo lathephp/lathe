@@ -158,9 +158,12 @@ abstract class Resource
             return;
         }
 
-        $model = static::newModel();
+        // A fresh definition, not the registry's: the registry checks a board's fields while it
+        // builds this one, and asking it again here would never return.
+        $class = $this->buildDefinition()->getModel();
+        $model = $class === null ? null : new $class;
 
-        if (count($path) > 2 || ! $model->isRelation($path[0]) || ! $model->{$path[0]}() instanceof BelongsTo) {
+        if (! $model instanceof Model || count($path) > 2 || ! $model->isRelation($path[0]) || ! $model->{$path[0]}() instanceof BelongsTo) {
             throw new LogicException("The field [{$field->label()}] cannot be edited inline: it reads \"{$field->attribute()}\", and a list cell edits only a column of a belongsTo relation, as customer.email.");
         }
     }
