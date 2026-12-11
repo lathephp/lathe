@@ -526,11 +526,14 @@ class ResourceQuery
         }
 
         $counted ??= $this->scoped();
+        // COUNT(*) over a grouped query gives one count per group, so a grouped lens counts its rows in a subquery;
+        // the table's row estimate counts records, not groups, so it falls back to the capped count.
+        $grouped = $this->groupedRowKey() !== null;
 
         return match ($definition->getCountStrategy()) {
             CountStrategy::None => null,
-            CountStrategy::Exact => new Count($counted->toBase()->count(), capped: false, exact: true),
-            CountStrategy::Estimated => $this->estimatedCount() ?? $this->cappedCount($definition->getCountCap(), $counted),
+            CountStrategy::Exact => new Count($grouped ? $counted->getQuery()->newQuery()->fromSub($counted->toBase(), 'lathe_count')->count() : $counted->toBase()->count(), capped: false, exact: true),
+            CountStrategy::Estimated => ($grouped ? null : $this->estimatedCount()) ?? $this->cappedCount($definition->getCountCap(), $counted),
             CountStrategy::Capped => $this->cappedCount($definition->getCountCap(), $counted),
         };
     }

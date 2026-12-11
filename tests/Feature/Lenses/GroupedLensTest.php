@@ -1,8 +1,29 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
+use Lathe\Lathe;
+use Lathe\Query\CountStrategy;
+use Lathe\Resources\ResourceDefinition;
+use Workbench\App\Lathe\Resources\Order as OrderResource;
 use Workbench\App\Models\Customer;
 use Workbench\App\Models\Order;
 use Workbench\App\Models\User;
+
+class ExactCountOrder extends OrderResource
+{
+    protected function configure(ResourceDefinition $definition): ResourceDefinition
+    {
+        return parent::configure($definition)->canonical(false)->countStrategy(CountStrategy::Exact);
+    }
+}
+
+class EstimatedCountOrder extends OrderResource
+{
+    protected function configure(ResourceDefinition $definition): ResourceDefinition
+    {
+        return parent::configure($definition)->canonical(false)->countStrategy(CountStrategy::Estimated);
+    }
+}
 
 /**
  * Orders' Customer totals: one row per customer, grouped by customer_id, which it names as rowKey().
@@ -100,4 +121,30 @@ it('leaves a lens of records opening its records', function () {
         ->and($json['table']['rows'][0]['abilities']['view'])->toBeTrue()
         ->and($json['resource']['definition']['clickAction'])->toBe('detail')
         ->and($json['table'])->toHaveKey('phoneCard');
+});
+
+it('counts the groups, not the orders of the first group', function (string $resource) {
+    Lathe::registerResources(ExactCountOrder::class, EstimatedCountOrder::class);
+    customerWithOrders('Ada', [1000, 1000]);
+    customerWithOrders('Ben', [500]);
+    customerWithOrders('Cy', [1000, 1000, 1000, 1500]);
+
+    expect($this->getJson("/lathe/api/resources/{$resource}/lenses/customer-totals/count")->assertOk()->json())
+        ->toMatchArray(['value' => 3, 'capped' => false, 'estimated' => false]);
+})->with([
+    'exact' => ['exact-count-orders'],
+    'capped' => ['orders'],
+    'estimated' => ['estimated-count-orders'],
+]);
+
+it('caps the count of a lens with more groups than the cap', function () {
+    $now = now();
+
+    foreach (array_chunk(range(1, 10001), 1000) as $ids) {
+        DB::table('customers')->insert(array_map(fn (int $id) => ['id' => $id, 'name' => "Customer {$id}", 'email' => "c{$id}@example.com", 'created_at' => $now, 'updated_at' => $now], $ids));
+        DB::table('orders')->insert(array_map(fn (int $id) => ['customer_id' => $id, 'number' => "ORD-{$id}", 'status' => 'paid', 'total_cents' => 100, 'placed_at' => $now, 'created_at' => $now, 'updated_at' => $now], $ids));
+    }
+
+    expect($this->getJson('/lathe/api/resources/orders/lenses/customer-totals/count')->assertOk()->json())
+        ->toMatchArray(['value' => 10000, 'capped' => true]);
 });

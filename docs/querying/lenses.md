@@ -138,7 +138,7 @@ class CustomerTotals extends Lens
 }
 ```
 
-Lathe then breaks sort ties with the row key in place of the model's primary key, which the grouped select does not hold, and sorts a field by its name in the select, so `Field::number('Orders', 'orders_count')->sortable()` sorts by the count. The Resource's eager loads and `withCount()` stay off the grouped query. A row stands for many records, so clicking it opens no record and the preview panel stays closed. Lathe does not detect `GROUP BY` itself: a grouped lens without `rowKey()` breaks ties by the primary key, which MySQL and PostgreSQL refuse.
+Lathe then breaks sort ties with the row key in place of the model's primary key, which the grouped select does not hold, and sorts a field by its name in the select, so `Field::number('Orders', 'orders_count')->sortable()` sorts by the count. The Resource's eager loads and `withCount()` stay off the grouped query. The row count is the number of groups under every [count strategy](../getting-started/limits-and-performance.md): Lathe counts the grouped query in a subquery, and an `estimated` strategy falls back to `capped`, since the table's estimate counts records. A row stands for many records, so clicking it opens no record and the preview panel stays closed. Lathe does not detect `GROUP BY` itself: a grouped lens without `rowKey()` breaks ties by the primary key, which MySQL and PostgreSQL refuse.
 
 ## Search
 
