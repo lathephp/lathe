@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { RowMenuPanel } from '../index/lazy';
 import { firstCell, panel, press, urlOf } from './preview-support';
-import { indexTable, renderPage } from './support';
+import { cellOf, editCell, indexTable, renderPage } from './support';
 
 beforeAll(async () => {
   await RowMenuPanel.preload();
@@ -71,5 +71,24 @@ describe('a grouped lens row and the preview panel', () => {
     renderTotals({ url: '/lathe/resources/orders/lens/customer-totals?preview=1' });
 
     expect(panel()).toBeNull();
+  });
+});
+
+// jsdom lays nothing out; the browser shots at 390 and 1280 hold the widths.
+describe("a grouped lens's editable Customer cell", () => {
+  it('cuts a long name inside its column, as a read-only cell does', () => {
+    renderTotals();
+
+    const name = cellOf('Customer').querySelector('[data-inline-cell] > .truncate');
+    expect(name?.textContent).toBe(indexTable('customer-totals').rows[0]?.cells.customer_name.display);
+  });
+
+  it('keeps its editor to the width of the cell on a phone', async () => {
+    renderTotals();
+
+    await editCell('Customer');
+    const input = await screen.findByRole<HTMLInputElement>('textbox', { name: 'Customer' });
+
+    expect(input.className).toContain('max-md:w-full!');
   });
 });

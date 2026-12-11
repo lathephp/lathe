@@ -261,9 +261,10 @@ export function InlineEditor({ uriKey, rowId, column, cell, describedBy, invalid
         finish(true);
       }}
       // As wide as its text, never narrower than the cell: a cut cell edits its whole text over the
-      // next column, whose width the grid holds while a cell edits.
+      // next column, whose width the grid holds while a cell edits. On a phone the next columns are
+      // the ones the user reads beside it, so the editor keeps to its cell and its text scrolls.
       style={{ width: `max(100%, ${String(Math.min(text.length, 46) + 2)}ch)` }}
-      className="relative z-10 h-8"
+      className="relative z-10 h-8 max-md:w-full!"
     />
   );
 }

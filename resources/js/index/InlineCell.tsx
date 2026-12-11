@@ -148,7 +148,10 @@ export function InlineCell({ uriKey, rowId, column, cell, token, onRow }: Inline
         </Suspense>
       ) : (
         <InlineChevronContext.Provider value={busy ? 'saving' : 'idle'}>
-          <TableCell column={column} cell={shown} />
+          {/* Cut inside the column, as a read-only cell's text is; the chevron stays whole. */}
+          <span className="min-w-0 truncate">
+            <TableCell column={column} cell={shown} />
+          </span>
           {styled(column) ? null : <InlineChevron className="ms-1 inline-flex" />}
         </InlineChevronContext.Provider>
       )}

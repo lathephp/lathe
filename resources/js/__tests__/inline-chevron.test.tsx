@@ -82,7 +82,8 @@ describe('the inline cell row', () => {
     const cell = (await screen.findAllByRole('gridcell', { name: /^Name: .*Change name$/ }))[0] as HTMLElement;
 
     expect(cell.querySelectorAll('[data-inline-chevron]')).toHaveLength(1);
-    expectCentredRow(cell, cell.querySelector('svg:not([data-inline-chevron] svg)')?.parentElement);
+    // The value sits in the box that cuts a long one, beside the chevron.
+    expectCentredRow(cell, cell.querySelector('svg:not([data-inline-chevron] svg)')?.closest('.truncate'));
   });
 
   it('centres the chevron beside a plain text value', async () => {
