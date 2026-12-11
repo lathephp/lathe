@@ -8,6 +8,7 @@ import type { InlineActions } from '../actions/InlineRowActions';
 import { Modal, ModalDescription, ModalFooter, ModalHeader, ModalTitle } from '../components/Modal';
 import { Button } from '../components/ui/Button';
 import { reloadIndexRows } from '../lib/instant';
+import { editInPlace } from '../records/editInPlace';
 import type { SharedProps } from '../types';
 import { type MenuAction, menuActions, type WriteAction } from './RowMenu';
 import type { Row } from './types';
@@ -146,7 +147,21 @@ export function RowMenuPanel({ uriKey, row, actionsPath, label, fromKeyboard }: 
     );
 
     return isLink(action) ? (
-      <DropdownMenuItem key={action} render={<Link href={`${basePath}/resources/${uriKey}/${String(row.id)}${links[action]}`} />}>
+      <DropdownMenuItem
+        key={action}
+        render={
+          <Link
+            href={`${basePath}/resources/${uriKey}/${String(row.id)}${links[action]}`}
+            onClick={
+              action === 'edit'
+                ? (event) => {
+                    editInPlace(uriKey, row.id, row.title, event);
+                  }
+                : undefined
+            }
+          />
+        }
+      >
         {content}
       </DropdownMenuItem>
     ) : (

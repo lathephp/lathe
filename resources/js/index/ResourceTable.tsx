@@ -7,6 +7,7 @@ import { shown } from '../fields/choice/SelectFields';
 import type { Cell, FieldSchema } from '../fields/types';
 import { cn } from '../lib/cn';
 import { instantProps } from '../lib/instant';
+import { editInPlace } from '../records/editInPlace';
 import { TableCell } from '../table/cells';
 import { useGrid, type GridPreview, type GridRowSelection } from '../table/useGrid';
 import type { SharedProps } from '../types';
@@ -390,7 +391,7 @@ export function ResourceTable({ resource, table, state, loading, selection, sort
       preview.show(row.id);
     } else if (url !== null && (event.metaKey || event.ctrlKey)) {
       window.open(url, '_blank', 'noopener');
-    } else if (url !== null) {
+    } else if (url !== null && !(clickAction === 'edit' && row.abilities.update === true && editInPlace(resource.uriKey, row.id, row.title))) {
       router.visit(url, visitOptions(row));
     }
   }
@@ -614,6 +615,9 @@ export function ResourceTable({ resource, table, state, loading, selection, sort
                                   href={`${basePath}/resources/${resource.uriKey}/${String(row.id)}/edit`}
                                   aria-label={__('Edit :title', { title: row.title })}
                                   tabIndex={-1}
+                                  onClick={(event) => {
+                                    editInPlace(resource.uriKey, row.id, row.title, event);
+                                  }}
                                   className={rowLink}
                                 >
                                   <Pencil aria-hidden="true" className="size-4" />

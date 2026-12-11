@@ -6,6 +6,7 @@ import { DetailField } from '../fields/registry';
 import type { DetailProps } from '../fields/types';
 import { PageHeader } from '../layout/PageHeader';
 import type { SharedProps } from '../types';
+import { editInPlace } from './editInPlace';
 import { RecordActions } from './RecordActions';
 import { buttonClass } from '../components/ui/Button';
 
@@ -50,7 +51,14 @@ export function DetailHeader({ resource, record, actions }: Pick<DetailProps, 'r
             </Link>
           ) : null}
           {!record.trashed && abilities.update ? (
-            <Link href={`${recordPath}/edit`} aria-keyshortcuts="e" className={`${buttonClass()} ps-2.5`}>
+            <Link
+              href={`${recordPath}/edit`}
+              aria-keyshortcuts="e"
+              className={`${buttonClass()} ps-2.5`}
+              onClick={(event) => {
+                editInPlace(resource.uriKey, id, title, event);
+              }}
+            >
               <Pencil aria-hidden="true" className="size-4" />
               {__('Edit')}
             </Link>

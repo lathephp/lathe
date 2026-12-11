@@ -103,6 +103,11 @@ export interface ResourceDefinition {
   debounce: number;
   paginationType: 'links' | 'simple' | 'load-more';
   clickAction: 'detail' | 'edit' | 'select' | 'preview' | 'ignore';
+  /**
+   * Where Edit opens the form: its own page, a dialog over the page, or a sheet from the right.
+   * Optional, because a plugin's table passes core's ResourceMeta, which does not name it; absent means the page.
+   */
+  editIn?: 'page' | 'modal' | 'sheet';
   /** Seconds between table reloads, null for none. */
   polling: number | null;
   showPollingToggle: boolean;

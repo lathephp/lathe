@@ -22,6 +22,7 @@ import { phone, usePreview } from '../../index/usePreview';
 import type { IndexSkeletonHint, SharedProps } from '../../types';
 import type { WidgetDescriptor } from '../../widgets/types';
 import { PageHeader } from '../../layout/PageHeader';
+import { EditInPlace } from '../../records/editInPlace';
 import { buttonClass } from '../../components/ui/Button';
 
 // The menus load after the rows, so the action code stays out of the index's first load.
@@ -280,6 +281,7 @@ function IndexPage({ resource, table, state, count, error, lens, actions, widget
         )}
         </div>
         {views?.overlays}
+        <EditInPlace uriKey={resource.uriKey} singularLabel={resource.singularLabel} editIn={resource.definition.editIn} />
         </div>
       </div>
     );

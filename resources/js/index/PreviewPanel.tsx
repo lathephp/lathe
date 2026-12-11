@@ -5,6 +5,7 @@ import { lazy, Suspense, useEffect, useId, useState } from 'react';
 import type { ActionList } from '../actions/types';
 import { DetailField } from '../fields/registry';
 import type { DetailFieldData } from '../fields/types';
+import { editInPlace } from '../records/editInPlace';
 import { TableCell } from '../table/cells';
 import type { IndexProps, Row } from './types';
 import { restMs } from './usePreview';
@@ -180,7 +181,13 @@ export function PreviewPanel({ resource, table, id, row, onClose }: PreviewPanel
               </Suspense>
             )}
             {data.abilities.update === true && (
-              <Link href={`${recordPath}/edit`} className={buttonClass('default', 'sm')}>
+              <Link
+                href={`${recordPath}/edit`}
+                className={buttonClass('default', 'sm')}
+                onClick={(event) => {
+                  editInPlace(resource.uriKey, data.id, data.title, event);
+                }}
+              >
                 {__('Edit')}
               </Link>
             )}

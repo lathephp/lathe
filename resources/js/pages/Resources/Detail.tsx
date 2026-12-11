@@ -5,7 +5,9 @@ import { Alert, AlertDescription } from '@lathephp/ui';
 import { AfterDelay, skeletonBar } from '../../lib/instant';
 import { Card } from '../../components/ui/Card';
 import type { DetailProps } from '../../fields/types';
+import type { ResourceDefinition } from '../../index/types';
 import { DetailHeader } from '../../records/DetailHeader';
+import { EditInPlace, editInPlace } from '../../records/editInPlace';
 import { RecordColumns } from '../../records/RecordColumns';
 import { PageHeader } from '../../layout/PageHeader';
 import type { SharedProps } from '../../types';
@@ -33,7 +35,9 @@ function DetailPage({ resource, record, actions, widgets = [] }: DetailPageProps
   useShortcut(
     'e',
     () => {
-      router.visit(`${recordPath}/edit`);
+      if (!editInPlace(resource.uriKey, id, title)) {
+        router.visit(`${recordPath}/edit`);
+      }
     },
     abilities.update && !record.trashed,
   );
@@ -42,6 +46,7 @@ function DetailPage({ resource, record, actions, widgets = [] }: DetailPageProps
     <div className="space-y-6">
       <Head title={title} />
       <DetailHeader resource={resource} record={record} actions={actions} />
+      <EditInPlace uriKey={resource.uriKey} singularLabel={resource.singularLabel} editIn={(resource.definition as Pick<ResourceDefinition, 'editIn'> | undefined)?.editIn} />
       {record.trashed ? (
         <Alert variant="warning" role="status" data-lathe-banner>
           <AlertDescription>{__('Soft Deleted')}</AlertDescription>
