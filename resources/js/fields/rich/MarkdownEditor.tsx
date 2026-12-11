@@ -1,10 +1,11 @@
 import { usePage } from '@inertiajs/react';
 import { request, useLathe, useTranslation, type SafeHtml as SafeHtmlValue } from '@lathephp/core';
-import { useRef, useState } from 'react';
+import { use, useRef, useState } from 'react';
 import { SafeHtml } from '../../components/SafeHtml';
 import { Button } from '../../components/ui/Button';
 import { FilePicker } from '../../components/ui/FilePicker';
 import { Textarea } from '../../components/ui/input';
+import { FormRecordContext } from '../formRecord';
 import { stringValue, type FormFieldProps } from '../registry';
 import type { FormProps } from '../types';
 
@@ -22,13 +23,15 @@ export interface MarkdownEditorProps extends FormFieldProps {
 export default function MarkdownEditor({ field, value, onChange, id, describedBy, invalid, disabled, uploadImage }: MarkdownEditorProps) {
   const { __ } = useTranslation();
   const { apiPath } = useLathe();
-  const { resource, mode, id: recordId } = usePage<Pick<FormProps, 'resource' | 'mode' | 'id'>>().props;
+  const page = usePage<Pick<FormProps, 'resource' | 'mode' | 'id'>>().props;
+  // The form's own record first: an edit dialog over a list has no form in the page's props.
+  const { uriKey, mode, id: recordId } = use(FormRecordContext) ?? { uriKey: page.resource.uriKey, mode: page.mode, id: page.id };
   const [tab, setTab] = useState<Tab>('write');
   const [preview, setPreview] = useState<SafeHtmlValue | null>(null);
   const [failed, setFailed] = useState(false);
   const textarea = useRef<HTMLTextAreaElement>(null);
   const source = stringValue(value);
-  const base = `${apiPath}/resources/${resource.uriKey}`;
+  const base = `${apiPath}/resources/${uriKey}`;
   const attribute = encodeURIComponent(field.attribute);
   const url = mode === 'update' ? `${base}/${String(recordId)}/field/${attribute}/preview` : `${base}/field/${attribute}/preview`;
 
