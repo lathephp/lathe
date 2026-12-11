@@ -10,10 +10,12 @@ use Lathe\Auth\ResourceAuthorization;
 use Lathe\Dashboards\DashboardRegistry;
 use Lathe\Http\Controllers\Resources\AuthorizesResources;
 use Lathe\Http\Requests\LatheRequest;
+use Lathe\Lathe;
 use Lathe\Lenses\Lens;
 use Lathe\Query\QueryContext;
 use Lathe\Query\ResourceQuery;
 use Lathe\Resources\Resource;
+use Lathe\Search\SearchApplicator;
 use Lathe\Support\Timezone;
 use Lathe\Widgets\Widget;
 use Lathe\Widgets\WidgetList;
@@ -95,8 +97,36 @@ class WidgetController
             fn (Widget $found) => $found
                 ->withResourceScope($class::newModel()::class, fn (Builder $query) => $class::widgetQuery($request, $query))
                 ->withFilters(collect($class::make()->availableFilters($request)), $class::make())
-                ->withListView(fn (Builder $query) => (new ResourceQuery($class::make(), $request))->applyListView($query)),
+                ->withListView(
+                    fn (Builder $query) => (new ResourceQuery($class::make(), $request))->applyListView($query),
+                    fn () => $this->listScope($request, $class::make()),
+                ),
         );
+    }
+
+    /**
+     * The caption of a card that follows the index: Filtered under a search or a filter, else
+     * the active tab's name when it is not the first, else null for the whole list.
+     */
+    private function listScope(LatheRequest $request, Resource $resource): ?string
+    {
+        $definition = $resource->definition();
+        $filters = $request->query('filter');
+
+        if (SearchApplicator::term($request->query('q'), $definition->getSearchTermChars(), $definition->getSearchTermWords()) !== null || (is_array($filters) && $filters !== [])) {
+            return Lathe::__('Filtered');
+        }
+
+        $query = new ResourceQuery($resource, $request);
+        $key = $query->activeTabKey();
+
+        foreach (array_slice($query->tabs(), 1) as $tab) {
+            if ($tab->key() === $key) {
+                return $tab->name();
+            }
+        }
+
+        return null;
     }
 
     public function lensIndex(LatheRequest $request): JsonResponse

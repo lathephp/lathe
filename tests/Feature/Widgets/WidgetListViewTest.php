@@ -58,6 +58,89 @@ it('reads the same figure on the Sales dashboard with or without a tab or search
         ->and(revenueAt($sales))->toEqual(25.0);
 });
 
+/**
+ * The response of a card URL on Orders or on the Sales dashboard.
+ *
+ * @return array<string, mixed>
+ */
+function cardAt(string $base, string $card, string $query = ''): array
+{
+    return test()->getJson($base.'/'.$card.'?range='.test()->range.$query)->assertOk()->json();
+}
+
+it('names the Pending tab as the Revenue card scope', function () {
+    $card = cardAt('/lathe/api/resources/orders/widgets', 'revenue', '&tab=pending');
+
+    expect($card['value']['value'])->toEqual(20.0)
+        ->and($card['scope'])->toBe('Pending');
+});
+
+it('says Filtered when a search narrows the Revenue card, with or without a tab', function () {
+    $orders = '/lathe/api/resources/orders/widgets';
+    $searched = cardAt($orders, 'revenue', '&q=ORD-1001');
+    $both = cardAt($orders, 'revenue', '&tab=pending&q=ORD-1001');
+
+    expect($searched['value']['value'])->toEqual(10.0)
+        ->and($searched['scope'])->toBe('Filtered')
+        ->and($both['value']['value'])->toEqual(10.0)
+        ->and($both['scope'])->toBe('Filtered');
+});
+
+it('names no scope on the default tab with no search', function () {
+    $orders = '/lathe/api/resources/orders/widgets';
+    $bare = cardAt($orders, 'revenue');
+    $all = cardAt($orders, 'revenue', '&tab=all');
+
+    expect($bare['value']['value'])->toEqual(25.0)
+        ->and($bare)->not->toHaveKey('scope')
+        ->and($all['value']['value'])->toEqual(25.0)
+        ->and($all)->not->toHaveKey('scope');
+});
+
+it('names no scope on a card that does not follow the list', function () {
+    $card = cardAt('/lathe/api/resources/orders/widgets', 'cancellations', '&tab=pending');
+
+    expect($card['uriKey'])->toBe('cancellations')
+        ->and($card)->not->toHaveKey('scope');
+});
+
+it('names no scope on the Sales dashboard', function () {
+    $card = cardAt('/lathe/api/dashboards/main/widgets', 'revenue', '&tab=pending');
+
+    expect($card['value']['value'])->toEqual(25.0)
+        ->and($card)->not->toHaveKey('scope');
+});
+
+it('keeps the scope on a response served from the cache', function () {
+    $orders = '/lathe/api/resources/orders/widgets';
+    cardAt($orders, 'revenue', '&tab=pending');
+
+    // A row the cached figure has not seen, so a fresh answer would read 30.0.
+    DB::table('orders')->insert([
+        'customer_id' => DB::table('customers')->value('id'), 'number' => 'ORD-1004', 'status' => 'pending', 'total_cents' => 1000,
+        'placed_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+    ]);
+    $cached = cardAt($orders, 'revenue', '&tab=pending');
+
+    expect($cached['value']['value'])->toEqual(20.0)
+        ->and($cached['scope'])->toBe('Pending');
+});
+
+it('compares the Pending figure with pending orders of the range before', function () {
+    foreach ([['ORD-0901', 'pending', 700], ['ORD-0902', 'paid', 300]] as [$number, $status, $cents]) {
+        DB::table('orders')->insert([
+            'customer_id' => DB::table('customers')->value('id'), 'number' => $number, 'status' => $status, 'total_cents' => $cents,
+            'placed_at' => now()->subDays(45), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+    }
+
+    $card = cardAt('/lathe/api/resources/orders/widgets', 'revenue', '&tab=pending');
+
+    expect($card['value']['value'])->toEqual(20.0)
+        ->and($card['value']['previous'])->toEqual(7.0)
+        ->and($card['scope'])->toBe('Pending');
+});
+
 it('applies the list view only to a query over the host model', function () {
     $widget = Revenue::make()
         ->withResourceScope(Order::class, fn (Builder $query) => $query)

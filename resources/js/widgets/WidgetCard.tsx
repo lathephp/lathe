@@ -178,6 +178,8 @@ export function WidgetCard({ widget, url, params, register, range: hostRange, me
           <div className="flex min-w-0 items-center gap-1">
             {/* A title too long for its row wraps whole, as a legend label does. */}
             <h2 className={cn('wrap-break-word', compact ? 'text-xs font-medium text-muted-foreground md:text-[13px]' : 'text-sm font-semibold')}>{widget.name}</h2>
+            {/* What the card follows on a narrowed list, such as a tab; it truncates so the row keeps one line. */}
+            {value?.scope !== undefined && <span className="min-w-0 truncate text-xs text-muted-foreground">{value.scope}</span>}
             {widget.help !== null && <HelpTooltip text={widget.help} width={widget.helpWidth} />}
           </div>
           {refreshing ? (

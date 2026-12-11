@@ -35,6 +35,8 @@ export interface WidgetValue {
   fallbackRange?: { value: number | string; label: string };
   /** Where the card's Open records goes, when the user may list those records. */
   link?: string;
+  /** On a Resource index: what narrows the list the card follows, a tab's name or Filtered. */
+  scope?: string;
 }
 
 /** What every renderer gets: the card and the value field of its response. */

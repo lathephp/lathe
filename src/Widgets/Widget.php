@@ -96,6 +96,12 @@ abstract class Widget
     /** @var (Closure(Builder<Model>): Builder<Model>)|null */
     protected ?Closure $listView = null;
 
+    /** @var (Closure(): ?string)|null */
+    private ?Closure $listScope = null;
+
+    /** Whether this calculate() read a query through the list view. */
+    private bool $followedList = false;
+
     protected ?string $link = null;
 
     /** The internal key of a stored response: the model and column names its value came from. */
@@ -244,15 +250,18 @@ abstract class Widget
 
     /**
      * Bind the host Resource index's whole view, tab, search and filters. The Resource
-     * widget endpoint calls this; a lens card keeps following filters only.
+     * widget endpoint calls this; a lens card keeps following filters only. The scope names the
+     * view when it is narrowed, for the card's caption, and runs only once a query follows it.
      *
      * @internal
      *
      * @param  Closure(Builder<Model>): Builder<Model>  $view
+     * @param  (Closure(): ?string)|null  $scope
      */
-    public function withListView(Closure $view): static
+    public function withListView(Closure $view, ?Closure $scope = null): static
     {
         $this->listView = $view;
+        $this->listScope = $scope;
 
         return $this;
     }
@@ -271,6 +280,8 @@ abstract class Widget
     {
         // The tab and search name the host's columns, so a query over another model keeps to the filters.
         if ($this->listView !== null && $query->getModel()::class === $this->resourceScopeModel) {
+            $this->followedList = true;
+
             return ($this->listView)($query);
         }
 
@@ -610,6 +621,14 @@ abstract class Widget
     {
         $this->aggregates = [];
         $response = (new WidgetPresenter($this))->toResponse($request);
+        $scope = $this->followedList && $this->listScope !== null ? ($this->listScope)() : null;
+        $this->followedList = false;
+
+        // Stored with the value, so a cached answer keeps its caption; the cache key holds the tab, search and filters.
+        if ($scope !== null) {
+            $response['scope'] = $scope;
+        }
+
         $tables = array_merge(...array_map(fn (AggregateQuery $query) => $query->tables(), $this->aggregates));
         $response[self::SOURCE] = $this->source();
 

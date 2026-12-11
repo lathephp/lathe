@@ -584,6 +584,8 @@ class FilteredOrders extends ValueWidget
 
 `applyFilters()` reads the same `filter[key]`, `tab` and `q` values the index uses, and applies the tab, then the search, then the filters, as the list does. The card caches each tab and search apart. On a lens card it applies the filters only, and on a dashboard it changes nothing.
 
+When the list is narrowed, a card that called `applyFilters()` names what it follows in a muted caption beside its title: the active tab's name, such as "Pending", or "Filtered" when a search or a filter is on. The value response carries the caption as `scope`. On the first tab with no search or filter, and on a card that never calls `applyFilters()`, there is no caption.
+
 ## What you see
 
 After you add widgets, a page shows a grid of cards. Each card first shows a loading skeleton, then fills in with its number or chart. Value cards show a change badge with an arrow, and cards with a range selector update when you pick another range. A card that fails to load shows an error with a Retry button.
