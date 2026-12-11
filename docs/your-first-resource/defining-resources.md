@@ -219,6 +219,18 @@ return $definition
 
 Space on any list cell opens the same [preview panel](../querying/preview-panel.md), whatever the click action. It shows the record's detail fields without its relation lists; override `fieldsForPreview()` to choose its fields instead. The same pattern works for `fieldsForIndex()`, `fieldsForDetail()`, `fieldsForCreate()`, `fieldsForUpdate()` and `fieldsForPeeking()`: each one takes a `LatheRequest` and returns a list of fields.
 
+### Edit in a dialog or a sheet
+
+By default Edit opens the edit form on its own page. `->editIn('modal')` opens it in a dialog over the page, and `->editIn('sheet')` in a sheet from the right. This holds for every Edit on the list (the row's pencil, the row menu, the preview panel and a click under `ClickAction::Edit`) and on the record page (the Edit button and the `e` key). The address does not change. A save closes the form and reloads the list or the record behind it. A Ctrl or Cmd click, a middle click and the edit URL itself still open the full edit page:
+
+```php
+return $definition
+    ->model(\App\Models\Customer::class)
+    ->editIn('modal');
+```
+
+The dialog's save button reads "Update" and the Resource's singular label.
+
 ### Pagination
 
 `perPage()` sets the page size choices. The first value is the default, and each value is from 1 to the limit in `config/lathe.php` (100 by default).
