@@ -1,5 +1,7 @@
 <?php
 
+use Lathe\Theme\Contrast;
+
 const STYLE_RULES_STYLES = ['nova', 'vega', 'lyra', 'maia', 'mira', 'luma', 'rhea', 'sera'];
 
 /** @return list<string> the utilities a style's rule for one cn-* class applies */
@@ -107,3 +109,35 @@ it('slides a checked switch thumb toward the leading end under right to left', f
         expect($rule)->toContain('rtl:'.preg_replace('/:translate-x-/', ':-translate-x-', $slide));
     }
 })->with(STYLE_RULES_STYLES);
+
+/** A light token from app.css's :where(:root) block, as #rrggbb. */
+function styleRulesLightToken(string $name): string
+{
+    $css = (string) file_get_contents(dirname(__DIR__, 3).'/resources/css/app.css');
+    $root = substr($css, (int) strpos($css, ':where(:root) {'));
+    preg_match('/--'.preg_quote($name, '/').':\s*(#[0-9a-f]{6});/', substr($root, 0, (int) strpos($root, '}')), $match);
+
+    return $match[1];
+}
+
+/** $hex at $alpha percent over $ground, as #rrggbb. */
+function styleRulesOver(string $hex, int $alpha, string $ground): string
+{
+    $mix = fn (int $at) => (int) round(hexdec(substr($hex, $at, 2)) * $alpha / 100 + hexdec(substr($ground, $at, 2)) * (100 - $alpha) / 100);
+
+    return sprintf('#%02x%02x%02x', $mix(1), $mix(3), $mix(5));
+}
+
+// The panel's --input is a mid grey, dark enough for a 3:1 field border, so maia's bg-input/30
+// filled every light field a heavy grey that read as disabled. A light field is a faint tint of
+// the card it sits on, and dark mode keeps the style's own fill.
+it('fills a light field with a faint tint of the card', function (string $style, string $class) {
+    $rule = styleRule($style, $class);
+    $fill = array_values(preg_grep('/^bg-input\/\d+$/', $rule) ?: []);
+    expect($fill)->toHaveCount(1);
+
+    $tint = styleRulesOver(styleRulesLightToken('input'), (int) substr($fill[0], strlen('bg-input/')), styleRulesLightToken('card'));
+
+    expect(Contrast::ratio($tint, styleRulesLightToken('card')))->toBeLessThan(1.15)
+        ->and(Contrast::ratio(styleRulesLightToken('foreground'), $tint))->toBeGreaterThanOrEqual(4.5);
+})->with(['maia', 'mira', 'luma'])->with(['cn-input', 'cn-textarea', 'cn-select-trigger', 'cn-input-group', 'cn-native-select']);

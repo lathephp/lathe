@@ -8,6 +8,7 @@ All notable changes to Lathe are listed here. The format follows [Keep a Changel
 
 - Rhea's cards, dialogs and alert dialogs draw their 24px corners: the style reads `--radius-4xl`, which the panel never declared, so the corners fell to square. `--radius-2xl`, `--radius-3xl` and `--radius-4xl` are now declared beside the smaller steps.
 - The phone order cards, the Views popover, the kbd hints, the import preview's frame and the editors' toolbar buttons take the active style's radius, where they kept nova's corners in every style: square in lyra and sera, and the order cards no longer look square beside maia's and luma's rounder cards. Each style declares `--lathe-card-radius`, `--lathe-popover-radius`, `--lathe-control-radius`, `--lathe-badge-radius` and `--lathe-kbd-radius`, mirroring its own card, popover, button, badge and kbd.
+- Light-mode fields in maia, mira and luma fill with a faint tint of the card, where the style's share of the mid-grey `--input` token filled every input, select and search box a heavy grey that read as disabled. Dark mode keeps each style's fill.
 - Escape closes the Views popover while the keyboard is on the Views button, and the focus stays on the button; before, Escape worked only from inside the popover.
 
 ## [1.0.0-beta.17] - 2026-12-10
