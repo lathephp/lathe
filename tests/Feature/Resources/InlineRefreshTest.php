@@ -59,3 +59,28 @@ it("reloads the Pending tab's rows, both tab counts and the Revenue summary in o
         ->and($tabs($after)['paid'])->toBe($tabs($before)['paid'] + 1)
         ->and($revenue($after))->not->toBe($revenue($before));
 });
+
+it("brings the order back to the Pending tab and its count when the save's undo reloads", function () {
+    $order = Order::query()->where('status', 'pending')->firstOrFail();
+    $before = reloadAfterSave('tab=pending&q='.$order->number);
+    $tabs = fn (array $props) => collect($props['tabCounts'])->map(fn (array $tab) => $tab['count']['value']);
+
+    $saved = $this->patchJson("/lathe/api/resources/orders/{$order->id}/field/status?tab=pending", ['value' => 'paid'])->assertOk();
+    $this->patchJson("/lathe/api/resources/orders/{$order->id}/field/status?tab=pending", ['value' => 'pending', '_undo' => $saved->json('undo')])->assertOk();
+    $after = reloadAfterSave('tab=pending&q='.$order->number);
+
+    expect(collect($after['table']['rows'])->pluck('id')->all())->toContain($order->id)
+        ->and($tabs($after)->all())->toBe($tabs($before)->all());
+});
+
+it('keeps both values of two saves on two rows made one after the other', function () {
+    [$first, $second] = Order::query()->where('status', 'pending')->limit(2)->get()->all();
+
+    $this->patchJson("/lathe/api/resources/orders/{$first->id}/field/status?tab=pending", ['value' => 'paid'])->assertOk();
+    $this->patchJson("/lathe/api/resources/orders/{$second->id}/field/status?tab=pending", ['value' => 'cancelled'])->assertOk();
+    $rows = collect(reloadAfterSave('tab=pending')['table']['rows'])->pluck('id')->all();
+
+    expect([$first->fresh()?->status, $second->fresh()?->status])->toBe(['paid', 'cancelled'])
+        ->and($rows)->not->toContain($first->id)
+        ->and($rows)->not->toContain($second->id);
+});
