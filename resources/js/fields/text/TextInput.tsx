@@ -18,6 +18,7 @@ function Control({ kind, field, value, onChange, id, describedBy, invalid, disab
   const enforced = field.enforceMaxlength === true && limit !== undefined;
   const suggestions = kind === 'text' ? stringList(field.suggestions) : [];
   const listId = suggestions.length > 0 ? `${id}-suggestions` : undefined;
+  const secret = field.component === 'password-field';
   const shared = {
     id,
     name: field.attribute,
@@ -50,7 +51,9 @@ function Control({ kind, field, value, onChange, id, describedBy, invalid, disab
           {...shared}
           type={kind}
           list={listId}
-          autoComplete={field.autocomplete ?? (kind === 'password' ? 'new-password' : undefined)}
+          autoComplete={field.autocomplete ?? (secret ? 'new-password' : undefined)}
+          // A password shown as text stays out of spell check servers and autocorrect.
+          {...(secret && { spellCheck: false, autoCapitalize: 'off', autoCorrect: 'off' })}
           value={kind === 'color' && value === '' ? '#000000' : value}
           onChange={(event) => {
             edit(event.target.value);

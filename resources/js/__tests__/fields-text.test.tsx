@@ -147,6 +147,17 @@ describe('text field components', () => {
       expect(submit).not.toHaveBeenCalled();
     });
 
+    it('keeps a shown password away from spell check, autocorrect and saved-login suggestions', () => {
+      renderPassword({ revealable: true });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Show password' }));
+      expect(input().type).toBe('text');
+      expect(input().getAttribute('spellcheck')).toBe('false');
+      expect(input().getAttribute('autocapitalize')).toBe('off');
+      expect(input().getAttribute('autocorrect')).toBe('off');
+      expect(input().getAttribute('autocomplete')).toBe('new-password');
+    });
+
     it('is a real button that Tab reaches and that never submits', () => {
       renderPassword({ revealable: true });
       const button = screen.getByRole('button', { name: 'Show password' });
