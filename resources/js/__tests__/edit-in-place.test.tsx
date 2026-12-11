@@ -2,63 +2,12 @@ import { router } from '@inertiajs/react';
 import { __panel } from '@lathephp/core';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { definition, json, openFromPencil, pencil, renderList, server } from './edit-support';
 import { renderPage } from './support';
 
 // A Resource whose definition says editIn 'modal' or 'sheet' edits over the page it is on.
 
 const question = 'Leave this page? Your unsaved changes will be lost.';
-
-function definition(editIn: string | undefined) {
-  return { debounce: 0.5, paginationType: 'links', clickAction: 'detail', polling: null, showPollingToggle: false, tableStyle: 'default', showColumnBorders: false, softDeletes: false, savedTabs: false, ...(editIn === undefined ? {} : { editIn }) };
-}
-
-function text(key: string, label: string, value: string) {
-  return { key, attribute: key, label, component: 'text-field', sortable: false, computed: false, nullable: false, stacked: false, fullWidth: false, columnSpan: null, indexWidth: null, borderless: false, compact: false, textAlign: 'left', placeholder: null, help: null, helpWidth: null, wrapping: false, section: null, autocomplete: null, meta: {}, value };
-}
-
-const layout = [
-  { type: 'panel', attribute: 'details', name: 'Details', fields: ['name', 'email'], toolbar: true, collapsible: false, collapsed: false, hideHeading: false, headingInCard: false, help: null, limit: null, columns: null, columnSpan: null, borderless: false },
-];
-const updateFields = { fields: [text('name', 'Name', 'Bea Arthur'), text('email', 'Email', 'bea@example.com')], layout, updatedAt: '2026-12-01T09:00:00.000Z' };
-
-function customers(editIn?: string) {
-  return {
-    resource: { uriKey: 'customers', label: 'Customers', singularLabel: 'Customer', perPageOptions: [25], abilities: { create: true }, definition: definition(editIn) },
-    table: {
-      columns: [{ key: 'name', label: 'Name', component: 'text-field', sortable: false, sortKey: 'name' }],
-      rows: [{ id: 7, title: 'Bea Arthur', cells: { name: { value: 'Bea Arthur', display: 'Bea Arthur' } }, abilities: { view: true, update: true } }],
-      rowKey: 'id',
-      sortKeys: [],
-    },
-    state: { page: 1, perPage: 25, hasMorePages: false },
-  };
-}
-
-function json(status: number, body: unknown) {
-  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
-}
-
-/** Answers update-fields with the customer, and each PUT with the next of `saves`. */
-function server(...saves: Response[]) {
-  const puts: { url: string; body: Record<string, unknown> }[] = [];
-  vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
-    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-
-    if (url.endsWith('/api/resources/customers/7/update-fields')) {
-      return Promise.resolve(json(200, updateFields));
-    }
-
-    if (init?.method === 'PUT') {
-      puts.push({ url, body: JSON.parse(init.body as string) as Record<string, unknown> });
-
-      return Promise.resolve(saves.shift() ?? json(200, { id: 7, redirect: 'customers/7' }));
-    }
-
-    return Promise.resolve(new Response(null, { status: 204 }));
-  });
-
-  return puts;
-}
 
 let visit: ReturnType<typeof vi.spyOn>;
 let reload: ReturnType<typeof vi.spyOn>;
@@ -73,22 +22,6 @@ afterEach(() => {
   window.sessionStorage.clear();
 });
 
-function renderList(editIn?: string) {
-  renderPage('Resources/Index', customers(editIn), { url: '/lathe/resources/customers' });
-}
-
-function pencil(): HTMLElement {
-  return screen.getByRole('link', { name: 'Edit Bea Arthur' });
-}
-
-async function openFromPencil(): Promise<HTMLElement> {
-  fireEvent.click(pencil());
-  const dialog = await screen.findByRole('dialog');
-  await within(dialog).findByLabelText('Name');
-
-  return dialog;
-}
-
 function typeName(value: string) {
   fireEvent.change(within(screen.getByRole('dialog')).getByLabelText('Name'), { target: { value } });
 }
@@ -100,9 +33,9 @@ describe('editIn modal on the list', () => {
 
     const dialog = await openFromPencil();
 
-    expect(pencil().getAttribute('href')).toBe('/lathe/resources/customers/7/edit');
-    expect(within(dialog).getByLabelText<HTMLInputElement>('Name').value).toBe('Bea Arthur');
-    expect(within(dialog).getByRole('heading', { name: 'Bea Arthur' })).toBeTruthy();
+    expect(pencil().getAttribute('href')).toBe('/lathe/resources/customers/2/edit');
+    expect(within(dialog).getByLabelText<HTMLInputElement>('Name').value).toBe('Grace Hopper');
+    expect(within(dialog).getByRole('heading', { name: 'Grace Hopper' })).toBeTruthy();
     expect(dialog.className).toContain('max-w-[720px]');
     expect(visit).not.toHaveBeenCalled();
   });
@@ -119,7 +52,7 @@ describe('editIn modal on the list', () => {
       expect(screen.queryByRole('dialog')).toBeNull();
     });
     expect(puts).toHaveLength(1);
-    expect(puts[0]?.url).toContain('/api/resources/customers/7');
+    expect(puts[0]?.url).toContain('/api/resources/customers/2');
     expect(puts[0]?.body.name).toBe('Bea Smith');
     expect(puts[0]?.body._updated_at).toBe('2026-12-01T09:00:00.000Z');
     expect(__panel.toasts.get().map((toast) => toast.message)).toContain('Customer updated.');
@@ -225,7 +158,7 @@ describe('editIn sheet and page on the list', () => {
     fireEvent.click(pencil());
     await new Promise((resolve) => setTimeout(resolve, 50));
 
-    expect(visit).toHaveBeenCalledWith('/lathe/resources/customers/7/edit', expect.anything());
+    expect(visit).toHaveBeenCalledWith('/lathe/resources/customers/2/edit', expect.anything());
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 });
@@ -236,10 +169,10 @@ describe('editIn modal on the record page', () => {
       'Resources/Detail',
       {
         resource: { uriKey: 'customers', label: 'Customers', singularLabel: 'Customer', abilities: { create: true }, definition: definition('modal') },
-        record: { id: 7, title: 'Bea Arthur', subtitle: '', avatar: null, fields: [], layout: [], abilities: { view: true, update: true, delete: false, replicate: false, restore: false, forceDelete: false }, trashed: false },
+        record: { id: 2, title: 'Grace Hopper', subtitle: '', avatar: null, fields: [], layout: [], abilities: { view: true, update: true, delete: false, replicate: false, restore: false, forceDelete: false }, trashed: false },
         breadcrumbs: [],
       },
-      { url: '/lathe/resources/customers/7' },
+      { url: '/lathe/resources/customers/2' },
     );
   }
 
