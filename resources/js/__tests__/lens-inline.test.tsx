@@ -20,6 +20,10 @@ function renderLens() {
     if ('meter' in column) {
       column.meter = null;
     }
+    // These tests read the cells a save sends back; a reload of the lens would ask a server there is none of.
+    if ('refreshesTable' in column) {
+      delete column.refreshesTable;
+    }
   });
 
   return renderPage(
