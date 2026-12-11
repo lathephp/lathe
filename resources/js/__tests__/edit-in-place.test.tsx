@@ -42,6 +42,20 @@ describe('editIn modal on the list', () => {
     expect(within(dialog).getByLabelText('Name').closest('form')?.hasAttribute('data-lathe-form')).toBe(true);
   });
 
+  // Its final size from the click, so nothing grows when the form arrives: the full screen at 390.
+  it('opens at its final size with its footer while the form loads', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise<Response>(() => undefined));
+    renderList('modal');
+
+    fireEvent.click(pencil());
+    const dialog = await screen.findByRole('dialog');
+
+    expect(dialog.querySelector('[aria-busy="true"]')).not.toBeNull();
+    expect(within(dialog).getByRole('button', { name: 'Cancel' })).toBeTruthy();
+    expect(within(dialog).getByRole<HTMLButtonElement>('button', { name: 'Update Customer' }).disabled).toBe(true);
+    expect(dialog.className.split(' ')).toEqual(expect.arrayContaining(['md:h-[80vh]', 'max-md:h-svh']));
+  });
+
   // The title outranks the form's headings in every style; a form of one section needs no heading under it.
   it('heads with the record title at a heading size, over a one-section form with no section heading', async () => {
     server();

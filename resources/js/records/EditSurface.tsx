@@ -25,8 +25,9 @@ interface EditSurfaceProps {
 }
 
 // A centred dialog as wide as the import dialog, or a full-height sheet along the right edge. Both
-// lay out their own padding, and the body scrolls between the header and the footer.
-const dialogClass = 'flex max-h-[80vh] w-full max-w-[720px] flex-col gap-0 p-0 max-md:max-h-svh max-md:before:hidden';
+// lay out their own padding, and the body scrolls between the header and the footer. The dialog
+// has its height from the click, so it never grows when the form arrives, and fills a phone's screen.
+const dialogClass = 'flex max-h-[80vh] w-full max-w-[720px] flex-col gap-0 p-0 md:h-[80vh] max-md:h-svh max-md:max-h-svh max-md:rounded-none max-md:before:hidden';
 const sheetClass = 'fixed inset-y-0 right-0 flex h-full w-full max-w-[560px] animate-in flex-col gap-0 p-0 duration-200 slide-in-from-right max-md:before:hidden md:rounded-e-none md:border-y-0 md:border-e-0';
 
 /**
@@ -87,7 +88,24 @@ export function EditSurface({ uriKey, singularLabel, id, title, sheet, onClose }
         </Button>
       </div>
       {form === null ? (
-        <p className="p-6 text-sm text-muted-foreground">{__('Loading…')}</p>
+        // The body and footer of the form to come, so the sheet or dialog keeps its parts where they will be.
+        <>
+          <div aria-busy="true" className="min-h-0 flex-1 space-y-5 overflow-hidden p-6">
+            <span className="sr-only">{__('Loading…')}</span>
+            {[0, 1, 2, 3].map((row) => (
+              <div key={row} aria-hidden="true" className="space-y-2">
+                <span data-slot="skeleton" className="cn-skeleton block h-3.5 w-24" />
+                <span data-slot="skeleton" className="cn-skeleton block h-8 w-full" />
+              </div>
+            ))}
+          </div>
+          <ModalFooter className="border-t border-border px-6 py-4">
+            <Button variant="outline" onClick={close}>
+              {__('Cancel')}
+            </Button>
+            <Button disabled>{__('Update :resource', { resource: singularLabel })}</Button>
+          </ModalFooter>
+        </>
       ) : (
         <EditForm uriKey={uriKey} singularLabel={singularLabel} id={id} form={form} dirtyRef={dirtyRef} onCancel={close} onClose={onClose} />
       )}
