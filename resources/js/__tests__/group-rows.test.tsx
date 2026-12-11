@@ -26,7 +26,7 @@ function row(id: number, status: string) {
   };
 }
 
-function renderGrouped(options: { hasMorePages?: boolean; url?: string } = {}) {
+function renderGrouped(options: { hasMorePages?: boolean; url?: string; menu?: boolean } = {}) {
   return renderPage(
     'Resources/Index',
     {
@@ -43,10 +43,14 @@ function renderGrouped(options: { hasMorePages?: boolean; url?: string } = {}) {
       state: { page: 1, perPage: 25, hasMorePages: options.hasMorePages ?? false, sort: '' },
       count: null,
       groups: {
-        available: [
-          { id: 'status', label: 'Status' },
-          { id: 'placed', label: 'Placed' },
-        ],
+        // A Resource with groupMenu(false) sends no groups to pick from.
+        available:
+          options.menu === false
+            ? []
+            : [
+                { id: 'status', label: 'Status' },
+                { id: 'placed', label: 'Placed' },
+              ],
         active: { id: 'status', direction: 'desc', collapsible: true },
       },
       summaries: {
@@ -127,6 +131,13 @@ describe('group rows', () => {
 });
 
 describe('group menu', () => {
+  it('draws no Group control when the Resource hides it, and still heads the groups', () => {
+    renderGrouped({ menu: false });
+
+    expect(screen.queryByRole('combobox', { name: 'Group' })).toBeNull();
+    expect(bodyRows().filter((cells) => cells[0]?.startsWith('Status:') === true)).toEqual([['Status: paidSettled orders'], ['Status: pending']]);
+  });
+
   it('visits group=status:desc for Status descending and group=_none for None', async () => {
     const visit = vi.spyOn(router, 'visit').mockImplementation(() => undefined);
     renderGrouped({ url: '/lathe/resources/orders?group=status:asc&page=2' });

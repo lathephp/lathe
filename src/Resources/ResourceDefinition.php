@@ -104,6 +104,8 @@ class ResourceDefinition
 
     protected ?string $defaultGroup = null;
 
+    protected bool $groupMenu = true;
+
     /** @var array{0: string, 1: 'asc'|'desc'}|null */
     protected ?array $defaultSort = null;
 
@@ -360,6 +362,15 @@ class ResourceDefinition
     public function defaultGroup(string $group): static
     {
         return $this->set(fn () => $this->defaultGroup = $group);
+    }
+
+    /**
+     * Whether the toolbar offers the Group menu. Without it, ?group= and the default group
+     * still group the rows.
+     */
+    public function groupMenu(bool $show = true): static
+    {
+        return $this->set(fn () => $this->groupMenu = $show);
     }
 
     /**
@@ -712,6 +723,11 @@ class ResourceDefinition
     public function getDefaultGroup(): ?string
     {
         return $this->defaultGroup;
+    }
+
+    public function showsGroupMenu(): bool
+    {
+        return $this->groupMenu;
     }
 
     /**

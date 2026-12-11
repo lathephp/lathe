@@ -50,6 +50,12 @@ protected function configure(ResourceDefinition $definition): ResourceDefinition
 
 The user can pick another group or choose **None** to clear grouping.
 
+`groupMenu(false)` on the definition hides the **Group** menu. The list still groups by the default group, and by a `?group=` link such as `?group=status:desc` or `?group=_none`:
+
+```php
+return $definition->model(\App\Models\TimeEntry::class)->defaultGroup('billable')->groupMenu(false);
+```
+
 ## Labels and titles
 
 The **Group** menu names a group after its id, as a headline. Change it with `label()`:

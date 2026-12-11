@@ -3558,6 +3558,7 @@ Lathe\Resources\ResourceDefinition::bool $canonical  [protected]
 Lathe\Resources\ResourceDefinition::bool $displayInNavigation  [protected]
 Lathe\Resources\ResourceDefinition::bool $frozen  [protected]
 Lathe\Resources\ResourceDefinition::bool $globallySearchable  [protected]
+Lathe\Resources\ResourceDefinition::bool $groupMenu  [protected]
 Lathe\Resources\ResourceDefinition::bool $savedTabs  [protected]
 Lathe\Resources\ResourceDefinition::bool $showColumnBorders  [protected]
 Lathe\Resources\ResourceDefinition::bool $showPollingToggle  [protected]
@@ -3615,6 +3616,7 @@ Lathe\Resources\ResourceDefinition::globalSearchResults(int $results): static
 Lathe\Resources\ResourceDefinition::globalSearchSubtitle(Closure|string $subtitle): static
 Lathe\Resources\ResourceDefinition::globallySearchable(bool $searchable = true): static
 Lathe\Resources\ResourceDefinition::group(?string $group): static
+Lathe\Resources\ResourceDefinition::groupMenu(bool $show = true): static
 Lathe\Resources\ResourceDefinition::hasSeeCallback(): bool
 Lathe\Resources\ResourceDefinition::icon(?string $icon): static
 Lathe\Resources\ResourceDefinition::idListMax(int $max): static
@@ -3649,6 +3651,7 @@ Lathe\Resources\ResourceDefinition::shouldShowColumnBorders(): bool
 Lathe\Resources\ResourceDefinition::shouldShowPollingToggle(): bool
 Lathe\Resources\ResourceDefinition::showColumnBorders(bool $show = true): static
 Lathe\Resources\ResourceDefinition::showPollingToggle(bool $show = true): static
+Lathe\Resources\ResourceDefinition::showsGroupMenu(): bool
 Lathe\Resources\ResourceDefinition::softDeletes(?bool $softDeletes = true): static
 Lathe\Resources\ResourceDefinition::subtitle(Closure|string $subtitle): static
 Lathe\Resources\ResourceDefinition::tableStyle(Lathe\Enums\TableStyle $style): static

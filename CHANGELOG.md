@@ -6,6 +6,7 @@ All notable changes to Lathe are listed here. The format follows [Keep a Changel
 
 ### Added
 
+- `[api]` `groupMenu(false)` on the definition hides the toolbar's Group menu; the default group and a `?group=` link still group the rows, and `?group=_none` still turns grouping off. The payload's `groups.available` is empty for such a Resource.
 - `[api]` `orderUsing(Closure $order)` on a group orders the groups itself: it gets the query and the direction and adds its own order, where a group sorted by its column's values. The rows inside each group keep the list's sort. Orders' Status groups read Pending, Paid, Shipped, Cancelled, and descending reverses them, where they read A to Z.
 - `[api]` `defaultSort(string $column, string $direction = 'asc')` on the definition names the order a list opens in when the URL and the saved tab name no sort; a sort the user picks replaces it, and the primary key still breaks ties. Orders opens newest Placed first, and Products by name, A to Z.
 - `[api]` `refreshesTable()` on an inline field reloads the list's rows, tab counts and summaries after a successful save, in one request once every save in flight has answered, so a row that no longer matches the list leaves it and the counts follow. Orders' Status has it: a pending order saved as Paid leaves the Pending tab and its count drops by one.

@@ -61,6 +61,14 @@ class GroupThings extends Resource
     }
 }
 
+class MenulessGroupedOrders extends OrderResource
+{
+    protected function configure(ResourceDefinition $definition): ResourceDefinition
+    {
+        return parent::configure($definition)->groupMenu(false);
+    }
+}
+
 class DefaultGroupedOrders extends OrderResource
 {
     protected function configure(ResourceDefinition $definition): ResourceDefinition
@@ -336,6 +344,23 @@ it('lets group=_none override the default group', function () {
         ->and($default->rows()->first()?->getAttribute('status'))->toBe('pending')
         ->and($none->activeGroup())->toBeNull()
         ->and($none->rows()->first()?->getKey())->toBe(DB::table('orders')->max('id'));
+});
+
+it('offers no Group menu with groupMenu(false), and still groups by the URL', function () {
+    app(DemoSeeder::class)->forOrders(40)->run();
+
+    $none = groupPayload(MenulessGroupedOrders::class, [])['payload'];
+    $status = groupPayload(MenulessGroupedOrders::class, ['group' => 'status:asc'])['payload'];
+    $off = groupPayload(MenulessGroupedOrders::class, ['group' => '_none'])['payload'];
+
+    expect($none['groups'])->toBe(['available' => [], 'active' => null])
+        ->and($status['groups']['available'])->toBe([])
+        ->and($status['groups']['active'])->toBe(['id' => 'status', 'direction' => 'asc', 'collapsible' => true])
+        ->and($status['table']['rows'][0]['group']['key'])->toBe('pending')
+        ->and($off['groups']['active'])->toBeNull()
+        ->and(array_column($off['table']['rows'], 'group'))->toBe([])
+        // Orders itself keeps its menu.
+        ->and(array_column(groupPayload(OrderResource::class, [])['payload']['groups']['available'], 'id'))->toBe(['status', 'placed']);
 });
 
 it('answers 422 for an unknown group id or direction', function (string $group) {

@@ -423,7 +423,8 @@ class IndexPayload
     protected function groups(Resource $resource, ?array $active, ?Lens $lens): array
     {
         return [
-            'available' => $lens !== null ? [] : array_map(fn (Group $group) => $group->toArray(), $resource->groups($this->request)),
+            // The Group menu lists these, so a Resource without the menu sends none.
+            'available' => $lens !== null || ! $resource->definition()->showsGroupMenu() ? [] : array_map(fn (Group $group) => $group->toArray(), $resource->groups($this->request)),
             'active' => $active === null ? null : ['id' => $active['group']->id(), 'direction' => $active['direction'], 'collapsible' => $active['group']->isCollapsible()],
         ];
     }
