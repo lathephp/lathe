@@ -82,6 +82,15 @@ describe('summary rows', () => {
     ]);
   });
 
+  it('stacks a label above its total, so a long total keeps its column narrow', () => {
+    renderSummaries({ allRecords: null, page: { total_cents: [{ label: 'Revenue', value: '12,402,533.31' }] }, message: null });
+
+    // jsdom lays nothing out: the label is a block of its own, not text on the total's line.
+    const label = screen.getByText('Revenue');
+    expect(label.classList.contains('block')).toBe(true);
+    expect(label.nextSibling?.textContent).toBe('12,402,533.31');
+  });
+
   it('shows the page totals and the message above the cap', () => {
     renderSummaries({
       allRecords: null,

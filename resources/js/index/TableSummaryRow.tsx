@@ -18,10 +18,11 @@ export function TableSummaryRow({ columns, summaries, pins, leading, trailing }:
   const { __ } = useTranslation();
   const rowClass = 'h-10 border-t border-border font-medium';
 
+  // A label sits above its total, so a long total keeps its column as narrow as its rows.
   const totals = (values: SummaryValue[] | undefined) =>
     values?.map((summary, index) => (
       <span key={index} className="block">
-        {summary.label !== null && <span className="me-1 text-muted-foreground">{summary.label}</span>}
+        {summary.label !== null && <span className="block text-xs font-normal text-muted-foreground">{summary.label}</span>}
         {summary.value ?? '—'}
       </span>
     ));

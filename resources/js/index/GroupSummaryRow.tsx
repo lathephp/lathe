@@ -20,7 +20,7 @@ export function GroupSummaryRow({ columns, values, pins, leading, trailing }: Gr
   const totals = (column: Column) =>
     values[column.key]?.map((summary, index) => (
       <span key={index} className="block">
-        {summary.label !== null && <span className="me-1 text-muted-foreground">{summary.label}</span>}
+        {summary.label !== null && <span className="block text-xs font-normal text-muted-foreground">{summary.label}</span>}
         {summary.value ?? '—'}
       </span>
     ));
