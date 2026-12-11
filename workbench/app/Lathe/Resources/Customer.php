@@ -21,6 +21,7 @@ class Customer extends Resource
             ->searchable(['name', LikeSearch::contains('email')])
             ->globallySearchable()
             ->selectAllMatching(false)
+            ->editIn('modal')
             ->icon('Users');
     }
 

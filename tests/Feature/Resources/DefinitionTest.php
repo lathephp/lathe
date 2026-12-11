@@ -57,6 +57,7 @@ class DefinitionTunedResource extends Resource
             ->defaultGroup('status')
             ->softDeletes(false)
             ->globallySearchable()
+            ->editIn('sheet')
             ->canonical(false);
     }
 
@@ -122,6 +123,7 @@ it('fills every unset option from the config defaults', function () {
         'idListMax' => 1000,
         'selectAllMatching' => true,
         'defaultGroup' => null,
+        'editIn' => 'page',
     ]);
 });
 
@@ -170,6 +172,7 @@ it('sends each fluent setting in the options', function () {
         'idListMax' => 200,
         'selectAllMatching' => false,
         'defaultGroup' => 'status',
+        'editIn' => 'sheet',
     ]);
 });
 
@@ -185,6 +188,11 @@ it('refuses a setter after the definition is built', function () {
 
     expect(fn () => $definition->polling(5))
         ->toThrow(LogicException::class, 'cannot change after it is built');
+});
+
+it('refuses an edit surface other than page, modal or sheet', function () {
+    expect(fn () => (new ResourceDefinition)->editIn('drawer'))
+        ->toThrow(InvalidArgumentException::class, "editIn: the edit form opens in 'page', 'modal' or 'sheet'; got 'drawer'.");
 });
 
 it('fails on a count cap below 1', function () {
@@ -207,5 +215,7 @@ it('sends the definition with the orders index', function () {
 
     expect($definition)
         ->toMatchArray(['paginationType' => 'links', 'countStrategy' => 'capped', 'countCap' => 10000, 'bulkInlineMax' => 500, 'pickerResults' => 25, 'idListMax' => 1000, 'clickAction' => 'detail'])
-        ->and(array_keys($definition))->toContain('perPage', 'globalSearchResults', 'polling', 'tableStyle', 'defaultGroup');
+        ->and(array_keys($definition))->toContain('perPage', 'globalSearchResults', 'polling', 'tableStyle', 'defaultGroup')
+        ->and($definition['editIn'])->toBe('sheet')
+        ->and($this->getJson('/lathe/api/resources/customers')->assertOk()->json('resource.definition.editIn'))->toBe('modal');
 });

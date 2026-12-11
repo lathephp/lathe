@@ -3631,6 +3631,7 @@ Lathe\Resources\ResourceDefinition::debounce(float $seconds): static
 Lathe\Resources\ResourceDefinition::defaultGroup(string $group): static
 Lathe\Resources\ResourceDefinition::defaultSort(string $column, string $direction = 'asc'): static
 Lathe\Resources\ResourceDefinition::displayInNavigation(bool $display = true): static
+Lathe\Resources\ResourceDefinition::editIn(string $surface): static
 Lathe\Resources\ResourceDefinition::filterRemoteThreshold(int $threshold): static
 Lathe\Resources\ResourceDefinition::float $debounce  [protected]
 Lathe\Resources\ResourceDefinition::freeze(): static
@@ -3716,6 +3717,7 @@ Lathe\Resources\ResourceDefinition::showColumnBorders(bool $show = true): static
 Lathe\Resources\ResourceDefinition::showPollingToggle(bool $show = true): static
 Lathe\Resources\ResourceDefinition::showsGroupMenu(): bool
 Lathe\Resources\ResourceDefinition::softDeletes(?bool $softDeletes = true): static
+Lathe\Resources\ResourceDefinition::string $editIn  [protected]
 Lathe\Resources\ResourceDefinition::subtitle(Closure|string $subtitle): static
 Lathe\Resources\ResourceDefinition::tableStyle(Lathe\Enums\TableStyle $style): static
 Lathe\Resources\ResourceDefinition::title(Closure|string $title): static

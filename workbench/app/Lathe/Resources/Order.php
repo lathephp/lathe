@@ -64,6 +64,7 @@ class Order extends Resource
             ->recordHeader(meta: 'placed_at')
             ->board('status')
             ->savedTabs()
+            ->editIn('sheet')
             ->defaultSort('placed_at', 'desc')
             // A cancelled order is done with; a pending one a week old needs chasing.
             ->rowTone(fn (OrderModel $order) => match (true) {

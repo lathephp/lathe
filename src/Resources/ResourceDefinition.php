@@ -6,6 +6,7 @@ use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Http\Request;
+use InvalidArgumentException;
 use Lathe\Attributes\Resource\ResourceAttribute;
 use Lathe\Enums\ClickAction;
 use Lathe\Enums\PaginationType;
@@ -98,6 +99,9 @@ class ResourceDefinition
     protected ?PaginationType $paginationType = null;
 
     protected ClickAction $clickAction = ClickAction::Detail;
+
+    /** @var 'page'|'modal'|'sheet' */
+    protected string $editIn = 'page';
 
     protected TableStyle $tableStyle = TableStyle::Default;
 
@@ -356,6 +360,19 @@ class ResourceDefinition
     public function clickAction(ClickAction $action): static
     {
         return $this->set(fn () => $this->clickAction = $action);
+    }
+
+    /**
+     * Where Edit opens the edit form from the list and the record page: its own page, a dialog
+     * or a sheet from the right: 'page', 'modal' or 'sheet'. The edit URL opens the page whatever this says.
+     */
+    public function editIn(string $surface): static
+    {
+        if (! in_array($surface, ['page', 'modal', 'sheet'], true)) {
+            throw new InvalidArgumentException("editIn: the edit form opens in 'page', 'modal' or 'sheet'; got '{$surface}'.");
+        }
+
+        return $this->set(fn () => $this->editIn = $surface);
     }
 
     public function tableStyle(TableStyle $style): static
@@ -885,6 +902,7 @@ class ResourceDefinition
             'idListMax' => $this->getIdListMax(),
             'selectAllMatching' => $this->selectAllMatching,
             'defaultGroup' => $this->defaultGroup,
+            'editIn' => $this->editIn,
         ];
     }
 
