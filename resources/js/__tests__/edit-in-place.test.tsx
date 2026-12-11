@@ -38,6 +38,8 @@ describe('editIn modal on the list', () => {
     expect(within(dialog).getByRole('heading', { name: 'Grace Hopper' })).toBeTruthy();
     expect(dialog.className).toContain('max-w-[720px]');
     expect(visit).not.toHaveBeenCalled();
+    // A form's mark, so a style's phone rule (nova's 44 px controls) reaches the overlay as it does the page.
+    expect(within(dialog).getByLabelText('Name').closest('form')?.hasAttribute('data-lathe-form')).toBe(true);
   });
 
   it('saves with a PUT, then closes, toasts and reloads the list', async () => {

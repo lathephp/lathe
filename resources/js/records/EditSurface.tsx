@@ -137,6 +137,8 @@ function EditForm({ uriKey, singularLabel, id, form, dirtyRef, onCancel, onClose
     <>
       <form
         ref={formRef}
+        // The page form's mark, so a style's phone rules size the overlay's controls as they do the page's.
+        data-lathe-form
         noValidate
         className="flex min-h-0 flex-1 flex-col"
         onSubmit={(event) => {
