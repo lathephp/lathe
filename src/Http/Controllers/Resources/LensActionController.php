@@ -3,6 +3,7 @@
 namespace Lathe\Http\Controllers\Resources;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Response;
 use Lathe\Auth\ResourceAuthorization;
 use Lathe\Http\Requests\LatheRequest;
 use Lathe\Lenses\Lens;
@@ -49,6 +50,15 @@ class LensActionController
         $this->throughLens($request, $authorization);
 
         return $this->call(ActionRunController::class, '__invoke');
+    }
+
+    public function check(LatheRequest $request, ResourceAuthorization $authorization): Response
+    {
+        $this->throughLens($request, $authorization);
+
+        $response = app()->call(ActionRunController::class.'@check');
+
+        return $response instanceof Response ? $response : new Response(status: 204);
     }
 
     public function batchDelete(LatheRequest $request, ResourceAuthorization $authorization): JsonResponse

@@ -27,6 +27,7 @@ use Workbench\App\Lathe\Actions\HoldOrder;
 use Workbench\App\Lathe\Actions\MarkPaid;
 use Workbench\App\Lathe\Actions\MarkShipped;
 use Workbench\App\Lathe\Actions\Refund;
+use Workbench\App\Lathe\Actions\ShipWithTracking;
 use Workbench\App\Lathe\Filters\OrderCustomer;
 use Workbench\App\Lathe\Filters\OrderPlaced;
 use Workbench\App\Lathe\Filters\OrderStatus;
@@ -182,7 +183,7 @@ class Order extends Resource
 
     public function actions(LatheRequest $request): array
     {
-        return [ExportAction::make(), new Refund, new MarkPaid, new MarkShipped, new CancelOrder, new HoldOrder];
+        return [ExportAction::make(), new Refund, new MarkPaid, new MarkShipped, new ShipWithTracking, new CancelOrder, new HoldOrder];
     }
 
     public function groups(LatheRequest $request): array

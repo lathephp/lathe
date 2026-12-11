@@ -282,6 +282,8 @@ class PanelRoutes
         $router->get('resources/{resource}/lenses/{lens}/action/associatable', [LensActionController::class, 'associatable'])->name('resources.lenses.action.associatable');
         $router->get('resources/{resource}/actions/{action}/form', [ActionController::class, 'form'])->name('resources.actions.form');
         $router->post('resources/{resource}/action', ActionRunController::class)->name('resources.action.run');
+        $router->post('resources/{resource}/action/check', [ActionRunController::class, 'check'])->name('resources.action.check');
+        $router->post('resources/{resource}/lenses/{lens}/action/check', [LensActionController::class, 'check'])->name('resources.lenses.action.check');
         $router->post('resources/{resource}/actions/{action}/uploads/{field}', [StartUploadController::class, 'action'])->name('resources.actions.uploads.start');
     }
 

@@ -169,11 +169,22 @@ class Action implements JsonSerializable
     // Form and handlers
 
     /**
-     * The modal form, built from the same fields as Resource forms.
+     * The modal form, built from the same fields as Resource forms. An action with steps()
+     * gets every step's fields, in order, so each check and lookup sees them all.
      *
      * @return list<mixed>
      */
     public function fields(LatheRequest $request): array
+    {
+        return array_merge(...array_map(fn (Step $step) => $step->getFields(), $this->steps($request)));
+    }
+
+    /**
+     * The modal form in steps, shown one at a time: Step::make(label)->fields([...]).
+     *
+     * @return list<Step>
+     */
+    public function steps(LatheRequest $request): array
     {
         return [];
     }

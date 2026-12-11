@@ -23,9 +23,12 @@ use Lathe\Rules\Relatable;
 class ActionFieldValidator
 {
     /**
-     * 422 per field key on failure.
+     * 422 per field key on failure. With $only, just those fields are checked and
+     * afterValidation() is left for the run, as a step's check does.
+     *
+     * @param  list<string>|null  $only
      */
-    public function validate(LatheRequest $request, Action $action): ActionFields
+    public function validate(LatheRequest $request, Action $action, ?array $only = null): ActionFields
     {
         $data = $request->all()['fields'] ?? [];
         $data = is_array($data) ? $data : [];
@@ -37,7 +40,7 @@ class ActionFieldValidator
         $class = $request->resourceOrFail();
 
         foreach ($action->fields($request) as $field) {
-            if (! $field instanceof Field) {
+            if (! $field instanceof Field || ($only !== null && ! in_array($field->attribute(), $only, true))) {
                 continue;
             }
 
@@ -69,7 +72,10 @@ class ActionFieldValidator
         }
 
         $validator = ValidatorFactory::make($data, $rules, $messages, $attributes);
-        $validator->after(fn (Validator $validator) => $action->afterValidation($request, $validator));
+        if ($only === null) {
+            $validator->after(fn (Validator $validator) => $action->afterValidation($request, $validator));
+        }
+
         $validator->validate();
 
         // The modal's picker sends {value, display}, as on a record form; the handler gets the key.

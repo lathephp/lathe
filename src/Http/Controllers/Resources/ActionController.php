@@ -4,6 +4,7 @@ namespace Lathe\Http\Controllers\Resources;
 
 use Illuminate\Http\JsonResponse;
 use Lathe\Actions\ActionMenu;
+use Lathe\Actions\Step;
 use Lathe\Auth\ResourceAuthorization;
 use Lathe\Field\Field;
 use Lathe\Field\FieldCollection;
@@ -63,11 +64,19 @@ class ActionController
             $title = $authorization->allows($request->user(), $class, 'view', $model) ? $class::make($model)->title() : null;
         }
 
+        $shown = array_map(fn (Field $field) => $field->attribute(), array_values($fields->all()));
+        // Each step names the shown fields it holds; a step whose fields are all hidden drops out.
+        $steps = array_values(array_filter(array_map(fn (Step $step) => [
+            'label' => $step->label(),
+            'fields' => array_values(array_intersect(array_map(fn (mixed $field) => $field instanceof Field ? $field->attribute() : null, $step->getFields()), $shown)),
+        ], $found->steps($request)), fn (array $step) => $step['fields'] !== []));
+
         return new JsonResponse([
             'fields' => array_values($fields->map(fn (Field $field) => [
                 ...$field->schema(FieldContext::Create, $request),
                 'value' => $field->resolveDefaultValue($request),
             ])->all()),
+            ...($steps === [] ? [] : ['steps' => $steps]),
             'confirmText' => is_numeric($count) ? $found->confirmTextFor((int) $count, $title) : $metadata['confirmText'],
             'action' => $metadata,
         ]);
