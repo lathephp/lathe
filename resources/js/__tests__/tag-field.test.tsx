@@ -1,6 +1,6 @@
 import { router } from '@inertiajs/react';
 import { __panel } from '@lathephp/core';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FormField, IndexField } from '../fields/registry';
@@ -89,6 +89,7 @@ describe('tag field', () => {
     const { unmount } = render(<IndexField field={schema()} cell={cell} />);
 
     expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual(['sale', 'new']);
+    expect(screen.getByText('sale').matches('[data-slot="badge"].cn-badge.cn-badge-variant-secondary')).toBe(true);
     expect(screen.getByRole('list').className).toContain('flex-wrap');
     expect(screen.getByRole('list').className).not.toContain('flex-col');
     unmount();
@@ -115,6 +116,7 @@ describe('tag field', () => {
       .mockImplementation(() => Promise.resolve(new Response(JSON.stringify(tagPreview), { status: 200 })));
     render(<IndexField field={schema({ withPreview: true })} cell={{ value: tags.slice(0, 2), display: 'sale, new' }} />);
 
+    expect(screen.getByRole('button', { name: 'new' }).className.split(' ')).toEqual(expect.arrayContaining(['cn-button-variant-secondary', 'cn-button-size-xs']));
     fireEvent.click(screen.getByRole('button', { name: 'new' }));
 
     expect(await screen.findByText('new-in')).toBeDefined();
@@ -165,6 +167,9 @@ describe('tag field', () => {
     expect(screen.getByRole('button', { name: 'gift' }).getAttribute('data-slot')).toBe('toggle');
     expect(screen.getByRole('button', { name: 'gift' }).getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByRole('button', { name: 'new' }).getAttribute('aria-pressed')).toBe('false');
+    // The style draws a pressed toggle; the tag sets no colour of its own.
+    expect(screen.getByRole('button', { name: 'gift' }).className.split(' ')).toContain('cn-toggle-size-sm');
+    expect(screen.getByRole('button', { name: 'gift' }).className.split(' ')).not.toContain('bg-primary');
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -183,5 +188,6 @@ describe('tag field', () => {
     fireEvent.click(option);
 
     expect(onChange).toHaveBeenLastCalledWith([{ value: 6, display: 'new' }]);
+    expect(within(await screen.findByRole('listitem')).getByText('new').matches('[data-slot="badge"].cn-badge.cn-badge-variant-secondary')).toBe(true);
   });
 });

@@ -1,12 +1,12 @@
 import { useTranslation } from '@lathephp/core';
 import { Toggle } from '@lathephp/ui/toggle';
 import { Suspense } from 'react';
+import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
-import { cn } from '../../lib/cn';
 import type { FormFieldProps } from '../registry';
 import { isBelongsToValue } from './BelongsToField';
 import { BelongsToForm } from './lazy';
-import { chip, tagList } from './TagField';
+import { tagList } from './TagField';
 import type { AssociatableItem } from './useAssociatable';
 
 /** Toggles over the preloaded tags, or the chosen tags and the server-searched picker to add more. */
@@ -28,8 +28,7 @@ export function TagForm(props: FormFieldProps) {
             onPressedChange={() => {
               onChange(has(item) ? without(item) : [...chosen, item]);
             }}
-            className={cn(chip, 'h-auto min-w-0', has(item) ? 'bg-primary text-primary-foreground' : 'hover:bg-accent')}
-          >
+            size="sm"          >
             {item.display}
           </Toggle>
         ))}
@@ -42,20 +41,22 @@ export function TagForm(props: FormFieldProps) {
       {chosen.length > 0 && (
         <ul className="flex flex-wrap gap-1">
           {chosen.map((item) => (
-            <li key={item.value} className={cn(chip, 'inline-flex items-center gap-1')}>
-              {item.display}
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                className="size-4"
-                aria-label={__('Remove :title', { title: item.display })}
-                disabled={disabled}
-                onClick={() => {
-                  onChange(without(item));
-                }}
-              >
-                ×
-              </Button>
+            <li key={item.value}>
+              <Badge variant="secondary">
+                {item.display}
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  className="size-4"
+                  aria-label={__('Remove :title', { title: item.display })}
+                  disabled={disabled}
+                  onClick={() => {
+                    onChange(without(item));
+                  }}
+                >
+                  ×
+                </Button>
+              </Badge>
             </li>
           ))}
         </ul>

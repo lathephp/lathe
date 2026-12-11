@@ -1,14 +1,13 @@
 import { Suspense, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '../../lib/cn';
+import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import type { DetailFieldProps, IndexFieldProps } from '../registry';
 import type { FieldSchema } from '../types';
 import { isBelongsToValue } from './BelongsToField';
 import { PreviewPanel } from './lazy';
 import type { AssociatableItem } from './useAssociatable';
-
-export const chip = 'rounded-full bg-muted px-2 py-0.5 text-xs font-medium';
 
 export function tagList(value: unknown): AssociatableItem[] {
   return Array.isArray(value) ? value.filter(isBelongsToValue) : [];
@@ -31,12 +30,12 @@ function TagChips({ field, value }: { field: FieldSchema; value: unknown }) {
         {items.map((item) => (
           <li key={item.value}>
             {preview === null ? (
-              <span className={chip}>{item.display}</span>
+              <Badge variant="secondary">{item.display}</Badge>
             ) : (
               <Button
-                variant="ghost"
+                variant="secondary"
+                size="xs"
                 data-tag={item.value}
-                className={cn(chip, 'h-auto hover:bg-accent')}
                 onClick={() => {
                   setPreviewing(item.value);
                 }}
