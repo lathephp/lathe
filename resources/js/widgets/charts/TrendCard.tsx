@@ -6,6 +6,7 @@ import { WidgetMeta } from '../meta';
 import { formatMetric } from '../number';
 import type { NumberDisplay, WidgetRendererProps } from '../types';
 import { cn } from '../../lib/cn';
+import { useDirection } from '../../lib/direction';
 import { ChartFrame, NoData } from './ChartFrame';
 import { seriesColor } from './palette';
 import { useChartTooltip } from './tooltip';
@@ -44,6 +45,8 @@ export function TrendCard({ widget, value }: WidgetRendererProps) {
   const stacked = widget.stacked === true;
   const expand = widget.stackedExpand === true;
   const showAxes = widget.showAxes === true;
+  // The y-axis sits on the start side, which is the right in right-to-left.
+  const axisSide = useDirection() === 'rtl' ? 'right' : 'left';
   const showDots = widget.showDots === true;
   const dotColors = widget.dotColors === true;
   const curve = (typeof widget.curveType === 'string' ? widget.curveType : 'monotone') as Curve;
@@ -110,7 +113,7 @@ export function TrendCard({ widget, value }: WidgetRendererProps) {
           <Chart accessibilityLayer data={data} margin={{ top: widget.showLabels === true ? 20 : 4, right: 4, bottom: 0, left: showAxes ? 0 : 4 }} stackOffset={expand ? 'expand' : undefined}>
             <CartesianGrid vertical={false} />
             <XAxis dataKey="label" hide={!showAxes} tickLine={false} axisLine={false} tickMargin={8} interval="preserveStartEnd" minTickGap={60} fontSize={11} />
-            <YAxis hide={!showAxes} tickLine={false} axisLine={false} tickMargin={8} tickCount={3} width={44} domain={showAxes ? ['auto', 'auto'] : undefined} fontSize={11} tickFormatter={short} />
+            <YAxis orientation={axisSide} hide={!showAxes} tickLine={false} axisLine={false} tickMargin={8} tickCount={3} width={44} domain={showAxes ? ['auto', 'auto'] : undefined} fontSize={11} tickFormatter={short} />
             {tooltip}
             {names.length > 0 && <ChartLegend content={<ChartLegendContent />} />}
             {lines.map((line) =>

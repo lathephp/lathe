@@ -1,5 +1,6 @@
 import { useTranslation } from '@lathephp/core';
 import { Bar, BarChart, CartesianGrid, ChartContainer, ChartLegend, ChartLegendContent, LabelList, Rectangle, ReferenceLine, XAxis, YAxis, type BarShapeProps } from '@lathephp/ui/chart';
+import { useDirection } from '../../lib/direction';
 import { chartFormatter, formatMetric } from '../number';
 import type { NumberDisplay, WidgetRendererProps } from '../types';
 import { ChartFrame, NoData } from './ChartFrame';
@@ -22,6 +23,8 @@ export function BarCard({ widget, value }: WidgetRendererProps) {
   const format = chartFormatter(result);
   // The value axis abbreviates; the tooltip shows every digit.
   const short = (number: number) => formatMetric(number, { prefix: result?.prefix ?? null, suffix: result?.suffix ?? null, suffixInflection: result?.suffixInflection ?? true, format: 'a' });
+  // The value axis sits on the start side, which is the right in right-to-left.
+  const valueSide = useDirection() === 'rtl' ? 'right' : 'left';
   const names = Object.keys(result?.series ?? {});
   const horizontal = result?.horizontal === true;
   const showLabels = widget.showLabels === true;
@@ -66,7 +69,7 @@ export function BarCard({ widget, value }: WidgetRendererProps) {
   ) : (
     <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={6} fontSize={11} />
   );
-  const valueAxis = horizontal ? <XAxis type="number" hide /> : <YAxis tickLine={false} axisLine={false} tickCount={3} width={36} fontSize={11} tickFormatter={short} />;
+  const valueAxis = horizontal ? <XAxis type="number" hide /> : <YAxis orientation={valueSide} tickLine={false} axisLine={false} tickCount={3} width={36} fontSize={11} tickFormatter={short} />;
 
   return (
     <ChartFrame name={widget.name} columns={[__('Label'), ...(names.length > 0 ? names : [__('Value')])]} rows={rows} className={horizontal ? undefined : 'min-h-[160px] md:min-h-[190px]'}>
