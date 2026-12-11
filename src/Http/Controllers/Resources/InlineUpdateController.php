@@ -91,19 +91,20 @@ class InlineUpdateController
             'updatedAt' => TrafficCop::token($model),
             ...($toast === null ? [] : ['toast' => $toast]),
             // The record's options may not list the value this save replaced; this token lets its undo put it back.
-            ...($undoable ? ['undo' => Crypt::encrypt([
+            ...($undoable ? ['undo' => Crypt::encryptString((string) json_encode([
+                'user' => $this->stored($request->user()?->getAuthIdentifier()),
                 'resource' => $class::uriKey(),
                 'id' => $this->stored($model->getKey()),
                 'field' => $target->key(),
                 'value' => $before,
                 'wrote' => $this->stored($target->resolve($model)),
-            ])] : []),
+            ]))] : []),
         ]);
     }
 
     /**
-     * Whether the request undoes a save of this field: its signed token names this record and
-     * field and the value that save replaced, and the field still holds the value that save wrote.
+     * Whether the request undoes a save of this field: its signed token names this user, record
+     * and field and the value that save replaced, and the field still holds the value that save wrote.
      * The field, not the record's timestamp, so undoing two saves in turn reaches the older one.
      *
      * @param  class-string<\Lathe\Resources\Resource>  $class
@@ -113,12 +114,14 @@ class InlineUpdateController
         $token = $request->input('_undo');
 
         try {
-            $grant = is_string($token) ? Crypt::decrypt($token) : null;
+            // JSON, never a serialized value: nothing the client sends is unserialized.
+            $grant = is_string($token) ? json_decode(Crypt::decryptString($token), true) : null;
         } catch (DecryptException) {
             return false;
         }
 
         return is_array($grant)
+            && ($grant['user'] ?? null) === $this->stored($request->user()?->getAuthIdentifier())
             && ($grant['resource'] ?? null) === $class::uriKey()
             && ($grant['id'] ?? null) === $this->stored($model->getKey())
             && ($grant['field'] ?? null) === $field->key()

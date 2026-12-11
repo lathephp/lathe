@@ -48,7 +48,8 @@ it("reloads the Pending tab's rows, both tab counts and the Revenue summary in o
     $order = Order::query()->where('status', 'pending')->orderByDesc('total_cents')->firstOrFail();
     $before = reloadAfterSave('tab=pending&q='.$order->number);
     $tabs = fn (array $props) => collect($props['tabCounts'])->map(fn (array $tab) => $tab['count']['value']);
-    $revenue = fn (array $props) => $props['summaries']['allRecords']['total_cents'][0]['value'];
+    // The summary's money text, such as "$3,039,624.48", in cents.
+    $revenue = fn (array $props) => (int) round((float) preg_replace('/[^0-9.]/', '', $props['summaries']['allRecords']['total_cents'][0]['value']) * 100);
 
     $this->patchJson("/lathe/api/resources/orders/{$order->id}/field/status?tab=pending&q={$order->number}", ['value' => 'paid'])->assertOk();
     $after = reloadAfterSave('tab=pending&q='.$order->number);
@@ -57,7 +58,7 @@ it("reloads the Pending tab's rows, both tab counts and the Revenue summary in o
         ->and(collect($after['table']['rows'])->pluck('id')->all())->not->toContain($order->id)
         ->and($tabs($after)['pending'])->toBe($tabs($before)['pending'] - 1)
         ->and($tabs($after)['paid'])->toBe($tabs($before)['paid'] + 1)
-        ->and($revenue($after))->not->toBe($revenue($before));
+        ->and($revenue($before) - $revenue($after))->toBe((int) $order->total_cents);
 });
 
 it("brings the order back to the Pending tab and its count when the save's undo reloads", function () {
