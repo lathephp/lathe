@@ -29,9 +29,12 @@ function plantRepo(callable $plant): string
 }
 
 it('prints 0 hits on the tree', function () {
+    // The check packs packages/*, whose dist another test process rebuilds under this lock.
+    holdBuildLock();
+
     $result = runWordCheck(dirname(__DIR__, 3));
 
-    expect($result->exitCode())->toBe(0)
+    expect($result->exitCode())->toBe(0, $result->output().$result->errorOutput())
         ->and($result->output())->toContain('0 hits');
 });
 
