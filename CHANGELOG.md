@@ -4,6 +4,10 @@ All notable changes to Lathe are listed here. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+### Added
+
+- `[api]` The `Alert` component of `@lathephp/ui` takes `variant="warning"`, drawn by each style's `cn-alert-variant-warning` rule with the warning colour pair.
+
 ### Fixed
 
 - Rhea's cards, dialogs and alert dialogs draw their 24px corners: the style reads `--radius-4xl`, which the panel never declared, so the corners fell to square. `--radius-2xl`, `--radius-3xl` and `--radius-4xl` are now declared beside the smaller steps.
@@ -14,6 +18,7 @@ All notable changes to Lathe are listed here. The format follows [Keep a Changel
 - At 390 px a value card's figure stays on one line (Sales' 12-month Revenue split its last digit onto a second line), Orders' stat cards keep the list's 12 px gutter and lay out alike, the filter suggestions open under the search box rather than as a sheet at the foot of the screen, and the preview header gives the record's title a row of its own with an icon-only Close.
 - Count pills, the Soft Deleted mark, record tab badges and tags are the panel's badge part, so they take the active style's badge look (square in lyra and sera), where they were hand-drawn round pills; the bell's unread count uses the primary colour pair, where it put the destructive text colour on the brand colour.
 - The rest of the panel's own parts take the active style's radius: nav items, the user menu, the sidebar mark, the pager, breadcrumbs, delta badges, Board columns and cards, has-one and repeater frames, the editor frames and the preview frame, where they kept fixed corners that drew round in sera and square in the rounder styles. The pinned columns' edge shadow takes the scrim colour, and the code editor's gutter rule follows the writing direction.
+- Status and warning banners (sign-in, password reset, email verification, a run's failure, a soft-deleted record, impersonation) and a form's error summary are the kit Alert; field messages under editors, uploads and the related-record form are the kit FieldError at one size; a refused inline save's message is the cell's described error rather than a tooltip; a relation peek's avatar is the kit Avatar; and the first-paint select keeps its value left-aligned before the kit select loads.
 - Escape closes the Views popover while the keyboard is on the Views button, and the focus stays on the button; before, Escape worked only from inside the popover.
 
 ## [1.0.0-beta.17] - 2026-12-10

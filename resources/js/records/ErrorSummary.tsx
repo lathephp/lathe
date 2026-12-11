@@ -1,5 +1,5 @@
 import { useTranslation } from '@lathephp/core';
-import { Alert, AlertDescription, AlertTitle } from '@lathephp/ui';
+import { Alert, AlertDescription, AlertTitle } from '../components/ui/Alert';
 import { forwardRef } from 'react';
 
 /**
