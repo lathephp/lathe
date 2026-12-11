@@ -155,10 +155,13 @@ function IndexPage({ resource, table, state, count, error, lens, actions, widget
           )
         }
       />
+      {/* .lathe-index takes the main's 12 px back on a phone, so the cards put it back, as the order cards do. */}
       {widgets.length > 0 && (
-        <Suspense fallback={<div aria-hidden="true" className="min-h-40" />}>
-          <ResourceWidgets widgets={widgets} path={lens == null ? `resources/${resource.uriKey}` : `resources/${resource.uriKey}/lenses/${lens.uriKey}`} />
-        </Suspense>
+        <div className="max-md:px-3">
+          <Suspense fallback={<div aria-hidden="true" className="min-h-40" />}>
+            <ResourceWidgets widgets={widgets} path={lens == null ? `resources/${resource.uriKey}` : `resources/${resource.uriKey}/lenses/${lens.uriKey}`} />
+          </Suspense>
+        </div>
       )}
       {/* The views rail at the card's left from 1100 px; narrower, beside an open preview panel, or beside a table too wide to fit, it folds into the toolbar's Views menu. */}
       <div ref={body} className="lathe-index-body" data-preview-open={preview.id === null ? undefined : ''} data-rail-folded={railFolded ? '' : undefined}>

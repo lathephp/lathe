@@ -84,6 +84,17 @@ describe('the cards of a Resource page', () => {
     expect(widgetCalls()).toEqual(['/lathe/api/resources/orders/widgets/orders']);
   });
 
+  // jsdom does no layout, so this pins the class; at 390 px a browser measured the cards at x=0..190 and 200..390 while the order cards keep 12 px.
+  it('gives the index cards the 12 px side gutter of the order cards below 768 px', async () => {
+    answer();
+    renderIndex([orders]);
+
+    await waitFor(() => {
+      expect(within(card()).getByText('3').tagName).toBe('P');
+    });
+    expect(card().closest('.lathe-index > *')?.className.split(' ')).toContain('max-md:px-3');
+  });
+
   it('asks a lens card for its value under the lens', async () => {
     const widgetCalls = answer();
     renderIndex([orders], { uriKey: 'pending-orders', name: 'Pending Orders' });
