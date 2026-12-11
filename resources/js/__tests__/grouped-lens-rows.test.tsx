@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { RowMenuPanel } from '../index/lazy';
-import { urlOf } from './preview-support';
+import { firstCell, panel, press, urlOf } from './preview-support';
 import { indexTable, renderPage } from './support';
 
 beforeAll(async () => {
@@ -15,7 +15,7 @@ afterEach(() => {
 const definition = { debounce: 0.5, paginationType: 'links', clickAction: 'ignore', polling: null, showPollingToggle: false, tableStyle: 'default', showColumnBorders: false, softDeletes: false };
 
 // Orders' Customer totals as the server sends it, each row able to run the given actions.
-function renderTotals({ rowActions, rowMenuActions }: { rowActions: string[]; rowMenuActions: string[] }) {
+function renderTotals({ rowActions = [], rowMenuActions = [], url = '/lathe/resources/orders/lens/customer-totals' }: { rowActions?: string[]; rowMenuActions?: string[]; url?: string } = {}) {
   const table = { ...indexTable('customer-totals'), sortKeys: [], rowMenuActions };
   table.rows.forEach((row) => Object.assign(row, { actions: rowActions }));
   const totals = { uriKey: 'customer-totals', name: 'Customer Totals', grouped: true as const };
@@ -30,7 +30,7 @@ function renderTotals({ rowActions, rowMenuActions }: { rowActions: string[]; ro
       lens: totals,
       lenses: [totals],
     },
-    { url: '/lathe/resources/orders/lens/customer-totals' },
+    { url },
   );
 }
 
@@ -50,5 +50,26 @@ describe("a grouped lens row's menu", () => {
     await waitFor(() => {
       expect(fetch.mock.calls.map(([url]) => urlOf(url))).toContain('/lathe/api/resources/orders/lenses/customer-totals/actions?display=table-row');
     });
+  });
+});
+
+describe('a grouped lens row and the preview panel', () => {
+  it('opens no preview on Space, since the row is no record', async () => {
+    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 204 }));
+    renderTotals();
+
+    firstCell().focus();
+    await press(' ');
+
+    expect(panel()).toBeNull();
+    expect(fetch.mock.calls.map(([url]) => urlOf(url)).filter((url) => url.includes('/preview'))).toEqual([]);
+  });
+
+  it('opens no preview from a ?preview= link', () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 204 }));
+    window.history.replaceState(null, '', '/lathe/resources/orders/lens/customer-totals?preview=1');
+    renderTotals({ url: '/lathe/resources/orders/lens/customer-totals?preview=1' });
+
+    expect(panel()).toBeNull();
   });
 });

@@ -18,15 +18,15 @@ function linked(): string | null {
 /**
  * The record the preview panel shows, or null while it is closed. The URL holds it as
  * ?preview=<id>, replaced and never pushed, so Back leaves the list; whether the panel is open
- * is saved per user per Resource.
+ * is saved per user per Resource. Off, as on a grouped lens whose rows are no records, it opens none.
  */
-export function usePreview(uriKey: string, savedOpen: boolean, first: Row['id'] | undefined) {
+export function usePreview(uriKey: string, savedOpen: boolean, first: Row['id'] | undefined, enabled = true) {
   const { apiPath } = useLathe();
   // A sort or a filter visits a URL built from the list's own keys; the panel puts its record back.
   const { url } = usePage();
   // A link names its record; a list the user left with the panel open opens it on the first row,
   // except on a phone, where the panel would cover the list before the user asked for a record.
-  const [id, setId] = useState<string | null>(() => linked() ?? (savedOpen && first !== undefined && !phone() ? String(first) : null));
+  const [id, setId] = useState<string | null>(() => (enabled ? (linked() ?? (savedOpen && first !== undefined && !phone() ? String(first) : null)) : null));
   const open = useRef(id !== null);
 
   function save(next: boolean) {
@@ -62,11 +62,17 @@ export function usePreview(uriKey: string, savedOpen: boolean, first: Row['id'] 
   return {
     id,
     show: (next: Row['id']) => {
+      if (!enabled) {
+        return;
+      }
       save(true);
       setId(String(next));
     },
     /** Space: opens on the row, or closes when it already shows that row. */
     toggle: (next: Row['id']) => {
+      if (!enabled) {
+        return;
+      }
       const same = id === String(next);
       save(!same);
       setId(same ? null : String(next));

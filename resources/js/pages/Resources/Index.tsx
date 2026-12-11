@@ -61,7 +61,8 @@ function IndexPage({ resource, table, state, count, error, lens, actions, widget
   const more = useLoadMore(resource.uriKey, table, state);
   usePolling(polling, !showPollingToggle || pollingChoice.on);
   const ids = more.rows.map((row) => row.id);
-  const preview = usePreview(resource.uriKey, table.previewOpen === true, ids[0]);
+  // A grouped lens row is no record, so it previews none.
+  const preview = usePreview(resource.uriKey, table.previewOpen === true, ids[0], lens?.grouped !== true);
   // Each row as an inline save left it, over the row the page loaded; a reload's newer row wins.
   const [saved, setSaved] = useState<Record<string, { over: Row; row: Row }>>({});
   const shown = more.rows.find((row) => String(row.id) === preview.id);
