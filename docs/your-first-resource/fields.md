@@ -189,7 +189,26 @@ Field::text('Name')->inline();
 Field::select('Status')->options(['draft', 'published'])->inline();
 ```
 
-Boolean, select, multi-select, text, textarea, number, belongsTo and morphTo fields support it. Any other type throws when `fields()` builds. A computed field, a read-only field and a field that is not on the index stay plain.
+Boolean, select, multi-select, text, number, date, date time, belongsTo and morphTo fields support it. Any other type throws when `fields()` builds. A computed field, a read-only field and a field that is not on the index stay plain.
+
+A date or date time cell opens a calendar and saves the day you pick. A date time keeps the record's time of day in the user's time zone, so moving an order placed at 23:30 to the next day keeps it at 23:30 there. A nullable date offers Clear; a required one does not.
+
+A cell can also edit a column of the row's belongsTo record. Name the field's attribute through the relation:
+
+```php
+Field::text('Customer email', 'customer.email')
+    ->rules('email', 'max:255', 'unique:customers,email,{{resourceId}}')
+    ->inline()
+    ->refreshesTable();
+```
+
+The save goes to the customer, not the order. The user needs `update` and `inlineEdit` on the order and `update` on the customer, under the customer's Resource; otherwise the cell reads as plain text and a save answers 403. `{{resourceId}}` in the rules is the customer's id, the customer Resource's `beforeUpdate()` and `afterUpdate()` run, and the update event, its Action Events entry and the stale-edit check are the customer's. The order's `updated_at` does not change. A row with no customer answers 422. Other rows of the same customer show the new value after the next reload, so such a field usually calls `refreshesTable()`. Only one belongsTo step works: a field on a to-many relation (`items.quantity`) or a deeper path throws when `fields()` builds.
+
+A field's attribute can also name one key of a JSON column with Laravel's arrow path. It reads and writes that key and keeps the column's other keys, inline and on the forms:
+
+```php
+Field::text('VAT number', 'details->vat')->rules('max:20')->nullable()->inline();
+```
 
 A user needs both the `update` and the `inlineEdit` abilities on the record. The server runs the field's rules before it saves. A field that is hidden or read-only for that record answers 403.
 
