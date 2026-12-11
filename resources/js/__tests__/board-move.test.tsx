@@ -326,6 +326,17 @@ describe('undoing a move', () => {
     expect(headers()).toEqual(['Pending2,424', 'Paid2,552', 'Shipped2,564', 'Cancelled2,460']);
   });
 
+  it("shows the toast text the field writes, as a cell's save does", async () => {
+    const said = new Response(JSON.stringify({ fields: { status: { value: 'paid', display: 'Paid' } }, updatedAt: 't1', toast: 'ORD-79194426 is now Paid' }), { status: 200 });
+    moveServer([said]);
+    await openBoard();
+    press(79194426, 'ArrowRight');
+
+    await waitFor(() => {
+      expect(toasts()).toContain('ORD-79194426 is now Paid');
+    });
+  });
+
   it("sends the move's undo token with its undo, so the server lets the card go back", async () => {
     const granted = new Response(JSON.stringify({ fields: { status: { value: 'paid', display: 'Paid' } }, updatedAt: 't1', undo: 'grant-1' }), { status: 200 });
     const patches = moveServer([granted, ok('pending', 't2')]);

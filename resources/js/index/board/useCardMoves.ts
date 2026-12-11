@@ -171,7 +171,7 @@ export function useCardMoves(uriKey: string, board: Board, columns: Columns, onS
       } else if (!handle.taken()) {
         const value = reply?.fields[board.field.key]?.display ?? labelOf(to);
 
-        toast.success(__(':field changed to :value.', { field: board.field.label, value }), { action: { label: __('Undo'), onClick: handle.take } });
+        toast.success(reply?.toast ?? __(':field changed to :value.', { field: board.field.label, value }), { action: { label: __('Undo'), onClick: handle.take } });
       }
 
       return true;
