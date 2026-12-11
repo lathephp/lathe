@@ -129,8 +129,11 @@ it('counts the groups, not the orders of the first group', function (string $res
     customerWithOrders('Ben', [500]);
     customerWithOrders('Cy', [1000, 1000, 1000, 1500]);
 
-    expect($this->getJson("/lathe/api/resources/{$resource}/lenses/customer-totals/count")->assertOk()->json())
-        ->toMatchArray(['value' => 3, 'capped' => false, 'estimated' => false]);
+    $count = $this->getJson("/lathe/api/resources/{$resource}/lenses/customer-totals/count")->assertOk()->json();
+
+    expect($count['value'])->toBe(3)
+        ->and($count['capped'])->toBeFalse()
+        ->and($count['estimated'])->toBeFalse();
 })->with([
     'exact' => ['exact-count-orders'],
     'capped' => ['orders'],
