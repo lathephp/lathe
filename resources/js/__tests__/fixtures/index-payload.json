@@ -1774,5 +1774,159 @@
                 "updatedAt": "2026-01-15T09:30:00.000Z"
             }
         ]
+    },
+    "customer-totals": {
+        "columns": [
+            {
+                "key": "customer_name",
+                "attribute": "customer_name",
+                "label": "Customer",
+                "component": "text-field",
+                "sortable": false,
+                "sortKey": "customer_name",
+                "computed": false,
+                "inline": true,
+                "inlineRecord": true,
+                "visibleWhen": null,
+                "requiredWhen": null,
+                "readonlyWhen": null,
+                "dependsOn": [],
+                "optionsFrom": null,
+                "nullable": false,
+                "stacked": false,
+                "fullWidth": false,
+                "columnSpan": null,
+                "indexWidth": null,
+                "borderless": false,
+                "compact": false,
+                "textAlign": "left",
+                "placeholder": null,
+                "help": null,
+                "helpWidth": null,
+                "wrapping": false,
+                "section": null,
+                "autocomplete": null,
+                "copyable": false,
+                "maxlength": null,
+                "enforceMaxlength": false,
+                "asHtml": false,
+                "asEncodedHtml": false,
+                "translatable": null,
+                "meta": [],
+                "suggestions": []
+            },
+            {
+                "key": "orders_count",
+                "attribute": "orders_count",
+                "label": "Orders",
+                "component": "number-field",
+                "sortable": true,
+                "sortKey": "orders_count",
+                "computed": false,
+                "inline": false,
+                "visibleWhen": null,
+                "requiredWhen": null,
+                "readonlyWhen": null,
+                "dependsOn": [],
+                "optionsFrom": null,
+                "nullable": false,
+                "stacked": false,
+                "fullWidth": false,
+                "columnSpan": null,
+                "indexWidth": null,
+                "borderless": false,
+                "compact": false,
+                "textAlign": "right",
+                "placeholder": null,
+                "help": null,
+                "helpWidth": null,
+                "wrapping": false,
+                "section": null,
+                "autocomplete": null,
+                "min": null,
+                "max": null,
+                "step": null,
+                "meta": []
+            },
+            {
+                "key": "spent_cents",
+                "attribute": "spent_cents",
+                "label": "Spent",
+                "component": "currency-field",
+                "sortable": true,
+                "sortKey": "spent_cents",
+                "computed": false,
+                "inline": false,
+                "visibleWhen": null,
+                "requiredWhen": null,
+                "readonlyWhen": null,
+                "dependsOn": [],
+                "optionsFrom": null,
+                "nullable": false,
+                "stacked": false,
+                "fullWidth": false,
+                "columnSpan": null,
+                "indexWidth": null,
+                "borderless": false,
+                "compact": false,
+                "textAlign": "right",
+                "placeholder": null,
+                "help": null,
+                "helpWidth": null,
+                "wrapping": false,
+                "section": null,
+                "autocomplete": null,
+                "min": null,
+                "max": null,
+                "step": "0.01",
+                "meta": [],
+                "currency": "USD",
+                "symbol": null
+            }
+        ],
+        "titleColumn": null,
+        "rowKey": "customer_id",
+        "rows": [
+            {
+                "id": 2,
+                "title": "",
+                "cells": {
+                    "customer_name": {
+                        "value": "Grace Hopper",
+                        "display": "Grace Hopper"
+                    },
+                    "orders_count": {
+                        "value": 1,
+                        "display": "1"
+                    },
+                    "spent_cents": {
+                        "value": "499.00",
+                        "display": "$499.00"
+                    }
+                },
+                "abilities": {},
+                "updatedAt": null
+            },
+            {
+                "id": 1,
+                "title": "",
+                "cells": {
+                    "customer_name": {
+                        "value": "Ada Lovelace",
+                        "display": "Ada Lovelace"
+                    },
+                    "orders_count": {
+                        "value": 1,
+                        "display": "1"
+                    },
+                    "spent_cents": {
+                        "value": "12.50",
+                        "display": "$12.50"
+                    }
+                },
+                "abilities": {},
+                "updatedAt": null
+            }
+        ]
     }
 }

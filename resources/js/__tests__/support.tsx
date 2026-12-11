@@ -91,7 +91,7 @@ export function renderPage(component: string, props: Record<string, unknown>, op
  * tests/Feature/Resources/IndexPayloadSnapshotTest.php writes. A fresh copy each call, so a
  * test can change a row's abilities or a column's flags.
  */
-export function indexTable(uriKey: keyof typeof indexPayload) {
+export function indexTable<K extends keyof typeof indexPayload>(uriKey: K): (typeof indexPayload)[K] {
   return structuredClone(indexPayload[uriKey]);
 }
 

@@ -27,15 +27,19 @@ it('matches the committed index snapshot the JS tests read', function () {
 
     $snapshot = [];
 
-    foreach (['posts', 'orders', 'customers'] as $uriKey) {
-        $table = $this->getJson("/lathe/api/resources/{$uriKey}")->assertOk()->json('table');
+    // Customer totals is Orders' grouped lens: its rows are customers, keyed by customer_id.
+    foreach (['posts' => 'posts', 'orders' => 'orders', 'customers' => 'customers', 'customer-totals' => 'orders/lenses/customer-totals'] as $uriKey => $path) {
+        $response = $this->getJson("/lathe/api/resources/{$path}")->assertOk();
+        $table = $response->json('table');
+        // Each row's abilities as sent: an empty map stays {} where an array decode would read [].
+        $sent = json_decode((string) $response->getContent(), false, 512, JSON_THROW_ON_ERROR)->table->rows;
         // Only the table, and each row's keys the page draws: widgets, cards and the action list
         // change with the workbench, and no cell test reads them.
         $snapshot[$uriKey] = [
             'columns' => $table['columns'],
             'titleColumn' => $table['titleColumn'],
             'rowKey' => $table['rowKey'],
-            'rows' => array_map(fn (array $row) => array_intersect_key($row, array_flip(['id', 'title', 'cells', 'abilities', 'updatedAt', 'trashed'])), $table['rows']),
+            'rows' => array_map(fn (array $row, int $i) => array_intersect_key(array_merge($row, ['abilities' => $sent[$i]->abilities]), array_flip(['id', 'title', 'cells', 'abilities', 'updatedAt', 'trashed'])), $table['rows'], array_keys($table['rows'])),
         ];
     }
 

@@ -22,7 +22,7 @@ function renderLens() {
       Object.assign(column, { inline: true });
     }
     if ('meter' in column) {
-      column.meter = null;
+      Object.assign(column, { meter: null });
     }
     // These tests read the cells a save sends back; a reload of the lens would ask a server there is none of.
     if ('refreshesTable' in column) {
@@ -46,19 +46,18 @@ function renderLens() {
 
 const reply = (fields: Record<string, unknown>, updatedAt: string) => new Response(JSON.stringify({ fields, updatedAt }), { status: 200 });
 
-// Orders' Customer totals: one grouped row per customer, keyed by customer_id, with no record abilities.
+// Orders' Customer totals as the server sends it: one grouped row per customer, keyed by customer_id.
 function renderTotals() {
-  const orders = indexTable('orders');
-  const customer = { ...orders.columns[0], key: 'customer_name', attribute: 'customer_name', label: 'Customer', sortable: false, sortKey: 'customer_name', inline: true, inlineRecord: true };
+  const table = indexTable('customer-totals');
   const totals = { uriKey: 'customer-totals', name: 'Customer Totals', grouped: true as const };
 
   return renderPage(
     'Resources/Index',
     {
       resource: { uriKey: 'orders', label: 'Orders', singularLabel: 'Order', perPageOptions: [25], searchable: false, softDeletes: false, abilities: { create: false }, definition: { ...definition, clickAction: 'ignore' } },
-      table: { columns: [customer], titleColumn: 'customer_name', rowKey: 'customer_id', rows: [{ id: 7, title: 'Ada', cells: { customer_name: { value: 'Ada', display: 'Ada' } }, abilities: {}, updatedAt: null }], sortKeys: [] },
+      table: { ...table, sortKeys: [] },
       state: { page: 1, perPage: 25, hasMorePages: false },
-      count: { value: 1, exact: true, capped: false, estimated: false },
+      count: { value: table.rows.length, exact: true, capped: false, estimated: false },
       lens: totals,
       lenses: [totals],
     },
@@ -137,6 +136,7 @@ describe('inline edits on a lens', () => {
 describe('a lens cell saved to its own record', () => {
   it("edits Customer on a grouped row and saves it through the lens's route", async () => {
     const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(reply({ customer_name: { value: 'Ada King', display: 'Ada King' } }, '2026-12-11T08:00:00.000Z'));
+    const first = indexTable('customer-totals').rows[0];
     renderTotals();
 
     await editCell('Customer');
@@ -147,7 +147,7 @@ describe('a lens cell saved to its own record', () => {
       expect(screen.queryByText('Saving…')).toBeNull();
     });
 
-    expect(urlOf(fetch.mock.calls[0]?.[0] ?? '')).toBe('/lathe/api/resources/orders/lenses/customer-totals/7/field/customer_name');
+    expect(urlOf(fetch.mock.calls[0]?.[0] ?? '')).toBe(`/lathe/api/resources/orders/lenses/customer-totals/${String(first?.id)}/field/customer_name`);
     expect(fetch.mock.calls[0]?.[1]?.method).toBe('PATCH');
     expect(cellOf('Customer').textContent).toContain('Ada King');
   });

@@ -103,10 +103,12 @@ it('breaks a tie on Spent by the row key in the sort direction, one row per page
 it('opens no record from a grouped row', function () {
     customerWithOrders('Ada', [1000]);
 
-    $json = $this->getJson('/lathe/api/resources/orders/lenses/customer-totals')->assertOk()->json();
+    $response = $this->getJson('/lathe/api/resources/orders/lenses/customer-totals')->assertOk();
+    $json = $response->json();
 
+    // An empty map, as the frontend reads a row's abilities by name, never an empty list.
     expect($json['table']['rowKey'])->toBe('customer_id')
-        ->and($json['table']['rows'][0]['abilities'])->toBe([])
+        ->and($response->getContent())->toContain('"abilities":{}')
         ->and($json['resource']['definition']['clickAction'])->toBe('ignore')
         ->and($json['table']['previewOpen'])->toBeFalse()
         ->and($json['table'])->not->toHaveKey('phoneCard');

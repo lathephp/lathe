@@ -181,7 +181,7 @@ class IndexPayload
             ...(($tone = RowTone::of($class, $resource, $model)) === null ? [] : ['tone' => $tone]),
             'title' => $resource->forModel($model)->title(),
             'cells' => FieldResolver::cells($model, $fields),
-            'abilities' => $groupedRowKey !== null ? [] : ($abilities[$this->key($model)] ?? []),
+            'abilities' => $groupedRowKey !== null ? new \stdClass : ($abilities[$this->key($model)] ?? []),
             'actions' => $menu->runnableOn($class, $rowActions, $model),
             ...($tokens ? ['updatedAt' => TrafficCop::token($model)] : []),
             ...($softDeletes ? ['trashed' => method_exists($model, 'trashed') && $model->trashed() === true] : []),
