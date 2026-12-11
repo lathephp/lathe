@@ -30,6 +30,8 @@ export interface FieldSchema {
   requiredWhen?: ConditionData | null;
   readonlyWhen?: ConditionData | null;
   immutable?: boolean;
+  /** A successful inline save reloads the list's rows, tab counts and summaries. */
+  refreshesTable?: boolean;
   meta: Record<string, unknown>;
   [option: string]: unknown;
 }

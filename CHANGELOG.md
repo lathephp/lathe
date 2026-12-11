@@ -6,6 +6,7 @@ All notable changes to Lathe are listed here. The format follows [Keep a Changel
 
 ### Added
 
+- `[api]` `refreshesTable()` on an inline field reloads the list's rows, tab counts and summaries after a successful save, in one request once every save in flight has answered, so a row that no longer matches the list leaves it and the counts follow. Orders' Status has it: a pending order saved as Paid leaves the Pending tab and its count drops by one.
 - `[api]` `inlineToast(string|Closure $toast)` on a field sets the toast an inline save of it shows, in place of ":field changed to :value."; the toast keeps its Undo, and a Closure reads the saved record and its new value. Orders' Status says "ORD-1001 is now Paid".
 - `[api]` The `Alert` component of `@lathephp/ui` takes `variant="warning"`, drawn by each style's `cn-alert-variant-warning` rule with the warning colour pair.
 

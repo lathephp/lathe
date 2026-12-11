@@ -1606,6 +1606,7 @@ Lathe\Field\Field::autocomplete(array|string|bool $tokens): static
 Lathe\Field\Field::bool $filterable  [protected]
 Lathe\Field\Field::bool $frozen  [protected]
 Lathe\Field\Field::bool $inline  [protected]
+Lathe\Field\Field::bool $refreshesTable  [protected]
 Lathe\Field\Field::bool $sortable  [protected]
 Lathe\Field\Field::borderless(bool $borderless = true): static
 Lathe\Field\Field::canSee(Closure $callback): static
@@ -1692,6 +1693,7 @@ Lathe\Field\Field::placeholder(string $placeholder): static
 Lathe\Field\Field::plainText(string $html): string  [protected static]
 Lathe\Field\Field::readonly(Closure|bool $readonly = true): static
 Lathe\Field\Field::readonlyWhen(Lathe\Field\Condition $condition): static
+Lathe\Field\Field::refreshesTable(bool $refreshes = true): static
 Lathe\Field\Field::required(Closure|bool $required = true): static
 Lathe\Field\Field::requiredWhen(Lathe\Field\Condition $condition): static
 Lathe\Field\Field::resolve(object $record, ?string $attribute = NULL): mixed

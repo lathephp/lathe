@@ -1,3 +1,4 @@
+import { router } from '@inertiajs/react';
 import { ApiError, request, toast, type useTranslation } from '@lathephp/core';
 import type { Cell, FieldSchema } from '../fields/types';
 import { lastToken, pushUndo, saved } from './undo';
@@ -86,10 +87,45 @@ export interface InlineSave {
 const queues = new Map<string, Promise<unknown>>();
 const passed = new Map<string, Map<string | null | undefined, string | null | undefined>>();
 
+// A save of a field marked refreshesTable asks its list for the rows, tab counts and summaries
+// once no save of the page is in flight, so saves on several rows close together reload once,
+// after the last answer. A newer reload cancels the one still on its way.
+let inFlight = 0;
+let refreshing: string | null = null;
+let cancelReload: (() => void) | null = null;
+
+function reloadList() {
+  const uriKey = refreshing;
+
+  if (uriKey === null || inFlight > 0) {
+    return;
+  }
+
+  refreshing = null;
+
+  // Only the Resource's list and its lenses hold these props; a relation table on a record page keeps its rows.
+  if (!new RegExp(`/resources/${uriKey}(/lens/[^/]+)?/?$`).test(window.location.pathname)) {
+    return;
+  }
+
+  cancelReload?.();
+  router.reload({
+    only: ['table', 'state', 'count', 'tabCounts', 'summaries', 'navigationBadges'],
+    onCancelToken: ({ cancel }) => {
+      cancelReload = cancel;
+    },
+    onFinish: () => {
+      cancelReload = null;
+    },
+  });
+}
+
 /** Forgets every record's queue and tokens, as for a test that starts a page afresh. */
 export function forgetSaves(): void {
   queues.clear();
   passed.clear();
+  inFlight = 0;
+  refreshing = null;
 }
 
 /** The token a row that showed `shown` holds after this tab's saves of the record. */
@@ -108,17 +144,27 @@ function moved(key: string, shown: string | null | undefined): string | null | u
 
 function send(save: InlineSave, value: unknown, extra: Record<string, unknown>, updatedAt: string | null | undefined) {
   const key = record(save);
+  inFlight++;
   const turn = async () => {
-    const token = moved(key, updatedAt);
-    const reply = await patchField({ apiPath: save.apiPath, uriKey: save.uriKey, rowId: save.rowId, key: save.column.key }, value, token, extra);
+    try {
+      const token = moved(key, updatedAt);
+      const reply = await patchField({ apiPath: save.apiPath, uriKey: save.uriKey, rowId: save.rowId, key: save.column.key }, value, token, extra);
 
-    if (reply !== null && reply.updatedAt !== undefined && reply.updatedAt !== token) {
-      const chain = passed.get(key) ?? new Map<string | null | undefined, string | null | undefined>();
-      chain.set(token, reply.updatedAt);
-      passed.set(key, chain);
+      if (reply !== null && reply.updatedAt !== undefined && reply.updatedAt !== token) {
+        const chain = passed.get(key) ?? new Map<string | null | undefined, string | null | undefined>();
+        chain.set(token, reply.updatedAt);
+        passed.set(key, chain);
+      }
+
+      if (reply !== null && save.column.refreshesTable === true) {
+        refreshing = save.uriKey;
+      }
+
+      return reply;
+    } finally {
+      inFlight--;
+      reloadList();
     }
-
-    return reply;
   };
   // The next save waits for this one to settle, whether it passed or was refused.
   const done = (queues.get(key) ?? Promise.resolve()).then(turn, turn);

@@ -237,6 +237,7 @@
                 "sortKey": "status",
                 "computed": false,
                 "inline": true,
+                "refreshesTable": true,
                 "visibleWhen": null,
                 "requiredWhen": null,
                 "readonlyWhen": null,

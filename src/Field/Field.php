@@ -49,6 +49,9 @@ class Field implements JsonSerializable
 
     protected bool $inline = false;
 
+    /** Whether a successful inline save of this field reloads the list's rows, tab counts and summaries. */
+    protected bool $refreshesTable = false;
+
     /** What an inline save of this field says in its toast, in place of ":field changed to :value." */
     protected string|Closure|null $inlineToast = null;
 
@@ -279,6 +282,18 @@ class Field implements JsonSerializable
         }
 
         $this->inline = $inline;
+
+        return $this;
+    }
+
+    /**
+     * Reload the list's rows, tab counts and summaries after a successful inline save of this
+     * field, so a row that no longer matches the list leaves it. Saves close together reload once.
+     */
+    public function refreshesTable(bool $refreshes = true): static
+    {
+        $this->mutate();
+        $this->refreshesTable = $refreshes;
 
         return $this;
     }
@@ -1348,6 +1363,7 @@ class Field implements JsonSerializable
             'sortKey' => $this->getSortableUriKey(),
             'computed' => $this->isComputed(),
             'inline' => $this->isInlineEditable(Evaluator::currentRequest()),
+            ...($this->refreshesTable ? ['refreshesTable' => true] : []),
             'visibleWhen' => $this->visibleWhen,
             'requiredWhen' => $this->requiredWhen,
             'readonlyWhen' => $this->readonlyWhen,

@@ -179,6 +179,12 @@ A user needs both the `update` and the `inlineEdit` abilities on the record. The
 
 A save carries the list's search, filters, tab, page and group as its query, so a closure that reads `$request`, such as `displayUsing()`, `options()` or `canSee()`, sees the values the list drew the row with. The sent filters and tab never narrow which record the save finds.
 
+A saved row stays in the list as it is, even when it no longer matches the list's tab or filters. `refreshesTable()` reloads the list's rows, tab counts and summaries after each successful save, so such a row leaves and the counts follow. Saves made close together reload once, after the last one answers.
+
+```php
+Field::select('Status')->options($statuses)->inline()->refreshesTable();
+```
+
 A save toasts ":field changed to :value." with an Undo button. `inlineToast(string|Closure $toast)` sets the text instead and keeps the Undo. A closure takes the saved record and the new value:
 
 ```php

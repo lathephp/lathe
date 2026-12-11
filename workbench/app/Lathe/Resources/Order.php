@@ -102,7 +102,7 @@ class Order extends Resource
             $this->total()->summarize(Summary::sum()->label('Revenue')->format(fn (int|float|string $cents) => (string) $this->total()->formatMoney((float) $cents / 100))),
             // Grouped by Placed, the group header names the day, so each row shows only its time.
             Field::dateTime('Placed', 'placed_at')->sortable()->displayUsing(
-                fn (mixed $value, LatheRequest $request) => is_string($value) && $value !== '' && $request->query('group') === 'placed'
+                fn (mixed $value, ?LatheRequest $request) => is_string($value) && $value !== '' && $request?->query('group') === 'placed'
                     ? Carbon::parse($value)->setTimezone(app(Timezone::class)->forRequest($request))->format('H:i')
                     : $value,
             ),
@@ -130,6 +130,7 @@ class Order extends Resource
             ->badges(['pending' => 'warning', 'paid' => 'info', 'shipped' => 'success', 'cancelled' => 'neutral'])
             ->meter(except: ['cancelled'])
             ->inline()
+            ->refreshesTable()
             ->inlineToast(fn (OrderModel $record) => "{$record->number} is now ".(self::STATUSES[$record->status] ?? $record->status));
     }
 

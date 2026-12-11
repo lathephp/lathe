@@ -1,0 +1,61 @@
+<?php
+
+namespace Lathe\Tests\Feature\Resources;
+
+use Illuminate\Support\Facades\Gate;
+use Lathe\Field\Field;
+use Lathe\Http\Middleware\HandleInertiaRequests;
+use Workbench\App\Models\Order;
+use Workbench\App\Models\User;
+use Workbench\Database\Seeders\DemoSeeder;
+
+beforeEach(function () {
+    $this->artisan('migrate')->assertSuccessful();
+    $this->seed(DemoSeeder::class);
+    Gate::define('viewLathe', fn (User $user) => true);
+    $this->actingAs(User::where('email', 'admin@lathephp.com')->firstOrFail());
+});
+
+/**
+ * The props the client's reload after a refreshesTable save asks for, in one request.
+ *
+ * @return array<string, mixed>
+ */
+function reloadAfterSave(string $query): array
+{
+    /** @var array<string, mixed> */
+    return test()->get('/lathe/resources/orders?'.$query, [
+        'X-Inertia' => 'true',
+        'X-Inertia-Partial-Component' => 'Resources/Index',
+        'X-Inertia-Partial-Data' => 'table,state,count,tabCounts,summaries,navigationBadges',
+        'X-Inertia-Version' => (string) app(HandleInertiaRequests::class)->version(request()),
+    ])->assertOk()->json('props');
+}
+
+it('names refreshesTable on the column of a field that has it, and on no other', function () {
+    expect(Field::select('Status')->options(['a'])->inline()->refreshesTable()->jsonSerialize())->toMatchArray(['refreshesTable' => true])
+        ->and(Field::select('Status')->options(['a'])->inline()->jsonSerialize())->not->toHaveKey('refreshesTable');
+});
+
+it("marks Orders' Status to reload the list after a save", function () {
+    $columns = collect($this->getJson('/lathe/api/resources/orders')->assertOk()->json('table.columns'))->keyBy('key');
+
+    expect($columns['status']['refreshesTable'] ?? null)->toBeTrue()
+        ->and($columns['number'])->not->toHaveKey('refreshesTable');
+});
+
+it("reloads the Pending tab's rows, both tab counts and the Revenue summary in one request after a save", function () {
+    $order = Order::query()->where('status', 'pending')->orderByDesc('total_cents')->firstOrFail();
+    $before = reloadAfterSave('tab=pending&q='.$order->number);
+    $tabs = fn (array $props) => collect($props['tabCounts'])->map(fn (array $tab) => $tab['count']['value']);
+    $revenue = fn (array $props) => $props['summaries']['allRecords']['total_cents'][0]['value'];
+
+    $this->patchJson("/lathe/api/resources/orders/{$order->id}/field/status?tab=pending&q={$order->number}", ['value' => 'paid'])->assertOk();
+    $after = reloadAfterSave('tab=pending&q='.$order->number);
+
+    expect(collect($before['table']['rows'])->pluck('id')->all())->toContain($order->id)
+        ->and(collect($after['table']['rows'])->pluck('id')->all())->not->toContain($order->id)
+        ->and($tabs($after)['pending'])->toBe($tabs($before)['pending'] - 1)
+        ->and($tabs($after)['paid'])->toBe($tabs($before)['paid'] + 1)
+        ->and($revenue($after))->not->toBe($revenue($before));
+});
