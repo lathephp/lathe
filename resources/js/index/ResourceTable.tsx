@@ -212,6 +212,26 @@ export function ResourceTable({ resource, table, state, loading, selection, sort
   const header = useRef<HTMLTableRowElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const grid = useRef<HTMLTableElement>(null);
+  // Each column's width as the rows last laid it out, which the loading rows keep.
+  const widths = useRef<number[]>([]);
+
+  // The loading rows hold no text, so without the widths a sort or a page relays the columns.
+  useLayoutEffect(() => {
+    if (!loading) {
+      widths.current = Array.from(header.current?.cells ?? [], (cell) => cell.getBoundingClientRect().width);
+
+      return;
+    }
+
+    const cells = grid.current?.querySelector<HTMLTableRowElement>('tbody tr[data-skeleton]')?.cells ?? [];
+    Array.from(cells).forEach((cell, index) => {
+      const width = widths.current[index];
+
+      if (width !== undefined && width > 0) {
+        cell.style.minWidth = `${String(width)}px`;
+      }
+    });
+  }, [loading, table]);
   // The data rows in the order the grid counts them: a folded group's rows are not drawn.
   const shown = table.rows.filter((row) => row.group === undefined || !collapsed.includes(row.group.key));
   const tick = useGrid(grid, shown, selection, preview);
@@ -440,7 +460,10 @@ export function ResourceTable({ resource, table, state, loading, selection, sort
           {loading
             ? Array.from({ length: state.perPage === 'all' ? table.rows.length : state.perPage }, (_, index) => (
                 <tr key={index} data-skeleton="" aria-hidden="true" className={bodyRow}>
-                  <td className={cn(checkboxColumn, border)} />
+                  <td className={cn(checkboxColumn, border)}>
+                    {/* eslint-disable-next-line lathe/no-raw-ui -- the table's selection boxes stay native, the shipped design of a row's tick */}
+                    <input type="checkbox" disabled tabIndex={-1} className="block size-4" />
+                  </td>
                   {columns.map((column) => (
                     <td key={column.key} className={cn('px-3', border)}>
                       <span data-slot="skeleton" className="cn-skeleton block h-3" />

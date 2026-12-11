@@ -271,6 +271,24 @@ describe('orders pagination', () => {
     expect(visit.mock.calls[0]?.[1]).toMatchObject({ data: { per_page: 50 } });
   });
 
+  // jsdom lays nothing out, so each header cell reports a width; the browser shots hold the real layout.
+  it('keeps each column as wide as its rows were, and the row ticks, while a page loads', () => {
+    vi.spyOn(HTMLTableCellElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLTableCellElement) {
+      return DOMRect.fromRect({ width: 40 + this.cellIndex * 30, height: 40 });
+    });
+    vi.spyOn(router, 'visit').mockImplementation((_url, options) => {
+      (options as { onStart?: () => void }).onStart?.();
+    });
+    renderOrders();
+    const widths = Array.from(document.querySelectorAll('thead th'), (cell) => `${String(40 + (cell as HTMLTableCellElement).cellIndex * 30)}px`);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+
+    const first = document.querySelector('tbody tr[data-skeleton]') as HTMLTableRowElement;
+    expect(Array.from(first.cells, (cell) => cell.style.minWidth)).toEqual(widths);
+    expect(first.cells[0]?.querySelector('input[type="checkbox"]')?.hasAttribute('disabled')).toBe(true);
+  });
+
   it('shows a skeleton of the page size for at least 300 ms while a page loads', () => {
     vi.useFakeTimers();
     let finish: () => void = () => undefined;
