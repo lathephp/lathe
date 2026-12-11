@@ -4,23 +4,32 @@ import { indexTable, renderPage } from './support';
 
 // The Customers list and the edit form replies the edit-in-place tests share.
 
-export function definition(editIn: string | undefined) {
-  return { debounce: 0.5, paginationType: 'links', clickAction: 'detail', polling: null, showPollingToggle: false, tableStyle: 'default', showColumnBorders: false, softDeletes: false, savedTabs: false, ...(editIn === undefined ? {} : { editIn }) };
+export function definition(editIn: string | undefined, clickAction = 'detail') {
+  return { debounce: 0.5, paginationType: 'links', clickAction, polling: null, showPollingToggle: false, tableStyle: 'default', showColumnBorders: false, softDeletes: false, savedTabs: false, ...(editIn === undefined ? {} : { editIn }) };
 }
 
-function text(key: string, label: string, value: string) {
+export function text(key: string, label: string, value: string) {
   return { key, attribute: key, label, component: 'text-field', sortable: false, computed: false, nullable: false, stacked: false, fullWidth: false, columnSpan: null, indexWidth: null, borderless: false, compact: false, textAlign: 'left', placeholder: null, help: null, helpWidth: null, wrapping: false, section: null, autocomplete: null, meta: {}, value };
 }
 
-const layout = [
+export const layout = [
   { type: 'panel', attribute: 'details', name: 'Details', fields: ['name', 'email'], toolbar: true, collapsible: false, collapsed: false, hideHeading: false, headingInCard: false, help: null, limit: null, columns: null, columnSpan: null, borderless: false },
 ];
 const updateFields = { fields: [text('name', 'Name', 'Grace Hopper'), text('email', 'Email', 'grace@example.com')], layout, updatedAt: '2026-12-01T09:00:00.000Z' };
 
-function customers(editIn?: string) {
+function customers(editIn?: string, clickAction?: string, inline = true) {
+  const table = indexTable('customers');
+
+  if (!inline) {
+    // A cell that edits in place is no link, so a row click needs rows that do not.
+    for (const row of table.rows) {
+      row.abilities.inlineEdit = false;
+    }
+  }
+
   return {
-    resource: { uriKey: 'customers', label: 'Customers', singularLabel: 'Customer', perPageOptions: [25], abilities: { create: true }, definition: definition(editIn) },
-    table: indexTable('customers'),
+    resource: { uriKey: 'customers', label: 'Customers', singularLabel: 'Customer', perPageOptions: [25], abilities: { create: true }, definition: definition(editIn, clickAction) },
+    table,
     state: { page: 1, perPage: 25, hasMorePages: false },
   };
 }
@@ -51,8 +60,8 @@ export function server(...saves: Response[]) {
   return puts;
 }
 
-export function renderList(editIn?: string) {
-  renderPage('Resources/Index', customers(editIn), { url: '/lathe/resources/customers' });
+export function renderList(editIn?: string, clickAction?: string, inline = true) {
+  renderPage('Resources/Index', customers(editIn, clickAction, inline), { url: '/lathe/resources/customers' });
 }
 
 export function pencil(): HTMLElement {
