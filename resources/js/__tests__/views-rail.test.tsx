@@ -271,6 +271,20 @@ describe('views menu', () => {
     expect(document.activeElement).toBe(button);
   });
 
+  it('closes on Escape pressed on the button itself, which keeps the focus', () => {
+    renderOrders();
+    const button = screen.getByRole('button', { name: 'Views Pending' });
+    button.focus();
+    // jsdom turns no Enter into a click, so the click stands for it.
+    fireEvent.click(button);
+    expect(screen.getByRole('dialog', { name: 'Views' })).toBeTruthy();
+
+    fireEvent.keyDown(button, { key: 'Escape' });
+
+    expect(document.querySelector('.lathe-views-popover')).toBeNull();
+    expect(document.activeElement).toBe(button);
+  });
+
   it('closes on a press outside it', () => {
     renderOrders();
     fireEvent.click(screen.getByRole('button', { name: 'Views Pending' }));

@@ -354,7 +354,18 @@ export function useViews({ resource, state, visit }: ViewsProps): Views | null {
   return {
     rail: list('rail'),
     button: (
-      <div ref={box} className="lathe-views-menu">
+      // Escape closes the popover from the button or from inside it, unless a menu inside took it.
+      // eslint-disable-next-line jsx-a11y/no-static-element-interactions
+      <div
+        ref={box}
+        className="lathe-views-menu"
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && open) {
+            setOpen(false);
+            trigger.current?.focus();
+          }
+        }}
+      >
         <Button
           ref={trigger}
           variant="ghost"
@@ -375,20 +386,8 @@ export function useViews({ resource, state, visit }: ViewsProps): Views | null {
           <ChevronDown aria-hidden="true" className="size-3.5" />
         </Button>
         {open && (
-          // Absolute, so opening it moves nothing under the toolbar. Escape closes it unless a menu inside took it.
-          // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
-          <div
-            id={`${id}-views`}
-            role="dialog"
-            aria-label={__('Views')}
-            className="lathe-views-popover"
-            onKeyDown={(event) => {
-              if (event.key === 'Escape') {
-                setOpen(false);
-                trigger.current?.focus();
-              }
-            }}
-          >
+          // Absolute, so opening it moves nothing under the toolbar.
+          <div id={`${id}-views`} role="dialog" aria-label={__('Views')} className="lathe-views-popover">
             {list('menu')}
           </div>
         )}
