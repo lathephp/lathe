@@ -25,6 +25,8 @@ function renderRows(uriKey: 'orders' | 'customers', { update = true, meter = fal
   });
   table.rows.forEach((row) => {
     row.abilities.update = update;
+    // The chevron's shape is what these read, so the shipped order keeps every status rather than its own one.
+    delete (row.cells as Record<string, { options?: unknown }>).status?.options;
   });
   // The workbench has no inline boolean, so the customers' Name column is re-typed as one.
   if (boolean) {

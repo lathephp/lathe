@@ -11,7 +11,7 @@ import { type BarHost, FilterBar } from '../index/FilterBar';
 import { filterVisits } from '../index/FilterChips';
 import { countText } from '../index/countText';
 import { Pagination } from '../index/Pagination';
-import { alignClass, cursorCell, HeaderCell, inlineName, nextSort, rowClass } from '../index/ResourceTable';
+import { alignClass, cursorCell, editsInline, HeaderCell, inlineName, nextSort, rowClass } from '../index/ResourceTable';
 import type { IndexFilter } from '../index/types';
 import { applyChanges, type IndexUrlState } from '../index/useIndexState';
 import { useRowSelection } from '../index/useRowSelection';
@@ -362,8 +362,8 @@ function PanelBody({ parent, field, bodyId, onToggle, tab }: RelationPanelProps 
                       const kept = saved[String(row.related_id)];
                       const fresh = kept?.over === row ? kept : undefined;
                       const cell = (fresh?.cells ?? row.cells)[column.key];
-                      // A cell edits in place, against the related record, for a user who may update it and edit inline.
-                      const inline = column.inline === true && row.abilities.update === true && row.abilities.inlineEdit !== false;
+                      // A cell edits in place against the related record.
+                      const inline = editsInline(column, row, cell);
                       const opens = index === 0 && !inline;
 
                       return (

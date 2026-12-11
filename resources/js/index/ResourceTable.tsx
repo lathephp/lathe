@@ -33,6 +33,18 @@ export function inlineName(column: Column, cell: Cell, __: Translator): string {
   return `${column.label}: ${spoken(column, cell)}. ${__('Change :field', { field: column.label.toLowerCase() })}`;
 }
 
+/**
+ * Whether a cell edits in place, on a list and on a relation table: an inline column, a user who may update
+ * the row and edit inline, and a record whose own options offer a value other than the one it holds.
+ */
+export function editsInline(column: Column, row: { abilities: Record<string, boolean> }, cell: Cell | undefined): boolean {
+  const options = cell?.options;
+  // A shipped order may only stay shipped, so its Status reads like any read-only cell.
+  const fixed = options !== undefined && (options.length === 0 || (!Array.isArray(cell?.value) && options.every((option) => option.value === String(cell?.value))));
+
+  return column.inline === true && row.abilities.update === true && row.abilities.inlineEdit !== false && !fixed;
+}
+
 export const rowHeights = { compact: 'h-8', comfortable: 'h-10', spacious: 'h-14' };
 
 // Under 768 px the table scrolls inside its card; the checkbox and the first column stay as the row's anchor.
@@ -469,8 +481,7 @@ export function ResourceTable({ resource, table, state, loading, selection, sort
                         </td>
                         {columns.map((column, index) => {
                           const cell = (fresh?.cells ?? row.cells)[column.key];
-                          // A cell edits in place for a user who may update the row and edit inline.
-                          const inline = column.inline === true && row.abilities.update === true && row.abilities.inlineEdit !== false;
+                          const inline = editsInline(column, row, cell);
                           const url = column.key === linked && !inline && clickAction !== 'ignore' ? rowUrl(row) : undefined;
 
                           return (

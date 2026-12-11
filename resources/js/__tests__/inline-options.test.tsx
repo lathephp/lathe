@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { clearUndo } from '../index/undo';
-import { editCell, indexTable, pick, renderPage } from './support';
+import { cellOf, editCell, indexTable, pick, renderPage } from './support';
 
 afterEach(() => {
   clearUndo();
@@ -35,15 +35,22 @@ function renderOrders() {
 const optionNames = async () => (await screen.findAllByRole('option')).map((option) => option.textContent);
 
 describe("a select cell offers its own record's options", () => {
-  it('lists Pending, Paid and Cancelled for a pending order, and Shipped alone for a shipped one', async () => {
+  it('lists Pending, Paid and Cancelled for a pending order', async () => {
     renderOrders();
 
     await editCell('Status', 'Enter', 1);
     expect(await optionNames()).toEqual(['Pending', 'Paid', 'Cancelled']);
-    await pick('Pending');
+  });
+
+  it("draws a shipped order's Status as read-only, since its options hold only Shipped", async () => {
+    renderOrders();
 
     await editCell('Status', 'Enter', 0);
-    expect(await optionNames()).toEqual(['Shipped']);
+
+    expect(cellOf('Status', 0).getAttribute('aria-label')).toBeNull();
+    expect(cellOf('Status', 0).querySelector('[data-inline-cell]')).toBeNull();
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(cellOf('Status', 1).getAttribute('aria-label')).toBe('Status: Pending. Change status');
   });
 
   it('offers the options the save sent back once the order is paid', async () => {
