@@ -179,3 +179,11 @@ it("sends the customer's token in the cell and the order's token as the reply's"
     expect($saved->json('updatedAt'))->toBe('2026-02-01T09:00:00.000Z')
         ->and($saved->json('fields')['customer.email']['updatedAt'])->toBe('2026-12-11T08:00:00.000Z');
 });
+
+it('cuts a long customer email on the Orders list and keeps the whole address to edit', function () {
+    Customer::query()->whereKey($this->order->customer_id)->update(['email' => 'a.long.address.for.the.list@example.org']);
+
+    $row = collect($this->getJson('/lathe/api/resources/orders?q='.$this->order->number)->assertOk()->json('table.rows'))->firstWhere('id', $this->order->id);
+
+    expect($row['cells']['customer.email'])->toMatchArray(['value' => 'a.long.address.for.the.list@example.org', 'limit' => 24]);
+});
