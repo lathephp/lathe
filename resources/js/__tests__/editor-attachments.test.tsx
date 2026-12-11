@@ -109,6 +109,24 @@ afterEach(() => {
 });
 
 describe('editor attachments', () => {
+  it('says why a refused image upload failed, as a field error', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+
+      return Promise.resolve(
+        url.endsWith('/draft-id')
+          ? new Response(JSON.stringify({ draft_id: DRAFT }), { status: 200 })
+          : new Response(JSON.stringify({ message: 'x', errors: { mime: ['The file is not an image.'] } }), { status: 422 }),
+      );
+    });
+    renderPostForm();
+
+    const editor = await screen.findByRole('textbox', { name: 'Body' });
+    fireEvent.paste(editor, { clipboardData: { files: [png()], types: ['Files'], items: [], getData: () => '' } });
+
+    expect((await screen.findByText('The file is not an image.')).getAttribute('data-slot')).toBe('field-error');
+  });
+
   it('uploads a pasted image under the draft id, inserts it and submits the draft id', async () => {
     const calls = server();
     vi.spyOn(router, 'visit').mockImplementation(() => undefined);

@@ -2,7 +2,8 @@ import { useTranslation } from '@lathephp/core';
 import { Button, Checkbox } from '@lathephp/ui';
 import { Combobox, ComboboxContent, ComboboxInput, ComboboxItem, ComboboxList } from '@lathephp/ui/combobox';
 import { Plus } from 'lucide-react';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
+import { FieldError } from '../../components/FieldError';
 import { Select } from '../../components/ui/Select';
 import { composing } from '../../lib/keys';
 import type { FormFieldProps } from '../registry';
@@ -65,6 +66,7 @@ export function RelationPicker({
   const [withTrashed, setWithTrashed] = useState(false);
   const { items, hasMore, loaded, error, more } = useAssociatable(field, { open, term: term ?? '', withTrashed, type, record, endpoint });
   const input = useRef<HTMLInputElement>(null);
+  const listId = useId();
   const label = typeof field.singularLabel === 'string' ? field.singularLabel : field.label;
   const typed = (term ?? '').trim();
   // A creatable field offers the typed text as a new record, after the matches.
@@ -165,11 +167,7 @@ export function RelationPicker({
             )
           }
         </ComboboxList>
-        {error !== null && (
-          <p role="alert" className="px-2 py-1 text-sm text-destructive">
-            {error}
-          </p>
-        )}
+        {error !== null && <FieldError id={`${listId}-error`} message={error} />}
         {loaded && items.length === 0 && !creates && <p className="px-2 py-1 text-sm text-muted-foreground">{__('No results')}</p>}
         {hasMore && (
           <Button variant="outline" size="sm" className="mt-1 w-full" onClick={more}>

@@ -437,6 +437,7 @@ describe('file fields on submit', () => {
     refuse(new Response(JSON.stringify({ message: 'x', errors: { mime: ['The file is not an image.'] } }), { status: 422 }));
 
     expect((await screen.findByRole('alert')).textContent).toBe('The file is not an image.');
+    expect(screen.getByRole('alert').getAttribute('data-slot')).toBe('field-error');
     const save = await screen.findByRole<HTMLButtonElement>('button', { name: 'Update User' });
     expect(save.disabled).toBe(false);
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Update & Continue Editing' }).disabled).toBe(false);

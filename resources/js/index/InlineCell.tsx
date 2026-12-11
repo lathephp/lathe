@@ -1,6 +1,7 @@
 import { useLathe, useTranslation } from '@lathephp/core';
 import { Suspense, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { FieldError } from '../components/FieldError';
 import type { Cell, FieldSchema } from '../fields/types';
 import { stringValue } from '../fields/registry';
 import { InlineChevron, InlineChevronContext } from '../fields/choice/InlineChevron';
@@ -178,8 +179,8 @@ export function InlineCell({ uriKey, rowId, column, cell, token, onRow }: Inline
             document.body,
           )}
       {error === null ? null : (
-        <div id={errorId} role="tooltip" className="absolute start-0 top-full z-10 mt-1 rounded-md bg-destructive px-2 py-1 text-xs whitespace-nowrap text-destructive-foreground shadow">
-          {error}
+        <div className="bg-background absolute start-0 top-full z-10 mt-1 rounded-md px-1 whitespace-nowrap">
+          <FieldError id={errorId} message={error} />
         </div>
       )}
     </div>

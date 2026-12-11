@@ -112,6 +112,17 @@ describe('relation peek', () => {
     expect(card.getAttribute('role')).not.toBe('tooltip');
   });
 
+  it('draws the fallback of a record with no picture as the kit avatar', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    answerPeek();
+    renderOrders(true);
+
+    await hover(link(0));
+
+    const fallback = (await findCard()).querySelector('[data-slot=avatar-fallback]');
+    expect(fallback?.textContent).toBe('AT');
+  });
+
   it('opens nothing when the field does not peek', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const fetch = answerPeek();

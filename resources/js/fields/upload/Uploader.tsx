@@ -1,4 +1,5 @@
 import { useTranslation } from '@lathephp/core';
+import { FieldError } from '../../components/FieldError';
 import { FilePicker } from '../../components/ui/FilePicker';
 import type { FormFieldData } from '../types';
 import { useChunkedUpload } from './useChunkedUpload';
@@ -69,11 +70,7 @@ export function Uploader({
           <span>{upload.progress === 100 ? __('Uploaded') : `${String(upload.progress)}%`}</span>
         </div>
       )}
-      {upload.error === null ? null : (
-        <p id={errorId} role="alert" className="text-xs text-destructive">
-          {upload.error}
-        </p>
-      )}
+      {upload.error === null ? null : <FieldError id={errorId} message={upload.error} />}
     </div>
   );
 }

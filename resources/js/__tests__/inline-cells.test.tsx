@@ -95,7 +95,9 @@ describe('inline cells', () => {
     fireEvent.change(await screen.findByRole('textbox', { name: 'Name' }), { target: { value: '' } });
     fireEvent.keyDown(await screen.findByRole('textbox', { name: 'Name' }), { key: 'Enter' });
 
-    expect((await screen.findByRole('tooltip')).textContent).toBe('The name field is required.');
+    expect((await screen.findByRole('alert')).textContent).toBe('The name field is required.');
+    expect(screen.queryByRole('tooltip')).toBeNull();
+    expect(screen.getByRole('alert').getAttribute('data-slot')).toBe('field-error');
     // The typed value stays in the editor for fixing, marked invalid, and the cursor with it.
     const refused = await screen.findByRole<HTMLInputElement>('textbox', { name: 'Name' });
     expect(refused.value).toBe('');
@@ -124,17 +126,17 @@ describe('inline cells', () => {
     await editCell('Status');
     await pick('shipped');
 
-    expect((await screen.findByRole('tooltip')).textContent).toBe('Support may not cancel an order.');
+    expect((await screen.findByRole('alert')).textContent).toBe('Support may not cancel an order.');
     const trigger = await screen.findByRole('combobox', { name: 'Status' });
     expect(screen.queryByRole('listbox')).toBeNull();
     expect(trigger.textContent).toBe('pending');
     expect(trigger.getAttribute('aria-invalid')).toBe('true');
-    expect(trigger.getAttribute('aria-describedby')).toBe(screen.getByRole('tooltip').id);
+    expect(trigger.getAttribute('aria-describedby')).toBe(screen.getByRole('alert').id);
 
     fireEvent.keyDown(trigger, { key: 'Escape' });
 
     await waitFor(() => {
-      expect(screen.queryByRole('tooltip')).toBeNull();
+      expect(screen.queryByRole('alert')).toBeNull();
     });
     expect(screen.queryByRole('combobox', { name: 'Status' })).toBeNull();
     expect(cellOf('Status').textContent).toBe('pending');
@@ -149,7 +151,7 @@ describe('inline cells', () => {
     fireEvent.change(await screen.findByRole('textbox', { name: 'Name' }), { target: { value: 'Bob' } });
     fireEvent.keyDown(await screen.findByRole('textbox', { name: 'Name' }), { key: 'Enter' });
 
-    expect((await screen.findByRole('tooltip')).textContent).toBe('That name is taken.');
+    expect((await screen.findByRole('alert')).textContent).toBe('That name is taken.');
     expect((await screen.findByRole<HTMLInputElement>('textbox', { name: 'Name' })).value).toBe('Bob');
   });
 

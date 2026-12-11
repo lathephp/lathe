@@ -422,6 +422,7 @@ describe('belongsTo relation picker', () => {
 
     expect(screen.queryAllByRole('option')).toEqual([]);
     expect(screen.getByRole('alert').textContent).toBe('The search term may not be longer than 100 characters.');
+    expect(screen.getByRole('alert').getAttribute('data-slot')).toBe('field-error');
     expect(__panel.toasts.get()).toHaveLength(toasts);
   });
 

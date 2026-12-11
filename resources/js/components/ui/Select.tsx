@@ -149,7 +149,7 @@ function SelectTrigger(props: TriggerProps) {
       }}
       {...aria}
     >
-      <span data-slot="select-value" {...(label === undefined ? { 'data-placeholder': '' } : {})}>
+      <span data-slot="select-value" className="cn-select-value" {...(label === undefined ? { 'data-placeholder': '' } : {})}>
         {content}
       </span>
       <ChevronsUpDown aria-hidden="true" strokeWidth={1.75} className="cn-select-trigger-icon pointer-events-none" />

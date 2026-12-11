@@ -1,4 +1,5 @@
 import { request, useLathe, useQuery } from '@lathephp/core';
+import { Avatar, AvatarFallback, AvatarImage } from '@lathephp/ui';
 import { createPortal } from 'react-dom';
 import { DetailField } from '../registry';
 import type { DetailFieldData } from '../types';
@@ -29,11 +30,10 @@ export function PeekCard({ uriKey, id, top, left }: { uriKey: string; id: string
   return createPortal(
     <div data-lathe-peek style={{ position: 'fixed', top: `${String(top)}px`, left: `${String(left)}px` }} className="cn-popover-content w-72 max-w-[calc(100vw-1rem)]">
       <div className="flex items-center gap-2">
-        {typeof data.avatar?.url === 'string' ? (
-          <img src={data.avatar.url} alt="" className="size-8 rounded-full object-cover" />
-        ) : (
-          <span className="bg-muted flex size-8 items-center justify-center rounded-full text-xs">{data.avatar?.initials ?? ''}</span>
-        )}
+        <Avatar>
+          {typeof data.avatar?.url === 'string' ? <AvatarImage src={data.avatar.url} alt="" /> : null}
+          <AvatarFallback>{data.avatar?.initials ?? ''}</AvatarFallback>
+        </Avatar>
         <div className="min-w-0">
           <p className="truncate font-medium">{data.title}</p>
           {data.subtitle !== '' && <p className="text-muted-foreground truncate text-sm">{data.subtitle}</p>}

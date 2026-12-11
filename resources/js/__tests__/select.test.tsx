@@ -22,6 +22,7 @@ describe('Select', () => {
     const { container } = render(<Select aria-label="Status" value="paid" options={statuses} onChange={vi.fn()} />);
 
     expect(screen.getByRole('combobox', { name: 'Status' }).textContent).toBe('Paid');
+    expect(container.querySelector('[data-slot=select-value]')?.classList).toContain('cn-select-value');
     expect(container.querySelector('select')).toBeNull();
   });
 
