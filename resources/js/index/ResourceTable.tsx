@@ -58,9 +58,10 @@ const pinnedColumn = 'sticky z-[1] bg-inherit has-[[data-inline-error]]:z-[2]';
 // The row menu stays at the end. A sticky cell holds its popover in its own stacking context, so the
 // picker's cell sits above the rows, and a row menu's cell rises while its menu is in use.
 const menuColumn = 'sticky end-0 bg-inherit';
-// Each edge of the pinned blocks casts a shadow while columns scroll beneath it.
-const startEdge = 'shadow-[6px_0_8px_-6px_var(--scrim)] rtl:shadow-[-6px_0_8px_-6px_var(--scrim)]';
-const endEdge = 'shadow-[-6px_0_8px_-6px_var(--scrim)] rtl:shadow-[6px_0_8px_-6px_var(--scrim)]';
+// Each edge of the pinned blocks draws a hairline and casts a shadow while columns lie beneath it;
+// the shadow alone was too faint to see. The hairline is an inset shadow, so it stays with the cell.
+const startEdge = 'shadow-[inset_-1px_0_0_var(--border),6px_0_8px_-6px_var(--scrim)] rtl:shadow-[inset_1px_0_0_var(--border),-6px_0_8px_-6px_var(--scrim)]';
+const endEdge = 'shadow-[inset_1px_0_0_var(--border),-6px_0_8px_-6px_var(--scrim)] rtl:shadow-[inset_-1px_0_0_var(--border),6px_0_8px_-6px_var(--scrim)]';
 
 // View and Edit sit in the DOM at rest so the cell keeps its width; the row's hover or focus shows them.
 const rowLink = `${buttonClass('ghost', 'icon-sm')} opacity-0 group-hover:opacity-100 group-focus-within:opacity-100`;
