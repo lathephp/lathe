@@ -382,15 +382,50 @@ it('names in the 1.0.0-beta.14 section every English string added or removed sin
         ->and(array_values(array_diff($changed, $named[1])))->toBe([]);
 })->group('frontend');
 
-it('opens with 1.0.0-beta.17 and the dependency update a plugin meets, then the UI round of 1.0.0-beta.16, then tells a 1.0.0-beta.12 app each change of 1.0.0-beta.14 that can break it', function () {
+it('opens with the list, action and form APIs of 1.0.0-beta.18, then 1.0.0-beta.17 and the dependency update a plugin meets, then the UI round of 1.0.0-beta.16, then tells a 1.0.0-beta.12 app each change of 1.0.0-beta.14 that can break it', function () {
     $guide = File::get(dirname(__DIR__, 3).'/docs/getting-started/upgrade.md');
+    $round = explode("\n## ", explode("## From 1.0.0-beta.17 to 1.0.0-beta.18\n", $guide, 2)[1] ?? '', 2)[0];
+    [$roundApi, $roundBehaviour] = explode('### Behaviour changes', $round, 2) + ['', ''];
     $newest = explode("\n## ", explode("## From 1.0.0-beta.16 to 1.0.0-beta.17\n", $guide, 2)[1] ?? '', 2)[0];
     $ui = explode("\n## ", explode("## From 1.0.0-beta.15 to 1.0.0-beta.16\n", $guide, 2)[1] ?? '', 2)[0];
     $toasts = explode("\n## ", explode("## From 1.0.0-beta.14 to 1.0.0-beta.15\n", $guide, 2)[1] ?? '', 2)[0];
     $section = explode("\n## ", explode("## From 1.0.0-beta.12 to 1.0.0-beta.14\n", $guide, 2)[1] ?? '', 2)[0];
     preg_match('/^## From .*$/m', $guide, $heading);
 
-    expect($heading[0] ?? null)->toBe('## From 1.0.0-beta.16 to 1.0.0-beta.17')
+    expect($heading[0] ?? null)->toBe('## From 1.0.0-beta.17 to 1.0.0-beta.18')
+        ->and($roundApi)->toContain(
+            'An inline save sends the list\'s search, filters, tab, page and group',
+            'An `options()` closure that takes the record runs once per record',
+            '`refreshesTable()` on an inline field',
+            '`inlineToast(string|Closure $toast)`',
+            '`rowTone(Closure $tone)`',
+            '`orderUsing(Closure $order)` on a group',
+            '`groupMenu(false)`',
+            '`tooltip(string|Closure $tooltip)`',
+            '`limit(int $characters)`',
+            '`perPage()` on the definition takes `\'all\'`',
+            '`selectAllMatching(false)`',
+            '`defaultSort(string $column',
+            'such as `Field::text(\'Customer email\', \'customer.email\')->inline()`',
+            'Laravel\'s arrow path, as `details->vat`',
+            '`inline()` takes date and date-time fields',
+            '`Lens::rowKey()`',
+            '`inlineRecord(Closure $record',
+            '`Summary::using(Closure $total)`',
+            '`Action::steps()`',
+            '`Action::formDefaults(Closure $callback)`',
+            'A date field\'s `min()` and `max()` take a Closure',
+            '`FormFilter` is a filter of several inputs',
+            '`Filter::indicate(mixed $value): ?string`',
+            '`editIn(\'page\'|\'modal\'|\'sheet\')`',
+            '`ImportColumn::example(',
+            '`requiredMapping()`',
+            '`array(string $separator = \',\')`',
+            '`ValueWidget::description(',
+            '`PasswordField::revealable()`',
+        )
+        ->and($roundApi)->not->toContain('`[api]`')
+        ->and($roundBehaviour)->toContain('A Resource index card that calls `applyFilters()` now follows the list\'s active tab and search')
         ->and($newest)->toContain(
             '`Calendar` of `@lathephp/ui/calendar` is built on react-day-picker 10',
             'Lathe requires `laravel/framework` 13.44.1 or later',
