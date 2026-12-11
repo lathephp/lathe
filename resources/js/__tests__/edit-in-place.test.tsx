@@ -121,6 +121,26 @@ describe('editIn modal on the list', () => {
     expect(reload).not.toHaveBeenCalled();
   });
 
+  // The Update button that opened the question was disabled by the save, so the focus has nowhere to go back to.
+  it('puts the focus back in the form after Load their version', async () => {
+    server(json(409, { error: 'conflict', message: 'Changed.', updatedAt: '2026-12-01T09:00:02.000Z' }));
+    renderList('modal');
+    const dialog = await openFromPencil();
+    typeName('Bea Smith');
+    const update = within(dialog).getByRole('button', { name: 'Update Customer' });
+    update.focus();
+
+    fireEvent.click(update);
+    fireEvent.click(await screen.findByRole('button', { name: 'Load their version' }));
+
+    await waitFor(() => {
+      expect(within(dialog).getByLabelText<HTMLInputElement>('Name').value).toBe('Grace Hopper');
+    });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(within(dialog).getByLabelText('Name'));
+    });
+  });
+
   it('asks before Escape drops typed changes: No keeps them, Yes closes', async () => {
     server();
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);

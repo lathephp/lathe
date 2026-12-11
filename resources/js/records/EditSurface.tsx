@@ -186,7 +186,10 @@ function EditForm({ uriKey, singularLabel, id, form, dirtyRef, onCancel, onClose
           {record.conflict ? (
             <ConflictDialog
               onRefresh={() => {
-                void record.refresh();
+                // The Update button that opened the question was disabled by the save, so the focus goes to the first field.
+                void record.refresh().then(() => {
+                  formRef.current?.querySelector<HTMLElement>('input:not([type=hidden]), select, textarea, [role=combobox]')?.focus();
+                });
               }}
               onOverride={record.override}
               onClose={record.cancelConflict}
