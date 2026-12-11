@@ -17,8 +17,9 @@ it('names only the watched attributes that moved, whatever else changed in the s
     { key: 'shipped_on', attribute: 'shipped_on' },
     { key: 'delivery_by', attribute: 'delivery_by', dependsOn: ['shipped_on'] },
   ] as FormFieldData[];
-  const { rerender } = renderHook(({ values }: { values: Record<string, unknown> }) => useDependentFields({ request: build, fields, values, dirty: new Set(), apply: () => undefined }), {
-    initialProps: { values: { tracking_number: '', shipped_on: null, delivery_by: null } },
+  const opening: Record<string, unknown> = { tracking_number: '', shipped_on: null, delivery_by: null };
+  const { rerender } = renderHook(({ values }) => useDependentFields({ request: build, fields, values, dirty: new Set(), apply: () => undefined }), {
+    initialProps: { values: opening },
   });
 
   rerender({ values: { tracking_number: '1Z', shipped_on: '2026-12-10', delivery_by: null } });
