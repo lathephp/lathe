@@ -43,6 +43,7 @@ function renderOrders(options: Options = {}) {
           tableStyle: 'default',
           showColumnBorders: false,
           softDeletes: false,
+          countCap: 10000,
         },
       },
       table: table(options.rowCount ?? 25),
@@ -68,6 +69,12 @@ describe('the All page size', () => {
 
   it('leaves All out over a capped count', async () => {
     renderOrders({ count: { value: 10000, exact: false, capped: true, estimated: false } });
+
+    expect(await optionLabels(screen.getByLabelText('Per page'))).toEqual(['25', '50', '100']);
+  });
+
+  it('leaves All out over an exact count above the cap', async () => {
+    renderOrders({ count: { value: 50000, exact: true, capped: false, estimated: false } });
 
     expect(await optionLabels(screen.getByLabelText('Per page'))).toEqual(['25', '50', '100']);
   });

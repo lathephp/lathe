@@ -106,6 +106,8 @@ export interface ResourceDefinition {
   savedTabs: boolean;
   /** False when the list never offers "Select all N" and the server refuses a select-all-matching selection; absent means offered. */
   selectAllMatching?: boolean;
+  /** The most rows the list counts, and so the most an All page may hold. */
+  countCap?: number;
 }
 
 export interface RowGroup {

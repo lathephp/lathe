@@ -26,8 +26,12 @@ export function IndexFooter({ resource, state, count, rowCount, loadedPage, hasM
   const capped = resource.definition.paginationType === 'load-more' && rowCount >= MAX_ROWS && hasMorePages;
   const from = state.perPage === 'all' ? 1 : (state.page - 1) * state.perPage + 1;
   const to = from + rowCount - 1;
-  // The server shows All only up to the count cap, so the select offers it once the count is known under the cap.
-  const sizes = resource.perPageOptions.filter((option) => option !== 'all' || state.perPage === 'all' || (count != null && !count.capped));
+  // The server shows All only up to the count cap, so the select offers it once the count is known within the cap.
+  // An exact count is never capped, so its value is held against the cap too.
+  const cap = resource.definition.countCap;
+  const sizes = resource.perPageOptions.filter(
+    (option) => option !== 'all' || state.perPage === 'all' || (count != null && !count.capped && cap !== undefined && count.value <= cap),
+  );
 
   return (
     // The pager first, then the page size and the range at the end. All has one page, so no pager.
