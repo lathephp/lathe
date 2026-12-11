@@ -19,7 +19,7 @@ export function HasOneForm({ field, value, onChange, id, disabled }: FormFieldPr
   const fields = Array.isArray(field.fields) ? (field.fields as FieldSchema[]) : [];
 
   return (
-    <div id={id} className="grid gap-3 rounded-md border border-border p-3">
+    <div id={id} className="grid gap-3 rounded-(--lathe-card-radius) border border-border p-3">
       {fields.map((sub) => {
         const subId = `${id}-${sub.attribute}`;
         const error = errors[`${field.attribute}.${sub.attribute}`];

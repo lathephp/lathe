@@ -498,7 +498,7 @@ function SelectsBoard() {
       <div className="grid grid-cols-[2fr_1fr_1fr] items-start gap-6">
         <div className="flex flex-col gap-1.5">
           <Head>{__('In a table row: the status is a badge that opens a menu')}</Head>
-          <div className="grid h-12 grid-cols-[140px_minmax(0,1fr)_130px_100px] items-center gap-3 rounded-[10px] border border-border bg-card px-4">
+          <div className="grid h-12 grid-cols-[140px_minmax(0,1fr)_130px_100px] items-center gap-3 rounded-(--lathe-card-radius) border border-border bg-card px-4">
             <span className="text-sm font-medium">ORD-79194426</span>
             <a href="#customer" className="truncate text-sm text-link no-underline hover:text-link-hover">
               Dr. Russ Schmeler
@@ -536,7 +536,7 @@ function SelectsBoard() {
 
 function Count({ children, tone = 'muted' }: { children: ReactNode; tone?: 'muted' | 'primary' }) {
   return (
-    <span className={`inline-flex h-5 items-center rounded-[6px] px-1.5 text-xs tabular-nums ${tone === 'muted' ? 'bg-muted font-medium text-muted-foreground' : 'bg-primary-subtle font-semibold text-primary-subtle-foreground'}`}>
+    <span className={`inline-flex h-5 items-center rounded-(--lathe-badge-radius) px-1.5 text-xs tabular-nums ${tone === 'muted' ? 'bg-muted font-medium text-muted-foreground' : 'bg-primary-subtle font-semibold text-primary-subtle-foreground'}`}>
       {children}
     </span>
   );
@@ -544,10 +544,10 @@ function Count({ children, tone = 'muted' }: { children: ReactNode; tone?: 'mute
 
 function FilterChip({ name, value, remove }: { name: string; value: string; remove: string }) {
   return (
-    <span className="inline-flex h-[26px] items-center gap-1 rounded-full border border-border bg-card pr-0.5 pl-2.5 text-sm">
+    <span className="inline-flex h-[26px] items-center gap-1 rounded-(--lathe-badge-radius) border border-border bg-card pr-0.5 pl-2.5 text-sm">
       <span className="text-muted-foreground">{name}</span>
       <strong className="font-medium">{value}</strong>
-      <button type="button" aria-label={remove} className="inline-flex size-[22px] items-center justify-center rounded-full text-muted-foreground hover:bg-accent">
+      <button type="button" aria-label={remove} className="inline-flex size-[22px] items-center justify-center rounded-(--lathe-kbd-radius) text-muted-foreground hover:bg-accent">
         <Icon name="x" className="size-3" />
       </button>
     </span>
@@ -608,7 +608,7 @@ function BadgesBoard() {
                 {__('Filter')}
                 <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[11px] font-semibold text-primary-foreground tabular-nums">2</span>
               </Button>
-              <span className="inline-flex h-8 w-[180px] items-center gap-2.5 rounded-[6px] bg-sidebar pr-2 pl-2.5 text-sm font-medium text-sidebar-foreground">
+              <span className="inline-flex h-8 w-[180px] items-center gap-2.5 rounded-(--lathe-control-radius) bg-sidebar pr-2 pl-2.5 text-sm font-medium text-sidebar-foreground">
                 {__('Notifications')}
                 <span className="ml-auto">
                   <Count tone="primary">12</Count>
@@ -756,7 +756,7 @@ function ChoicesBoard() {
         <Panel title={__('Radio cards')} className="gap-2.5!">
           <RadioGroup aria-label={__('Shipping method')} defaultValue="standard" className="gap-2.5!">
             {shipping.map(([value, title, description, price]) => (
-              <label key={value} className="flex cursor-pointer items-start gap-2.5 rounded-md border border-border p-3 has-data-checked:border-primary has-data-checked:bg-primary-subtle">
+              <label key={value} className="flex cursor-pointer items-start gap-2.5 rounded-(--lathe-control-radius) border border-border p-3 has-data-checked:border-primary has-data-checked:bg-primary-subtle">
                 <RadioGroupItem value={value} className="mt-0.5" />
                 <span className="flex flex-1 flex-col gap-0.5">
                   <span className="text-sm leading-5 font-medium">{title}</span>
@@ -822,16 +822,16 @@ function MiniPage({ step, tone, title, rows, bar = false, note }: { step: string
   return (
     <div className="flex flex-col gap-2">
       <span className={`text-xs leading-4 font-semibold tabular-nums ${tone === 'primary' ? 'text-primary-subtle-foreground' : 'text-success-subtle-foreground'}`}>{step}</span>
-      <div className="relative flex h-[120px] overflow-hidden rounded-md border border-border bg-background">
+      <div className="relative flex h-[120px] overflow-hidden rounded-(--lathe-card-radius) border border-border bg-background">
         {bar && <div className="absolute top-0 left-0 h-[3px] w-[46%] bg-brand" />}
         <div className="flex w-[76px] flex-col gap-1 border-r border-sidebar-border bg-sidebar px-1.5 py-2 text-[10px] leading-[18px] text-sidebar-foreground">
-          <span className="h-[18px] rounded-[4px] px-1.5">{__('Orders')}</span>
-          <span className="h-[18px] rounded-[4px] bg-sidebar-accent px-1.5 font-semibold text-sidebar-accent-foreground shadow-[inset_2px_0_0_var(--brand)]">{__('Customers')}</span>
-          <span className="h-[18px] rounded-[4px] px-1.5">{__('Products')}</span>
+          <span className="h-[18px] rounded-(--lathe-control-radius) px-1.5">{__('Orders')}</span>
+          <span className="h-[18px] rounded-(--lathe-control-radius) bg-sidebar-accent px-1.5 font-semibold text-sidebar-accent-foreground shadow-[inset_2px_0_0_var(--brand)]">{__('Customers')}</span>
+          <span className="h-[18px] rounded-(--lathe-control-radius) px-1.5">{__('Products')}</span>
         </div>
         <div className="flex flex-1 flex-col gap-1.5 p-2">
           <span className="text-[11px] font-[650]">{title}</span>
-          {rows === 'muted' && [0, 1, 2].map((row) => <div key={row} className="h-2 rounded-[3px] bg-muted" />)}
+          {rows === 'muted' && [0, 1, 2].map((row) => <div key={row} className="h-2 rounded-(--lathe-kbd-radius) bg-muted" />)}
           {rows === 'shimmer' && [0, 1, 2].map((row) => <Skeleton key={row} className="h-2" />)}
           {Array.isArray(rows) &&
             rows.map((row) => (
@@ -882,12 +882,12 @@ function FeedbackBoard() {
           </div>
         </Panel>
         <Panel title={__('Skeletons, sized to what replaces them')} className="gap-3.5! px-6! py-5!">
-          <div className="flex flex-col gap-2 rounded-md border border-border p-3">
+          <div className="flex flex-col gap-2 rounded-(--lathe-card-radius) border border-border p-3">
             <Skeleton className="h-3 w-2/5" />
-            <Skeleton className="h-7 w-3/5 rounded-[6px]!" />
+            <Skeleton className="h-7 w-3/5" />
             <Skeleton className="h-3 w-[30%]" />
           </div>
-          <div className="flex flex-col overflow-hidden rounded-md border border-border">
+          <div className="flex flex-col overflow-hidden rounded-(--lathe-card-radius) border border-border">
             <div className="flex h-10 items-center gap-3 bg-muted px-3 text-xs font-medium text-muted-foreground">
               <span className="w-[90px]">{__('Number')}</span>
               <span className="flex-1">{__('Customer')}</span>

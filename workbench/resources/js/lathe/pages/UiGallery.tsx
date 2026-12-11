@@ -117,7 +117,7 @@ import { DemoFallback, subpathDemos } from './subpathDemos';
 /** One component of the kit, found by its module name in data-component. */
 function Demo({ name, children }: { name: string; children: ReactNode }) {
   return (
-    <section data-component={name} className="grid content-start gap-3 rounded-lg border p-4">
+    <section data-component={name} className="grid content-start gap-3 rounded-(--lathe-card-radius) border p-4">
       <h2 className="font-mono text-xs text-muted-foreground">{name}</h2>
       <div className="flex flex-wrap items-center gap-3">{children}</div>
     </section>

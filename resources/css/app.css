@@ -408,7 +408,7 @@
 
   .lathe-topbar-search {
     /* A search field, not a command: it keeps plain case and tracking in a style whose buttons shout. */
-    @apply flex size-11 items-center justify-center gap-2 rounded-md text-muted-foreground normal-case tracking-normal outline-none focus-visible:ring-2 focus-visible:ring-focus md:h-8 md:w-65 md:justify-start md:border md:border-border md:bg-card md:ps-2.5 md:pe-1.5 md:text-[13px] md:leading-[18px];
+    @apply flex size-11 items-center justify-center gap-2 text-muted-foreground normal-case tracking-normal outline-none focus-visible:ring-2 focus-visible:ring-focus md:h-8 md:w-65 md:justify-start md:border md:border-border md:bg-card md:ps-2.5 md:pe-1.5 md:text-[13px] md:leading-[18px];
   }
 
   .lathe-topbar-search > span {
@@ -453,7 +453,7 @@
   }
 
   .lathe-crumbs a {
-    @apply rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-focus;
+    @apply rounded-(--lathe-kbd-radius) outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-focus;
   }
 
   .lathe-crumbs [aria-current="page"] {
@@ -550,7 +550,7 @@
   }
 
   .lathe-sidebar-mark {
-    @apply grid size-7 shrink-0 place-items-center rounded-md bg-sidebar-primary text-sm font-[650] text-sidebar-primary-foreground;
+    @apply grid size-7 shrink-0 place-items-center rounded-(--lathe-control-radius) bg-sidebar-primary text-sm font-[650] text-sidebar-primary-foreground;
   }
 
   .lathe-nav-section,
@@ -564,7 +564,7 @@
   }
 
   .lathe-nav-heading > button {
-    @apply flex h-full flex-1 items-center justify-end gap-1.5 rounded-sm tracking-[inherit] uppercase outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring max-md:h-11;
+    @apply flex h-full flex-1 items-center justify-end gap-1.5 rounded-(--lathe-kbd-radius) tracking-[inherit] uppercase outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring max-md:h-11;
   }
 
   .lathe-nav-heading > button:first-child {
@@ -580,7 +580,7 @@
   }
 
   .lathe-nav-item {
-    @apply relative flex h-8 items-center gap-2 rounded-sm px-2 text-sm font-medium text-sidebar-foreground outline-none hover:bg-sidebar-hover focus-visible:ring-2 focus-visible:ring-sidebar-ring max-md:h-11 max-md:gap-2.5 max-md:rounded-md max-md:px-2.5 max-md:text-[15px];
+    @apply relative flex h-8 items-center gap-2 rounded-(--lathe-control-radius) px-2 text-sm font-medium text-sidebar-foreground outline-none hover:bg-sidebar-hover focus-visible:ring-2 focus-visible:ring-sidebar-ring max-md:h-11 max-md:gap-2.5 max-md:px-2.5 max-md:text-[15px];
   }
 
   .lathe-nav-item > svg {
@@ -619,7 +619,7 @@
 
   /* The user row at the foot: 8 px in from the sidebar's edges, with its rule on top. */
   .lathe-user-trigger {
-    @apply m-2 w-[calc(100%-1rem)] rounded-md border-t border-sidebar-border outline-none hover:bg-sidebar-hover focus-visible:ring-2 focus-visible:ring-sidebar-ring aria-expanded:bg-sidebar-hover max-md:p-2.5 max-md:text-[15px] max-md:[&>.lathe-avatar]:size-9 max-md:[&>.lathe-avatar]:text-[13px];
+    @apply m-2 w-[calc(100%-1rem)] rounded-(--lathe-control-radius) border-t border-sidebar-border outline-none hover:bg-sidebar-hover focus-visible:ring-2 focus-visible:ring-sidebar-ring aria-expanded:bg-sidebar-hover max-md:p-2.5 max-md:text-[15px] max-md:[&>.lathe-avatar]:size-9 max-md:[&>.lathe-avatar]:text-[13px];
   }
 
   /* The rail is 48 px wide: the mark and the avatar sit in its middle. */
@@ -654,7 +654,7 @@
   }
 
   .lathe-pager {
-    @apply inline-flex overflow-hidden rounded-md border border-border;
+    @apply inline-flex overflow-hidden rounded-(--lathe-control-radius) border border-border;
   }
 
   .lathe-pager > * {
@@ -741,7 +741,7 @@
   }
 
   .lathe-tab {
-    @apply flex h-8 w-full min-w-0 items-center gap-2 rounded-md px-2.5 text-start text-[13px] leading-[18px] font-medium whitespace-nowrap text-muted-foreground outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:bg-accent aria-[current=page]:text-foreground;
+    @apply flex h-8 w-full min-w-0 items-center gap-2 rounded-(--lathe-control-radius) px-2.5 text-start text-[13px] leading-[18px] font-medium whitespace-nowrap text-muted-foreground outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:bg-accent aria-[current=page]:text-foreground;
   }
 
   .lathe-tab-count,
@@ -772,7 +772,7 @@
   }
 
   .lathe-selection > button {
-    @apply rounded-sm text-[13px] font-medium outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring;
+    @apply text-[13px] font-medium outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring;
   }
 
   /* The toolbar's ghost buttons: 30 px, 13 px text, a muted 14 px icon. A dialog an action opens
@@ -905,7 +905,7 @@
 
   /* A sortable header shows both arrows; the current direction's arrow is in the text colour. */
   .lathe-sort {
-    @apply -mx-1 inline-flex items-center gap-1.5 rounded-sm px-1 tracking-[inherit] uppercase outline-none focus-visible:ring-2 focus-visible:ring-ring;
+    @apply -mx-1 inline-flex items-center gap-1.5 px-1 tracking-[inherit] uppercase outline-none focus-visible:ring-2 focus-visible:ring-ring;
   }
 
   .lathe-sort path {
@@ -962,7 +962,7 @@
 
     /* A tag's panel, opened over any page, keeps lying over it. */
     .lathe-index-split > .lathe-preview {
-      @apply sticky top-[4.5rem] max-h-[calc(100svh-6rem)] shrink-0 rounded-lg border shadow-none;
+      @apply sticky top-[4.5rem] max-h-[calc(100svh-6rem)] shrink-0 rounded-(--lathe-card-radius) border shadow-none;
     }
   }
 
@@ -1028,7 +1028,7 @@
     }
 
     .lathe-pager > [data-step] {
-      @apply h-10 w-11 rounded-md border border-border last:border-e;
+      @apply h-10 w-11 rounded-(--lathe-control-radius) border border-border last:border-e;
     }
 
     .lathe-pager > [data-step="next"] {
@@ -1107,7 +1107,7 @@
     }
 
     [data-lathe-modal]::before {
-      @apply mx-auto -mb-1 h-1 w-9 shrink-0 rounded-full bg-border content-[''];
+      @apply mx-auto -mb-1 h-1 w-9 shrink-0 rounded-(--lathe-kbd-radius) bg-border content-[''];
     }
 
     [data-lathe-modal] h2.cn-dialog-title {

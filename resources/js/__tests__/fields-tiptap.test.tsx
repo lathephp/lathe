@@ -91,7 +91,7 @@ describe('tiptap-field', () => {
     const toolbar = screen.getByRole('toolbar', { name: 'Formatting' });
 
     expect(toolbar.className).toContain('bg-muted');
-    expect(toolbar.parentElement?.className).toContain('rounded-md border');
+    expect(toolbar.parentElement?.className).toContain('rounded-(--lathe-card-radius) border');
   });
 
   it('renders the sanitized detail value with the prose class', () => {

@@ -59,7 +59,7 @@ export default function MarkdownEditor({ field, value, onChange, id, describedBy
 
   // One box: a muted toolbar row with the tabs and the image button, then the textarea or the preview.
   return (
-    <div className="overflow-hidden rounded-md border border-input bg-card has-aria-[invalid]:border-destructive">
+    <div className="overflow-hidden rounded-(--lathe-card-radius) border border-input bg-card has-aria-[invalid]:border-destructive">
       <div className="flex h-[38px] items-center gap-0.5 border-b border-border bg-muted px-1.5">
         <div role="tablist" className="flex gap-0.5">
           <Button

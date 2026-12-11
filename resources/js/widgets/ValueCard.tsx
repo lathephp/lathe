@@ -75,7 +75,7 @@ export function ValueCard({ widget, value }: WidgetRendererProps) {
           <span
             data-change={direction}
             className={cn(
-              'inline-flex shrink-0 items-center gap-0.5 font-medium tabular-nums md:h-[22px] md:rounded-md md:px-1.5',
+              'inline-flex shrink-0 items-center gap-0.5 font-medium tabular-nums md:h-[22px] md:rounded-(--lathe-badge-radius) md:px-1.5',
               good === true && 'text-success-subtle-foreground md:bg-success-subtle',
               good === false && 'text-destructive-subtle-foreground md:bg-destructive-subtle',
               good === null && 'text-muted-foreground md:bg-muted',

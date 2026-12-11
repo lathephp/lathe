@@ -256,7 +256,7 @@ export function RepeaterForm({ field, value, onChange, id, describedBy, disabled
               onDrop={(event) => {
                 onDrop(event, index);
               }}
-              className={cn('rounded-md border', failing[index] === true ? 'border-destructive' : 'border-border', dragging === index && 'opacity-50')}
+              className={cn('rounded-(--lathe-card-radius) border', failing[index] === true ? 'border-destructive' : 'border-border', dragging === index && 'opacity-50')}
             >
               <div className={cn('flex items-center gap-1 border-b border-border', field.compact ? 'px-1 py-0.5' : 'px-2 py-1')}>
                 {cfg.reorderable ? (
@@ -462,7 +462,7 @@ export function RepeaterDetail({ field }: DetailFieldProps) {
     <ol className="space-y-2">
       {rows.map((row, index) => (
         // Detail rows never move, so the position is a stable key.
-        <li key={index} data-repeater-row className="space-y-2 rounded-md border border-border p-3">
+        <li key={index} data-repeater-row className="space-y-2 rounded-(--lathe-card-radius) border border-border p-3">
           <p data-row-title className="text-sm font-medium">
             {rowTitle(cfg, row, index, __)}
           </p>

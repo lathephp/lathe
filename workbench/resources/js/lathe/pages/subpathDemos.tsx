@@ -110,7 +110,7 @@ export const subpathDemos: [string, LazyExoticComponent<ComponentType>][] = [
             mode="single"
             defaultMonth={new Date(2026, 1, 1)}
             components={{ DayButton: (props) => <CalendarDayButton {...props} /> }}
-            className="rounded-md border"
+            className="rounded-(--lathe-card-radius) border"
           />
         );
       };
@@ -337,7 +337,7 @@ export const subpathDemos: [string, LazyExoticComponent<ComponentType>][] = [
           <div className="flex w-full flex-col gap-3">
             {/* An inline Command scrolls its first item into view as it mounts, so it mounts once on screen. */}
             <OnScreen className="min-h-72">
-              <Command className="rounded-lg border">
+              <Command className="border">
                 <CommandInput placeholder={__('Search')} />
                 <CommandList>
                   <CommandEmpty>{__('No results')}</CommandEmpty>
@@ -586,7 +586,7 @@ export const subpathDemos: [string, LazyExoticComponent<ComponentType>][] = [
         const { __ } = useTranslation();
 
         return (
-          <ScrollArea className="h-20 w-full rounded-md border">
+          <ScrollArea className="h-20 w-full rounded-(--lathe-card-radius) border">
             <p className="p-3 text-sm">{__('A long text scrolls inside its own box, so the page around it keeps its place while the reader goes down the list.')}</p>
             <ScrollBar orientation="horizontal" />
           </ScrollArea>
@@ -648,7 +648,7 @@ export const subpathDemos: [string, LazyExoticComponent<ComponentType>][] = [
         const { __ } = useTranslation();
 
         return (
-          <SidebarProvider className="h-72 min-h-0 w-0 min-w-full overflow-hidden rounded-md border">
+          <SidebarProvider className="h-72 min-h-0 w-0 min-w-full overflow-hidden rounded-(--lathe-card-radius) border">
             <Sidebar collapsible="none" className="h-full">
               <SidebarHeader>
                 <SidebarInput aria-label={__('Search')} placeholder={__('Search')} />
