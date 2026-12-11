@@ -265,6 +265,7 @@ function RangePicker({ ranges, value, onPick }: { ranges: RangeOption[]; value: 
         <ToggleGroupItem
           key={String(option.value)}
           pressed={String(option.value) === value}
+          size="default"
           className="max-md:h-9 max-md:text-sm"
           onClick={() => {
             onPick(option.value);

@@ -19,6 +19,25 @@ function tracking(element: Element): number {
   return normal ? 0 : 1.2;
 }
 
+/** The utilities of the app.css rule with exactly this selector. */
+function rule(selector: string): string[] {
+  const match = new RegExp(`^\\s*${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{\\s*@apply ([^;}]+)`, 'm').exec(css);
+
+  return (match?.[1] ?? '').trim().split(/\s+/);
+}
+
+/**
+ * The px Group's label takes in sera, as measured in Chromium in Archivo: "Group" at 13 px medium,
+ * the label the 77 px below was read with, or its capitals at sera's button weight.
+ */
+function groupLabel(): number {
+  const utilities = [...rule('.lathe-group'), ...rule('.style-sera .lathe-group')];
+  const size = utilities.includes('text-xs') ? '12' : '13';
+  const widths: Record<string, number> = { 'Group 13': 37.25, 'GROUP 12': 44.19, 'GROUP 13': 47.88 };
+
+  return widths[`${utilities.includes('uppercase') ? 'GROUP' : 'Group'} ${size}`] ?? Number.NaN;
+}
+
 function control(tag: string, className: string): HTMLElement {
   const element = document.createElement(tag);
   element.className = className;
@@ -32,7 +51,8 @@ describe('the index toolbar in sera at 1280', () => {
   // Views 118, Filter 90, Group 77 and Table/Board 193, the filter bar's 320 px floor, and 24 px of
   // gaps and margins: 822 px, so Table/Board wrapped to a second row. Each width holds 1.2 px after
   // every letter of VIEWS ALL (9 with the space), FILTER (6), TABLE and BOARD (10), and AUTO REFRESH (12).
-  // The widths were read off a screenshot, so the row keeps 8 px to spare.
+  // The widths were read off a screenshot, so the row keeps 8 px to spare. Group's 77 px held its
+  // label in sentence case; its capitals take what they measure over that.
   it('keeps Table and Board on the first row', () => {
     document.body.innerHTML = '<div class="lathe-toolbar"><div></div><div></div></div>';
     const [start, end] = Array.from(document.querySelectorAll('.lathe-toolbar > div'));
@@ -44,7 +64,7 @@ describe('the index toolbar in sera at 1280', () => {
     start?.append(views, filter, segment);
     end?.append(polling);
 
-    const group = 822 - (1.2 - tracking(views)) * 9 - (1.2 - tracking(filter)) * 6 - (1.2 - tracking(segment)) * 10;
+    const group = 822 - (1.2 - tracking(views)) * 9 - (1.2 - tracking(filter)) * 6 - (1.2 - tracking(segment)) * 10 + (groupLabel() - 37.25);
     const room = 793 + (1.2 - tracking(polling)) * 12;
 
     expect(group).toBeLessThanOrEqual(room - 8);

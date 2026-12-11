@@ -784,7 +784,22 @@
   }
 
   .lathe-toolbar [data-slot="toggle-group-item"]:not(:where([role="dialog"], [role="alertdialog"]) *) {
-    @apply tracking-normal;
+    @apply h-[30px] tracking-normal;
+  }
+
+  /* A toggle group in a row of outline buttons takes their border, not the darker field border of
+     the kit's outline toggle. Off focus only, so each style's focus border still shows; vega's and
+     lyra's outline buttons take the field border in dark mode. */
+  .lathe-toolbar [data-slot="toggle-group-item"]:not(:where([role="dialog"], [role="alertdialog"]) *),
+  .lathe-dashboard-actions [data-slot="toggle-group-item"] {
+    @apply not-focus-visible:border-border;
+  }
+
+  .style-vega .lathe-toolbar [data-slot="toggle-group-item"]:not(:where([role="dialog"], [role="alertdialog"]) *),
+  .style-vega .lathe-dashboard-actions [data-slot="toggle-group-item"],
+  .style-lyra .lathe-toolbar [data-slot="toggle-group-item"]:not(:where([role="dialog"], [role="alertdialog"]) *),
+  .style-lyra .lathe-dashboard-actions [data-slot="toggle-group-item"] {
+    @apply dark:not-focus-visible:border-input;
   }
 
   /* The Actions menu's kit button reads as a ghost too, until rows are ticked. */
@@ -851,20 +866,27 @@
     @apply px-2 py-1.5 text-xs text-muted-foreground;
   }
 
-  /* Group is a ghost button over the select; a chosen grouping reads "Group: Status ascending". */
+  /* Group is a ghost button over the select, labelled as the toolbar's buttons are, its icon muted as
+     theirs; a chosen grouping reads "Group: Status ascending". */
   .lathe-group {
-    @apply h-[30px] gap-1.5 border-transparent bg-transparent px-2.5 text-[13px] font-medium text-muted-foreground shadow-none hover:bg-accent focus-visible:border-ring aria-expanded:bg-accent;
+    @apply h-[30px] gap-1.5 border-transparent bg-transparent px-2.5 text-[13px] font-medium shadow-none hover:bg-accent focus-visible:border-ring aria-expanded:bg-accent;
+  }
+
+  .lathe-group [data-slot="select-value"] > svg {
+    @apply text-muted-foreground;
   }
 
   /* Group rings as the Filter button beside it does. Six styles ring a select as they ring a
      button; nova rings a field with 1 px and a button with its offset ring, and sera rings a
-     select with its border alone, so these two take their button's ring here, in the toolbar only. */
+     select with its border alone, so these two take their button's ring here, in the toolbar only.
+     Sera's buttons are 12 px semibold capitals, so Group is too: at 13 px its capitals would push
+     Table/Board to a second row at 1280. */
   .style-nova .lathe-group {
     @apply focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background;
   }
 
   .style-sera .lathe-group {
-    @apply focus-visible:ring-2 focus-visible:ring-focus/30;
+    @apply text-xs font-semibold uppercase focus-visible:ring-2 focus-visible:ring-focus/30;
   }
 
   .lathe-group > svg {

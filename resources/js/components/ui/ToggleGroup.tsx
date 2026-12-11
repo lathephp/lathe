@@ -43,7 +43,8 @@ export function ToggleGroup({ className, ...props }: ComponentProps<'div'>) {
   );
 }
 
-export function ToggleGroupItem({ pressed, className, ...props }: ComponentProps<'button'> & { pressed: boolean }) {
+/** `size="default"` draws a choice as tall as the style's default buttons, for a group in a row of them. */
+export function ToggleGroupItem({ pressed, size = 'sm', className, ...props }: ComponentProps<'button'> & { pressed: boolean; size?: 'sm' | 'default' }) {
   return (
     <button
       type="button"
@@ -51,8 +52,9 @@ export function ToggleGroupItem({ pressed, className, ...props }: ComponentProps
       data-pressed={pressed ? '' : undefined}
       tabIndex={pressed ? 0 : -1}
       {...toggleGroupItem}
+      data-size={size}
       onKeyDown={moveFocus}
-      className={`${item} ${className ?? ''}`}
+      className={`${item.replace('cn-toggle-size-sm', `cn-toggle-size-${size}`)} ${className ?? ''}`}
       {...props}
     />
   );
