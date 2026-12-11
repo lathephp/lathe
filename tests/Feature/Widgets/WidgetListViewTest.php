@@ -165,3 +165,13 @@ it('draws the Orders Revenue card with its icon', function () {
 
     expect($descriptor['icon'])->toBe('dollar-sign');
 });
+
+it('writes the order count of the Revenue description with thousands separators', function () {
+    $rows = collect(range(1, 1000))->map(fn (int $n) => [
+        'customer_id' => 1, 'number' => sprintf('ORD-B%04d', $n), 'status' => 'paid', 'total_cents' => 100,
+        'placed_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+    ]);
+    DB::table('orders')->insert($rows->all());
+
+    expect($this->getJson('/lathe/api/resources/orders/widgets/revenue?range=7')->assertOk()->json('value.description'))->toBe('From 1,003 orders');
+});

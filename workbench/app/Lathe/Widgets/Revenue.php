@@ -27,7 +27,7 @@ class Revenue extends ValueWidget
         $this->description(function (ValueResult $result, LatheRequest $request) {
             $count = (int) $this->count($request, $this->orders($request), null, 'placed_at')->value;
 
-            return 'From '.$count.' '.Str::plural('order', $count);
+            return 'From '.number_format($count).' '.Str::plural('order', $count);
         });
     }
 
