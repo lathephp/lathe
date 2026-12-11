@@ -39,7 +39,7 @@ const status = {
 const note = { key: 'note', attribute: 'note', label: 'Note', component: 'text-field', sortable: false, sortKey: 'note', inline: true };
 const placed = { key: 'placed', attribute: 'placed', label: 'Placed', component: 'text-field', sortable: false, sortKey: 'placed' };
 
-function renderOrders(abilities: Record<string, boolean> = { view: true, update: true, inlineEdit: true }) {
+function renderOrders(abilities: Record<string, boolean> = { view: true, update: true, inlineEdit: true }, tone?: string) {
   return renderPage(
     'Resources/Index',
     {
@@ -53,6 +53,7 @@ function renderOrders(abilities: Record<string, boolean> = { view: true, update:
             cells: { number: { value: 'ORD-00012', display: 'ORD-00012' }, status: { value: 'pending', display: 'Pending' }, note: { value: 'Gift', display: 'Gift' }, placed: { value: 'Oct 14', display: 'Oct 14' } },
             abilities,
             updatedAt: '2026-10-14T09:00:00.000Z',
+            ...(tone === undefined ? {} : { tone }),
           },
         ],
         rowKey: 'id',
@@ -88,6 +89,31 @@ async function change(to: string) {
     expect(screen.queryByText('Saving…')).toBeNull();
   });
 }
+
+describe('row tones', () => {
+  const row = () => document.querySelector('tr[data-row="12"]') as HTMLElement;
+
+  it('keeps the tone when the row is ticked, takes the tone a save answers, and drops it on an undo that sends none', async () => {
+    vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response(JSON.stringify({ field: 'status', fields: { status: { value: 'cancelled', display: 'Cancelled' } }, updatedAt: 't1', tone: 'muted' }), { status: 200 }))
+      .mockResolvedValueOnce(reply('pending', 't2'));
+    renderOrders(undefined, 'warning');
+
+    expect(row().classList).toContain('cn-row-tone-warning');
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select ORD-00012' }));
+    expect(row().classList).toContain('cn-row-tone-warning');
+
+    await change('Cancelled');
+    expect(row().classList).toContain('cn-row-tone-muted');
+    expect(row().classList).not.toContain('cn-row-tone-warning');
+
+    undoKey();
+    await waitFor(() => {
+      expect(toasts()).toContain('Change undone');
+    });
+    expect(row().className).not.toContain('cn-row-tone');
+  });
+});
 
 describe('undoing cell edits', () => {
   it('sends the inverse PATCH from Ctrl+Z and says Change undone', async () => {

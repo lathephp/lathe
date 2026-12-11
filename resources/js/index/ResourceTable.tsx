@@ -305,7 +305,7 @@ export function ResourceTable({ resource, table, state, loading, selection, sort
   });
   const menuClass = cn(menuColumn, edges.end && endEdge);
   // Cells and tokens an inline save sent back, by row, over the row the page had loaded; a reload's newer row wins.
-  const [saved, setSaved] = useState<Record<string, { over: Row; cells: Row['cells']; updatedAt: string | null | undefined }>>({});
+  const [saved, setSaved] = useState<Record<string, { over: Row; cells: Row['cells']; updatedAt: string | null | undefined; tone?: Row['tone'] }>>({});
   // Each column's cell classes, worked out once per render rather than once per cell.
   const cellClasses = columns.map((column, index) => {
     // The sticky title column takes at most 40% of a narrow table, so it never covers the columns that scroll beside it.
@@ -443,6 +443,8 @@ export function ResourceTable({ resource, table, state, loading, selection, sort
                 const group = row.group;
                 const kept = saved[String(row.id)];
                 const fresh = kept !== undefined && sameRow(kept.over, row) ? kept : undefined;
+                // One of the five tones each style draws, never free text; a save may change it.
+                const tone = fresh === undefined ? row.tone : fresh.tone;
                 const next = table.rows[position + 1];
                 const folded = group !== undefined && collapsed.includes(group.key);
                 // The last group may go on past the page bottom, so its subtotal would not match the rows shown.
@@ -465,7 +467,7 @@ export function ResourceTable({ resource, table, state, loading, selection, sort
                       />
                     )}
                     {!folded && (
-                      <tr data-row={row.id} className={cn('group', bodyRow)}>
+                      <tr data-row={row.id} className={cn('group', bodyRow, tone && `cn-row-tone-${tone}`)}>
                         <td tabIndex={stop(row, 0)} className={cn(checkboxColumn, border, cursorCell)}>
                           {/* eslint-disable-next-line lathe/no-raw-ui -- the table's selection boxes stay native, the shipped design of a row's tick */}
                           <input
@@ -528,7 +530,7 @@ export function ResourceTable({ resource, table, state, loading, selection, sort
                                     column={column as unknown as FieldSchema}
                                     cell={cell}
                                     token={fresh === undefined ? row.updatedAt : fresh.updatedAt}
-                                    onRow={(cells, updatedAt) => {
+                                    onRow={(cells, updatedAt, tone) => {
                                       // A save answers with the Resource's cells; a lens computes its own, so it takes the edited one only,
                                       // over the cells it shows now, so an earlier edit of the row stays.
                                       const taken = lens == null ? cells : { [column.key]: cells[column.key] ?? cell };
@@ -537,7 +539,7 @@ export function ResourceTable({ resource, table, state, loading, selection, sort
 
                                         return before !== undefined && sameRow(before.over, row) ? before.cells : row.cells;
                                       };
-                                      setSaved((current) => ({ ...current, [String(row.id)]: { over: row, cells: { ...shown(current), ...taken }, updatedAt } }));
+                                      setSaved((current) => ({ ...current, [String(row.id)]: { over: row, cells: { ...shown(current), ...taken }, updatedAt, tone } }));
                                       preview?.saved?.({ ...row, cells: { ...shown(saved), ...taken } });
                                     }}
                                   />

@@ -23,6 +23,7 @@ use Lathe\Menu\Navigation;
 use Lathe\Query\QueryContext;
 use Lathe\Query\ResourceQuery;
 use Lathe\Resources\Resource;
+use Lathe\Resources\RowTone;
 use Lathe\Resources\TrafficCop;
 use Lathe\Resources\ValidationPipeline;
 use Lathe\Widgets\WidgetCache;
@@ -60,11 +61,14 @@ class InlineUpdateController
         abort_if($target->isReadonly($request, $model) || ! $target->isVisibleFor($request, $model), 403, Lathe::__('This field cannot be edited inline.'));
 
         if ($class::make()->definition()->usesTrafficCop() && TrafficCop::isStale($model, $request->input('_updated_at'))) {
+            $tone = RowTone::of($class, $class::make($model), $model);
+
             return new JsonResponse([
                 'error' => 'conflict',
                 'message' => Lathe::__('This record was changed by someone else since you opened it.'),
                 'updatedAt' => TrafficCop::token($model),
                 'fields' => FieldResolver::cells($model, $columns),
+                ...($tone === null ? [] : ['tone' => $tone]),
             ], 409);
         }
 
@@ -85,10 +89,14 @@ class InlineUpdateController
 
         $toast = $target->inlineToastFor($request, $model);
 
+        $tone = RowTone::of($class, $class::make($model), $model);
+
         return new JsonResponse([
             'field' => $target->key(),
             'fields' => FieldResolver::cells($model, $columns),
             'updatedAt' => TrafficCop::token($model),
+            // The save may change the row's tone, as a cancelled order turns muted.
+            ...($tone === null ? [] : ['tone' => $tone]),
             ...($toast === null ? [] : ['toast' => $toast]),
             // The record's options may not list the value this save replaced; this token lets its undo put it back.
             ...($undoable ? ['undo' => Crypt::encryptString((string) json_encode([

@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react';
 import { ApiError, request, toast, type useTranslation } from '@lathephp/core';
 import type { Cell, FieldSchema } from '../fields/types';
+import type { Row } from './types';
 import { lastToken, pushUndo, saved } from './undo';
 
 // The save half of an inline cell. It loads with the cell's editor, so a list's first paint
@@ -13,6 +14,8 @@ export interface InlineReply {
   toast?: string;
   /** A signed token an undo of this save sends, so the value it replaced may come back. */
   undo?: string;
+  /** The row's tone after the save; absent for none. */
+  tone?: Row['tone'];
 }
 
 /** The record and the field a save patches. */
@@ -74,7 +77,7 @@ export interface InlineSave {
   __: ReturnType<typeof useTranslation>['__'];
   displayOf: (value: unknown) => string;
   /** The row callback of the latest render; an undo runs long after the save. */
-  onRow: { current: (fields: Record<string, Cell>, updatedAt: string | null | undefined) => void };
+  onRow: { current: (fields: Record<string, Cell>, updatedAt: string | null | undefined, tone?: Row['tone']) => void };
   setPending: (cell: Cell | null) => void;
   setError: (error: string | null) => void;
   setDraft: (cell: Cell | null) => void;
@@ -201,7 +204,7 @@ function refused(save: InlineSave, failure: unknown, value: unknown, extra: Reco
     return false;
   }
 
-  save.onRow.current(reply.fields, reply.updatedAt);
+  save.onRow.current(reply.fields, reply.updatedAt, reply.tone);
   saved(record(save), reply.updatedAt);
   save.setConflict({ value, extra, undoing });
 
@@ -217,7 +220,7 @@ export async function undo(save: InlineSave, before: unknown, extra: Record<stri
     const reply = await send(save, before, extra, lastToken(record(save)));
 
     if (reply !== null) {
-      save.onRow.current(reply.fields, reply.updatedAt);
+      save.onRow.current(reply.fields, reply.updatedAt, reply.tone);
     }
 
     toast.success(__('Change undone'));
@@ -238,7 +241,7 @@ export async function commit(save: InlineSave, value: unknown, shownWhilePending
     const reply = await send(save, value, extra, updatedAt);
 
     if (reply !== null) {
-      save.onRow.current(reply.fields, reply.updatedAt);
+      save.onRow.current(reply.fields, reply.updatedAt, reply.tone);
 
       // A belongsTo or morphTo cell holds the related record; its undo sends that record's id, and type.
       const old = cell.value as { value?: unknown; id?: unknown; type?: unknown } | null;

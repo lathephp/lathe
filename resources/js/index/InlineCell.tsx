@@ -8,6 +8,7 @@ import { InlineChevron, InlineChevronContext } from '../fields/choice/InlineChev
 import { styled } from '../fields/choice/SelectFields';
 import { lazyNamed } from '../lib/lazy';
 import { TableCell } from '../table/cells';
+import type { Row } from './types';
 import { ConflictDialog } from './lazy';
 import type { InlineSave } from './inlineSave';
 
@@ -22,7 +23,7 @@ interface InlineCellProps {
   cell: Cell;
   token: string | null | undefined;
   /** The fresh cells of the whole row and its new token, after a save or a conflict. */
-  onRow: (fields: Record<string, Cell>, updatedAt: string | null | undefined) => void;
+  onRow: (fields: Record<string, Cell>, updatedAt: string | null | undefined, tone?: Row['tone']) => void;
 }
 
 interface Option {

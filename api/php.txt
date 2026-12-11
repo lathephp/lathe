@@ -3522,6 +3522,7 @@ Lathe\Resources\Resource::usesScout(): bool
 Lathe\Resources\Resource::widgetQuery(Lathe\Http\Requests\LatheRequest $request, Illuminate\Database\Eloquent\Builder $query): Illuminate\Database\Eloquent\Builder  [static]
 Lathe\Resources\Resource::widgets(Lathe\Http\Requests\LatheRequest $request): array
 Lathe\Resources\Resource::with(): array
+Lathe\Resources\ResourceDefinition::?Closure $rowTone  [protected]
 Lathe\Resources\ResourceDefinition::?Closure $seeCallback  [protected]
 Lathe\Resources\ResourceDefinition::?Lathe\Enums\PaginationType $paginationType  [protected]
 Lathe\Resources\ResourceDefinition::?array $defaultSort  [protected]
@@ -3603,6 +3604,7 @@ Lathe\Resources\ResourceDefinition::getPhoneCard(): array
 Lathe\Resources\ResourceDefinition::getPickerResults(): int
 Lathe\Resources\ResourceDefinition::getPolling(): ?int
 Lathe\Resources\ResourceDefinition::getRecordHeader(): array
+Lathe\Resources\ResourceDefinition::getRowTone(): ?Closure
 Lathe\Resources\ResourceDefinition::getScoutSearchResults(): int
 Lathe\Resources\ResourceDefinition::getSearchTermChars(): int
 Lathe\Resources\ResourceDefinition::getSearchTermWords(): int
@@ -3641,6 +3643,7 @@ Lathe\Resources\ResourceDefinition::phoneCard(?string $title = NULL, ?string $ba
 Lathe\Resources\ResourceDefinition::pickerResults(int $results): static
 Lathe\Resources\ResourceDefinition::polling(int $seconds): static
 Lathe\Resources\ResourceDefinition::recordHeader(?string $badge = NULL, ?string $meta = NULL): static
+Lathe\Resources\ResourceDefinition::rowTone(Closure $tone): static
 Lathe\Resources\ResourceDefinition::savedTabs(bool $enabled = true): static
 Lathe\Resources\ResourceDefinition::scoutSearchResults(int $results): static
 Lathe\Resources\ResourceDefinition::searchTermChars(int $chars): static
@@ -3702,6 +3705,8 @@ Lathe\Resources\ResourceRegistry::useCachePath(string $path): void
 Lathe\Resources\ResourceRegistry::validate(string $class, Lathe\Resources\ResourceDefinition $definition): void  [protected]
 Lathe\Resources\ResourceRegistry::validateBoard(string $class, string $board): void  [protected]
 Lathe\Resources\ResourceRegistry::validateSearchColumns(string $class, Lathe\Resources\ResourceDefinition $definition, array $tables): void  [protected]
+Lathe\Resources\RowTone::TONES
+Lathe\Resources\RowTone::of(string $class, Lathe\Resources\Resource $resource, Illuminate\Database\Eloquent\Model $model): ?string  [static]
 Lathe\Resources\TrafficCop::isStale(Illuminate\Database\Eloquent\Model $model, mixed $sent): bool  [static]
 Lathe\Resources\TrafficCop::token(Illuminate\Database\Eloquent\Model $model): ?string  [static]
 Lathe\Resources\ValidationPipeline::?Illuminate\Database\Eloquent\Model $model  [protected]
@@ -5063,6 +5068,7 @@ class Lathe\Resources\RecordHeader
 class Lathe\Resources\Resource
 class Lathe\Resources\ResourceDefinition
 class Lathe\Resources\ResourceRegistry
+class Lathe\Resources\RowTone
 class Lathe\Resources\TrafficCop
 class Lathe\Resources\ValidationPipeline
 class Lathe\Resources\Via

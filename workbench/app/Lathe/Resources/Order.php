@@ -60,6 +60,12 @@ class Order extends Resource
             ->board('status')
             ->savedTabs()
             ->defaultSort('placed_at', 'desc')
+            // A cancelled order is done with; a pending one a week old needs chasing.
+            ->rowTone(fn (OrderModel $order) => match (true) {
+                $order->status === 'cancelled' => 'muted',
+                $order->status === 'pending' && $order->placed_at->lt(now()->subDays(7)) => 'warning',
+                default => null,
+            })
             ->polling(10)
             ->showPollingToggle();
     }

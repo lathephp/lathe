@@ -108,6 +108,9 @@ class ResourceDefinition
 
     protected bool $groupMenu = true;
 
+    /** Takes the row's model, typed as its own class or as Model, and returns a tone or null. */
+    protected ?Closure $rowTone = null;
+
     /** @var array{0: string, 1: 'asc'|'desc'}|null */
     protected ?array $defaultSort = null;
 
@@ -364,6 +367,15 @@ class ResourceDefinition
     public function defaultGroup(string $group): static
     {
         return $this->set(fn () => $this->defaultGroup = $group);
+    }
+
+    /**
+     * The tone of a record's row on the list: success, warning, danger, info or muted, or null
+     * for none. The closure takes the row's model, typed as its own class or as Model.
+     */
+    public function rowTone(Closure $tone): static
+    {
+        return $this->set(fn () => $this->rowTone = $tone);
     }
 
     /**
@@ -739,6 +751,11 @@ class ResourceDefinition
     public function getDefaultGroup(): ?string
     {
         return $this->defaultGroup;
+    }
+
+    public function getRowTone(): ?Closure
+    {
+        return $this->rowTone;
     }
 
     public function showsGroupMenu(): bool

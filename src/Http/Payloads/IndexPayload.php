@@ -28,6 +28,7 @@ use Lathe\Preferences\UserPreference;
 use Lathe\Query\ResourceQuery;
 use Lathe\Resources\PhoneCard;
 use Lathe\Resources\Resource;
+use Lathe\Resources\RowTone;
 use Lathe\Resources\TrafficCop;
 use Lathe\SavedTabs\SavedTab;
 use Lathe\SavedTabs\SavedTabQueryApplicator;
@@ -165,6 +166,7 @@ class IndexPayload
 
         return $rows->map(fn (Model $model) => [
             'id' => $model->getAttribute($rowKey),
+            ...(($tone = RowTone::of($class, $resource, $model)) === null ? [] : ['tone' => $tone]),
             'title' => $resource->forModel($model)->title(),
             'cells' => FieldResolver::cells($model, $fields),
             'abilities' => $abilities[$this->key($model)] ?? [],

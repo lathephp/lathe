@@ -6,6 +6,7 @@ All notable changes to Lathe are listed here. The format follows [Keep a Changel
 
 ### Added
 
+- `[api]` `rowTone(Closure $tone)` on the definition gives a record's row on the list a tone: `success`, `warning`, `danger`, `info` or `muted`, drawn by every style in light and dark through its `cn-row-tone-*` rules. A row keeps its tone when ticked, and an inline save answers with the row's new tone. Any other value throws a `LogicException` in debug and is logged otherwise. Orders draws a cancelled order muted and a pending order more than 7 days old in the warning tone.
 - `[api]` `selectAllMatching(false)` on the definition removes "Select all N" and the `mod+shift+a` shortcut from a list, and the server answers 422 to a select-all-matching selection on it. Customers hides it.
 - `[api]` `groupMenu(false)` on the definition hides the toolbar's Group menu; the default group and a `?group=` link still group the rows, and `?group=_none` still turns grouping off. The payload's `groups.available` is empty for such a Resource.
 - `[api]` `orderUsing(Closure $order)` on a group orders the groups itself: it gets the query and the direction and adds its own order, where a group sorted by its column's values. The rows inside each group keep the list's sort. Orders' Status groups read Pending, Paid, Shipped, Cancelled, and descending reverses them, where they read A to Z.

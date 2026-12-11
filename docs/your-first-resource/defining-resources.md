@@ -241,6 +241,20 @@ return $definition->model(\App\Models\Order::class)->defaultSort('placed_at', 'd
 
 A sort the user picks replaces it, and clearing that sort brings it back. A saved tab with its own sort keeps that sort. The primary key still breaks ties, in the default sort's direction. Lenses keep their own order.
 
+### Row tones
+
+`rowTone()` gives a record's row on the list a tone, so the rows that need a look stand out. The closure gets the row's model and returns `success`, `warning`, `danger`, `info` or `muted`, the names a badge uses, or `null` for none:
+
+```php
+return $definition->model(\App\Models\Order::class)->rowTone(fn (\App\Models\Order $order) => match (true) {
+    $order->status === 'cancelled' => 'muted',
+    $order->status === 'pending' && $order->placed_at->lt(now()->subDays(7)) => 'warning',
+    default => null,
+});
+```
+
+Every style draws each tone in light and dark: `muted` greys the row's text, and the others tint the row. A row keeps its tone when it is ticked, and an inline save that changes the record redraws it. Any other value throws a `LogicException` naming the Resource while `app.debug` is on; with it off, the row draws with no tone and a warning is logged.
+
 ### Search
 
 `searchable()` names the columns the filter bar searches. A plain string matches the start of the value. Pass a `SearchableColumn` object for another strategy, such as `SearchableRelation` to search a related model's column:

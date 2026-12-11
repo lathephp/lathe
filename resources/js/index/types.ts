@@ -50,6 +50,8 @@ export interface Row {
   updatedAt?: string | null;
   /** Present while the rows are grouped. */
   group?: RowGroup;
+  /** The row's tone from the Resource's rowTone(); absent for none. */
+  tone?: 'success' | 'warning' | 'danger' | 'info' | 'muted';
 }
 
 export interface FilterOption {
