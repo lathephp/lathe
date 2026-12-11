@@ -114,4 +114,55 @@ describe('cell tooltips', () => {
     });
     expect(document.getElementById(cell.getAttribute('aria-describedby') as string)?.textContent).toBe('Mechanical keyboard with brown switches');
   });
+
+  const rect = (left: number, right: number, top: number, bottom: number) => ({ left, right, top, bottom, width: right - left, height: bottom - top, x: left, y: top, toJSON: () => ({}) });
+
+  it('lines the tip up with the content of its cell: under the figure of an end-aligned one, at the text of a start-aligned one', async () => {
+    vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1280);
+    const { total } = renderOrders();
+    total.style.textAlign = 'right';
+    total.style.paddingRight = '16px';
+    vi.spyOn(total, 'getBoundingClientRect').mockReturnValue(rect(880, 1000, 80, 120));
+
+    await waitFor(() => {
+      expect(total.getAttribute('aria-describedby')).not.toBeNull();
+    });
+    fireEvent.mouseEnter(total);
+    const tip = screen.getByRole('tooltip');
+
+    // Its end edge at the figure's: 1280 - (1000 - 16).
+    expect(tip.style.right).toBe('296px');
+    expect(tip.style.left).toBe('');
+    expect(tip.style.top).toBe('124px');
+    fireEvent.mouseLeave(total);
+
+    // The same cell start-aligned stands in for a text cell.
+    total.style.textAlign = 'left';
+    total.style.paddingLeft = '12px';
+    total.style.paddingRight = '';
+    vi.spyOn(total, 'getBoundingClientRect').mockReturnValue(rect(336, 480, 80, 120));
+    fireEvent.mouseEnter(total);
+
+    expect(tip.style.left).toBe('348px');
+    expect(tip.style.right).toBe('');
+  });
+
+  it('opens the tip above its cell when there is no room below', async () => {
+    vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(800);
+    const { total } = renderOrders();
+    vi.spyOn(total, 'getBoundingClientRect').mockReturnValue(rect(300, 400, 760, 800));
+
+    await waitFor(() => {
+      expect(total.getAttribute('aria-describedby')).not.toBeNull();
+    });
+    const tip = document.getElementById(total.getAttribute('aria-describedby') as string) as HTMLElement;
+    vi.spyOn(tip, 'getBoundingClientRect').mockReturnValue(rect(300, 400, 804, 844));
+    fireEvent.mouseEnter(total);
+
+    // 800 - 760 + 4: its bottom edge 4 px above the cell.
+    await waitFor(() => {
+      expect(tip.style.bottom).toBe('44px');
+    });
+    expect(tip.style.top).toBe('');
+  });
 });
