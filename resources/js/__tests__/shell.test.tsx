@@ -198,6 +198,14 @@ describe('layout', () => {
     expect(document.getElementById('content')?.tagName).toBe('MAIN');
   });
 
+  // The link is a bare anchor, so the browser's own focus outline would draw over its ring.
+  it('focuses the skip link with the focus ring alone', () => {
+    renderPage('Dashboard', dashboard);
+    const classes = document.body.querySelector('a[href="#content"]')?.className.split(' ');
+
+    expect(classes).toEqual(expect.arrayContaining(['focus:ring-2', 'focus:ring-focus', 'focus:outline-none']));
+  });
+
   it('centres contained content at 96rem', () => {
     renderPage('Dashboard', dashboard, {
       shared: {

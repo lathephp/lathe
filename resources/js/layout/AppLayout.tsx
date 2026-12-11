@@ -109,7 +109,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
     <div data-lathe-shell className="flex min-h-svh bg-background text-foreground" style={widths}>
       <a
         href="#content"
-        className="sr-only z-50 rounded-md bg-background px-3 py-2 text-sm focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:ring-2 focus:ring-focus"
+        className="sr-only z-50 rounded-md bg-background px-3 py-2 text-sm focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:ring-2 focus:ring-focus focus:outline-none"
       >
         {__('Skip to content')}
       </a>
