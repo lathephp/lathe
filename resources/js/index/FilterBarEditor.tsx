@@ -92,6 +92,7 @@ export function FilterBarEditor({ host, label, urlChips, leave, onChips, text, f
   // The relation options the last search found, kept while the next one loads.
   const [found, setFound] = useState<{ key: string; options: LookupResult[]; refused: boolean } | null>(null);
   const input = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const anchor = useComboboxAnchor();
   const highlighted = useRef<FilterChip | Suggestion | undefined>(undefined);
   // The chips as last drawn, for an Enter that waited on a lookup.
@@ -317,6 +318,15 @@ export function FilterBarEditor({ host, label, urlChips, leave, onChips, text, f
               return;
             }
 
+            // Enter with a form filter's form open moves into the form, whose inputs write the value.
+            if (event.key === 'Enter' && shown && form !== undefined) {
+              event.preventDefault();
+              event.preventBaseUIHandler();
+              formRef.current?.querySelector<HTMLElement>('button, input')?.focus();
+
+              return;
+            }
+
             // Enter on a highlighted item is Base UI's pick; otherwise it parses the whole text.
             if (event.key === 'Enter' && !(shown && highlighted.current !== undefined)) {
               event.preventDefault();
@@ -345,6 +355,7 @@ export function FilterBarEditor({ host, label, urlChips, leave, onChips, text, f
           </ComboboxList>
         ) : (
           <FormFilterForm
+            ref={formRef}
             key={form.key}
             filter={form}
             onApply={(value) => {

@@ -152,6 +152,7 @@ async function fillUsCompany() {
 }
 
 describe('a form filter in the filter bar', () => {
+
   it('opens its form from the list and applies its inputs as filter[key][input]', async () => {
     renderPage('Resources/Index', orders(), { url: '/lathe/resources/orders' });
 
@@ -191,17 +192,33 @@ describe('a form filter in the filter bar', () => {
     expect(within(bar()).queryByText('Customer profile: United States, Company')).toBeNull();
   });
 
-  it('opens the form on a typed key and makes no chip from the text after it', async () => {
+  it('opens the form on a typed key, and Enter moves into the form without a chip from the text', async () => {
     renderPage('Resources/Index', orders(), { url: '/lathe/resources/orders' });
     const input = await openList();
 
     fireEvent.change(input, { target: { value: 'customer-profile:x' } });
-    expect(await screen.findByRole('combobox', { name: 'Country' })).toBeTruthy();
+    const country = await screen.findByRole('combobox', { name: 'Country' });
+    fireEvent.keyDown(input, { key: 'Enter' });
+
+    expect(document.activeElement).toBe(country);
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    expect(screen.getByRole('combobox', { name: 'Type' })).toBeTruthy();
+    expect(within(bar()).queryByText(/Customer profile/)).toBeNull();
+    expect(requests).toHaveLength(0);
+  });
+
+  it('turns a form filter key typed after another token into a red chip, not a visit', async () => {
+    renderPage('Resources/Index', orders(), { url: '/lathe/resources/orders' });
+    const input = await openList();
+
+    fireEvent.change(input, { target: { value: 'status:paid customer-profile:x' } });
     fireEvent.keyDown(input, { key: 'Enter' });
 
     expect(await within(bar()).findByText('Customer profile is set in its form')).toBeTruthy();
-    await new Promise((resolve) => setTimeout(resolve, 400));
-    expect(requests).toHaveLength(0);
+    await vi.waitFor(() => {
+      expect(requests).toHaveLength(1);
+    });
+    expect([...new URL(requests[0]?.url ?? '', 'http://localhost').searchParams.entries()]).toEqual([['filter[status]', 'paid']]);
   });
 
   it('reads a chip from the server on a fresh load', () => {
