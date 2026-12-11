@@ -145,6 +145,15 @@ it("answers 403 and keeps the name when the customer's policy refuses the user a
     expect(Customer::findOrFail($this->ada->id)->name)->toBe('Ada');
 });
 
+it('answers 403 and keeps the name for a user who may not list customers', function () {
+    // The workbench's Customer policy refuses support viewAny, while Orders lets support in.
+    $this->actingAs(User::factory()->create(['email' => 'support@lathephp.com']));
+
+    saveCustomerName($this->ada->id, 'Ada King')->assertForbidden();
+
+    expect(Customer::findOrFail($this->ada->id)->name)->toBe('Ada');
+});
+
 it("answers 404 to a row key the lens's query does not return", function () {
     $cy = Customer::create(['name' => 'Cy', 'email' => 'cy@example.com']);
 

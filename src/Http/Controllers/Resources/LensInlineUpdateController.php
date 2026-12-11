@@ -43,6 +43,12 @@ class LensInlineUpdateController extends InlineUpdateController
 
         $savedClass = app(ResourceRegistry::class)->forModel($found::class);
         abort_if($savedClass === null, 403, Lathe::__('This field cannot be edited inline.'));
+        // As the record's own routes ask, so a user who may not list its Resource cannot write to it here.
+        abort_unless(
+            $authorization->canSee($request, $savedClass) && $authorization->allows($request->user(), $savedClass, 'viewAny'),
+            403,
+            $authorization->denialMessage($savedClass),
+        );
         // The record's own Edit query, so its Resource's scopes and tenancy hold.
         $saved = (new ResourceQuery($savedClass::make(), $request, QueryContext::Edit))->find($key);
 
