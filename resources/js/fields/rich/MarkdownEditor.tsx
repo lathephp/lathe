@@ -11,7 +11,7 @@ import type { FormProps } from '../types';
 type Tab = 'write' | 'preview';
 
 const tabClass =
-  'inline-flex h-7 items-center rounded-[6px] px-2.5 text-[13px] font-medium text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring aria-selected:bg-card aria-selected:text-foreground aria-selected:shadow-xs';
+  'inline-flex h-7 items-center rounded-(--lathe-control-radius) px-2.5 text-[13px] font-medium text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring aria-selected:bg-card aria-selected:text-foreground aria-selected:shadow-xs';
 
 export interface MarkdownEditorProps extends FormFieldProps {
   /** Uploads a chosen image and returns its URL. Without it, the editor has no image button. */

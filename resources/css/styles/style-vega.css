@@ -1,4 +1,13 @@
 .style-vega {
+  /* MARK: Panel radii
+     The panel's own parts (order cards, the Views popover, kbd hints) read these, each the
+     radius of the kit part it names, so they follow the style rather than a px literal. */
+  --lathe-card-radius: var(--radius-xl);
+  --lathe-popover-radius: var(--radius-md);
+  --lathe-control-radius: var(--radius-md);
+  --lathe-badge-radius: var(--radius-4xl);
+  --lathe-kbd-radius: var(--radius-sm);
+
   /* MARK: Accordion */
   .cn-accordion-item {
     @apply not-last:border-b;

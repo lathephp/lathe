@@ -415,7 +415,7 @@
   }
 
   .lathe-topbar-search > kbd {
-    @apply shrink-0 rounded-[4px] border border-border bg-muted px-[5px] font-mono text-[11px] leading-4 font-medium max-md:hidden;
+    @apply shrink-0 rounded-(--lathe-kbd-radius) border border-border bg-muted px-[5px] font-mono text-[11px] leading-4 font-medium max-md:hidden;
   }
 
   /* Under 45rem of bar content (a 768 px window, sidebar open or collapsed) the 260 px box would run
@@ -596,7 +596,7 @@
 
   /* The 3 px brand bar sits on the nav's edge, 8 px before the link. */
   .lathe-nav-item[aria-current="page"]::before {
-    @apply absolute -start-2 top-2 h-4 w-[3px] rounded-e-[3px] bg-brand content-[''] max-md:top-3 max-md:h-5;
+    @apply absolute -start-2 top-2 h-4 w-[3px] rounded-e-(--lathe-kbd-radius) bg-brand content-[''] max-md:top-3 max-md:h-5;
   }
 
   /* The structure every style's cn-badge shares; the look comes from the style. */
@@ -677,7 +677,7 @@
   }
 
   .lathe-cards a {
-    @apply flex flex-col gap-1.5 rounded-[10px] border border-border bg-card px-3.5 py-3 text-sm text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring;
+    @apply flex flex-col gap-1.5 rounded-(--lathe-card-radius) border border-border bg-card px-3.5 py-3 text-sm text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring;
   }
 
   .lathe-cards a > span:first-child {
@@ -720,7 +720,7 @@
   }
 
   .lathe-views-popover {
-    @apply absolute start-0 top-full z-30 mt-1.5 w-[260px] max-w-[calc(100vw-2rem)] rounded-[12px] border border-border bg-popover p-1.5 text-popover-foreground shadow-md;
+    @apply absolute start-0 top-full z-30 mt-1.5 w-[260px] max-w-[calc(100vw-2rem)] rounded-(--lathe-popover-radius) border border-border bg-popover p-1.5 text-popover-foreground shadow-md;
   }
 
   @media (width >= 1100px) {
@@ -815,7 +815,7 @@
   }
 
   .lathe-bar-box > kbd {
-    @apply ms-auto rounded-[4px] border border-border bg-muted px-[5px] font-mono text-[11px] leading-4 font-medium text-muted-foreground max-md:hidden;
+    @apply ms-auto rounded-(--lathe-kbd-radius) border border-border bg-muted px-[5px] font-mono text-[11px] leading-4 font-medium text-muted-foreground max-md:hidden;
   }
 
   /* A long label, such as a 300-character red chip, ends in an ellipsis inside the bar. */
@@ -830,7 +830,7 @@
   /* The editor's remove control is a kit button, which the toolbar's ghost rule would make 30 px tall;
      both paints draw the same 20 px square. */
   .lathe-toolbar:not([data-selecting]) .lathe-bar-box [data-slot="combobox-chip-remove"] {
-    @apply grid size-5 place-items-center rounded-[4px] border-0 bg-transparent px-0 text-muted-foreground shadow-none hover:bg-transparent hover:text-foreground;
+    @apply grid size-5 place-items-center rounded-(--lathe-kbd-radius) border-0 bg-transparent px-0 text-muted-foreground shadow-none hover:bg-transparent hover:text-foreground;
   }
 
   /* A chip that cannot apply: its reason in the danger tone. */

@@ -60,7 +60,7 @@ function Tool({ label, icon: Icon, disabled, onClick }: ToolProps) {
       aria-label={label}
       title={label}
       disabled={disabled}
-      className="size-7 rounded-[6px] text-muted-foreground hover:bg-card hover:text-foreground"
+      className="size-7 rounded-(--lathe-control-radius) text-muted-foreground hover:bg-card hover:text-foreground"
       onClick={onClick}
     >
       <Icon aria-hidden="true" className="size-4" />

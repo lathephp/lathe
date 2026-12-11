@@ -139,7 +139,7 @@ function SliceBars({ name, segments, format }: { name: string; segments: Segment
   const largest = Math.max(...top.map((segment) => segment.value), 1);
   // A long label wraps onto more lines, so the row lines up at the top and the bar centres on its first line.
   const row = 'grid grid-cols-[minmax(0,8.125rem)_minmax(0,1fr)_auto] items-start gap-3';
-  const track = 'mt-[calc(0.5lh-0.3125rem)] h-2.5 rounded-[2px] bg-muted';
+  const track = 'mt-[calc(0.5lh-0.3125rem)] h-2.5 rounded-(--lathe-kbd-radius) bg-muted';
 
   return (
     <ul aria-label={name} className="flex flex-col gap-2.5 text-[13px]">
@@ -147,7 +147,7 @@ function SliceBars({ name, segments, format }: { name: string; segments: Segment
         <li key={segment.label} className={row}>
           <span className="wrap-break-word">{segment.label}</span>
           <span className={track}>
-            <span data-bar="" className="block h-full rounded-[2px]" style={{ width: `${String((segment.value / largest) * 100)}%`, backgroundColor: seriesColor(rank) }} />
+            <span data-bar="" className="block h-full rounded-(--lathe-kbd-radius)" style={{ width: `${String((segment.value / largest) * 100)}%`, backgroundColor: seriesColor(rank) }} />
           </span>
           <span className="text-end font-medium tabular-nums">{format(segment.value)}</span>
         </li>

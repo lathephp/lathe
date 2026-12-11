@@ -231,7 +231,7 @@ export function SearchPalette({ basePath, debounce, onClose }: Props) {
       >
         <div className={cn('flex h-[52px] shrink-0 items-center gap-2.5 border-b border-border px-4 max-md:h-auto max-md:gap-2 max-md:py-2 max-md:ps-4 max-md:pe-2', empty && 'md:border-b-0')}>
           {/* On a phone the field sits in a 44 px muted well. */}
-          <div className="flex min-w-0 flex-1 items-center gap-2.5 max-md:h-11 max-md:gap-2 max-md:rounded-[10px] max-md:bg-muted max-md:px-3">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5 max-md:h-11 max-md:gap-2 max-md:rounded-(--lathe-control-radius) max-md:bg-muted max-md:px-3">
             <Search aria-hidden="true" strokeWidth={1.75} className="size-[18px] shrink-0 text-muted-foreground" />
             {/* eslint-disable-next-line lathe/no-raw-ui -- a bare search field inside the palette's well, as the kit's CommandInput is; the palette is not on the kit Command */}
             <input

@@ -53,7 +53,7 @@ export function SelectBadge({ field, value }: { field: FieldSchema; value: unkno
       <span data-lathe-meter="" data-lathe-meter-tone={tone} className={cn('inline-flex items-center gap-[7px] text-xs font-medium whitespace-nowrap', meterTones[tone][0])}>
         <span aria-hidden="true" className="inline-flex gap-0.5">
           {meter.map((_, index) => (
-            <span key={index} data-lathe-meter-tick="" data-on={index < filled ? '' : undefined} className={cn('h-3 w-[5px] rounded-[2px]', meterTones[tone][1], index < filled ? '' : 'opacity-[0.22]')} />
+            <span key={index} data-lathe-meter-tick="" data-on={index < filled ? '' : undefined} className={cn('h-3 w-[5px] rounded-(--lathe-kbd-radius)', meterTones[tone][1], index < filled ? '' : 'opacity-[0.22]')} />
           ))}
         </span>
         {text}

@@ -301,7 +301,7 @@ export function ImportModal({ base, action, selection, onClose }: ImportModalPro
 
       {detected !== null && !mapped && (
         <div className="flex flex-col gap-2.5 px-6 pt-4 max-md:px-4">
-          <div className="overflow-hidden rounded-[10px] border border-border">
+          <div className="overflow-hidden rounded-(--lathe-card-radius) border border-border">
             <table className="w-full table-fixed text-sm">
               <thead className="bg-muted text-xs font-semibold tracking-[0.04em] text-muted-foreground uppercase">
                 <tr className="h-9">
