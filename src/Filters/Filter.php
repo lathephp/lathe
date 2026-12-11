@@ -123,6 +123,15 @@ abstract class Filter
     }
 
     /**
+     * The whole text of the filter's chip on the index, its name included, for the value apply()
+     * receives. Null leaves the chip to the filter bar, which writes it from the name and options.
+     */
+    public function indicate(mixed $value): ?string
+    {
+        return null;
+    }
+
+    /**
      * Serve the options as a remote picker instead of inline.
      */
     public function searchable(bool|Closure $searchable = true): static

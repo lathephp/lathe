@@ -59,20 +59,21 @@ beforeEach(function () {
 it('names each filter by its filter bar token and kind, as the index does', function () {
     $filters = $this->getJson('/lathe/api/resources/orders/filters')->assertOk()->json('filters');
 
-    expect(array_column($filters, 'token'))->toBe(['status', 'customer', 'placed', 'total'])
-        ->and(array_column($filters, 'kind'))->toBe(['multiple', 'relation', 'date', 'range']);
+    expect(array_column($filters, 'token'))->toBe(['status', 'customer', 'placed', 'customer-profile', 'total'])
+        ->and(array_column($filters, 'kind'))->toBe(['multiple', 'relation', 'date', 'text', 'range']);
 });
 
 it('lists the explicit filters, then one generated for each filterable field', function () {
     $filters = $this->getJson('/lathe/api/resources/orders/filters')->assertOk()->json('filters');
 
-    expect(array_column($filters, 'key'))->toBe(['status', 'customer', 'placed', 'field_total_cents'])
-        ->and(array_column($filters, 'name'))->toBe(['Status', 'Customer', 'Placed', 'Total'])
-        ->and(array_column($filters, 'remote'))->toBe([false, true, false, false])
+    expect(array_column($filters, 'key'))->toBe(['status', 'customer', 'placed', 'customer-profile', 'field_total_cents'])
+        ->and(array_column($filters, 'name'))->toBe(['Status', 'Customer', 'Placed', 'Customer profile', 'Total'])
+        ->and(array_column($filters, 'remote'))->toBe([false, true, false, false, false])
         ->and(array_column($filters[0]['options'], 'value'))->toBe(['pending', 'paid', 'shipped', 'cancelled'])
         ->and($filters[1]['options'])->toBeNull()
         ->and($filters[2]['component'])->toBe('date-filter')
-        ->and($filters[3]['component'])->toBe('range-filter');
+        ->and($filters[3]['component'])->toBe('form-filter')
+        ->and($filters[4]['component'])->toBe('range-filter');
 });
 
 it('makes a filter remote when its options pass the threshold of the Resource', function () {
@@ -150,7 +151,7 @@ it('returns the filterable fields and builds a field filter from one', function 
         ->and($filter->key())->toBe('field_total_cents')
         ->and($filter->name())->toBe('Total')
         ->and(array_map(fn (Filter $f) => $f->key(), $resource->availableFilters($request)))
-        ->toBe(['status', 'customer', 'placed', 'field_total_cents']);
+        ->toBe(['status', 'customer', 'placed', 'customer-profile', 'field_total_cents']);
 });
 
 it('narrows the rows by a generated field filter', function () {

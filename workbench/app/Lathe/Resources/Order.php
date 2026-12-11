@@ -28,6 +28,7 @@ use Workbench\App\Lathe\Actions\MarkPaid;
 use Workbench\App\Lathe\Actions\MarkShipped;
 use Workbench\App\Lathe\Actions\Refund;
 use Workbench\App\Lathe\Actions\ShipWithTracking;
+use Workbench\App\Lathe\Filters\CustomerProfile;
 use Workbench\App\Lathe\Filters\OrderCustomer;
 use Workbench\App\Lathe\Filters\OrderPlaced;
 use Workbench\App\Lathe\Filters\OrderStatus;
@@ -164,7 +165,7 @@ class Order extends Resource
 
     public function filters(LatheRequest $request): array
     {
-        return [(new OrderStatus)->multiple(), new OrderCustomer, new OrderPlaced];
+        return [(new OrderStatus)->multiple(), new OrderCustomer, new OrderPlaced, new CustomerProfile];
     }
 
     /**

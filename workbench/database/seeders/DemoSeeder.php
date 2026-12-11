@@ -109,7 +109,7 @@ class DemoSeeder extends Seeder
             ['Annette Fox', 'annette.fox@gmail.com', null],
             ['Ada Quinn', 'ada.quinn@example.com', ['vat' => 'US99887766']],
         ] as [$name, $email, $details]) {
-            $rows[] = ['name' => $name, 'email' => $email, 'country' => 'US', 'credit' => '100.00', 'details' => $details === null ? null : json_encode($details), 'created_at' => $now, 'updated_at' => $now];
+            $rows[] = ['name' => $name, 'email' => $email, 'country' => 'US', 'credit' => '100.00', 'details' => $details === null ? null : json_encode($details), 'type' => 'person', 'created_at' => $now, 'updated_at' => $now];
         }
 
         for ($i = count($rows) + 1; $i <= $this->customerCount(); $i++) {
@@ -122,11 +122,13 @@ class DemoSeeder extends Seeder
                 'country' => self::COUNTRIES[mt_rand(0, 9)],
                 'credit' => mt_rand(0, 4) === 0 ? null : number_format(mt_rand(0, 500000) / 100, 2, '.', ''),
                 'details' => null,
+                // Every fifth customer is a company. Taken from $i, not mt_rand, so the rest of the seed stays the same.
+                'type' => $i % 5 === 0 ? 'company' : 'person',
                 'created_at' => $now,
                 'updated_at' => $now,
             ];
 
-            if (count($rows) === $this->chunk(7)) {
+            if (count($rows) === $this->chunk(8)) {
                 DB::table('customers')->insert($rows);
                 $rows = [];
             }

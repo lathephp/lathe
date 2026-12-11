@@ -155,7 +155,7 @@ it('shows only pending orders for filter[status]=pending, on the API and the pag
             ->component('Resources/Index', shouldExist: false)
             ->where('table.rows', fn ($pageRows) => array_column($pageRows->all(), 'id') === array_column($rows, 'id'))
             ->where('filters.applied', ['status' => ['pending']])
-            ->has('filters.available', 4));
+            ->has('filters.available', 5));
 });
 
 it('narrows filter[customer]=12 to the orders of customer 12', function () {
@@ -228,8 +228,22 @@ it('drops a removed filter key from a page link and names it in staleFilters', f
 
 it('lists Status with four inline options and Customer as a remote picker', function () {
     $filters = $this->getJson('/lathe/api/resources/orders')->assertOk()->json('filters');
+    // The customer profile form filter sends its inputs' whole field schema; FormFilterTest reads it.
+    [$profile] = array_splice($filters['available'], 3, 1);
 
     expect($filters['applied'])->toBe([])
+        ->and(array_diff_key($profile, ['fields' => true]))->toBe([
+            'key' => 'customer-profile',
+            'name' => 'Customer profile',
+            'component' => 'form-filter',
+            'options' => [],
+            'remote' => false,
+            'immediate' => false,
+            'placement' => 'panel',
+            'default' => null,
+            'token' => 'customer-profile',
+            'kind' => 'text',
+        ])
         ->and($filters['available'])->toBe([
             [
                 'key' => 'status',

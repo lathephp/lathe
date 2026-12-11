@@ -177,6 +177,8 @@ export interface IndexProps {
     applied: Record<string, unknown>;
     /** The option labels of the applied remote filters, by filter key then value; the URL holds only the values. */
     labels?: Record<string, Record<string, string> | undefined>;
+    /** The whole chip text of each applied filter that writes its own, by filter key; a filter not named here keeps the client's chip text. */
+    indications?: Record<string, string>;
   };
   /** Filter keys in the URL that the Resource no longer declares; the server dropped them. */
   staleFilters?: string[];

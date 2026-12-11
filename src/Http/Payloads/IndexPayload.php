@@ -83,6 +83,7 @@ class IndexPayload
         ['choice' => $choice, 'previewOpen' => $previewOpen, 'layout' => $layout] = $this->savedPreferences($class, $fields, $lens === null);
         $board = $lens !== null ? null : $this->board($resource, $fields);
         $own = $this->resource($class);
+        $savedFilters = $this->openSavedFilters($resource, $lens);
 
         // A grouped lens row is no record: a click opens nothing, and no preview or phone card opens a record by its key.
         if ($grouped !== null) {
@@ -120,7 +121,8 @@ class IndexPayload
                 'available' => $definitions,
                 'applied' => $applied,
                 // An open saved view's filters draw as chips too, so their names come along.
-                'labels' => array_replace_recursive($this->remoteLabels($available, $definitions, $this->openSavedFilters($resource, $lens)), $this->remoteLabels($available, $definitions, $applied)),
+                'labels' => array_replace_recursive($this->remoteLabels($available, $definitions, $savedFilters), $this->remoteLabels($available, $definitions, $applied)),
+                'indications' => [...$this->indications($available, $savedFilters), ...$this->indications($available, $applied)],
             ],
             // A lens lists the Resource's tabs and saved views too, with its own entry current, so they
             // stay one click away; their sort keys are the Resource's, not the lens's.
@@ -322,6 +324,29 @@ class IndexPayload
         }
 
         return $labels;
+    }
+
+    /**
+     * The chip text of each applied filter that writes its own, keyed by filter key.
+     *
+     * @param  list<Filter>  $available
+     * @param  array<string, mixed>  $applied
+     * @return array<string, string>
+     */
+    protected function indications(array $available, array $applied): array
+    {
+        $indications = [];
+
+        foreach ($available as $filter) {
+            $value = $applied[$filter->key()] ?? null;
+            $text = $value === null || $value === '' || $value === [] ? null : $filter->indicate($value);
+
+            if ($text !== null) {
+                $indications[$filter->key()] = $text;
+            }
+        }
+
+        return $indications;
     }
 
     /**

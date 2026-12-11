@@ -12,8 +12,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $email
  * @property string|null $country
  * @property string|null $credit
+ * @property string $type
  */
-#[Fillable(['name', 'email', 'country', 'credit'])]
+#[Fillable(['name', 'email', 'country', 'credit', 'type'])]
 class Customer extends Model
 {
     /**
