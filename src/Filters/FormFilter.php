@@ -81,6 +81,11 @@ abstract class FormFilter extends Filter
                 continue;
             }
 
+            // An input is one value; a list or a map never reaches apply(), whatever the field's rules.
+            if (! is_scalar($input)) {
+                $this->invalid();
+            }
+
             $present[$attribute] = $input;
             $rules[$attribute] = $field->getRules(FieldContext::Create, $request)[$attribute] ?? [];
         }

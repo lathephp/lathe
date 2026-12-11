@@ -1,6 +1,11 @@
 <?php
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
+use Lathe\Field\Field;
+use Lathe\Filters\FormFilter;
+use Lathe\Http\Requests\LatheRequest;
 use Workbench\App\Models\Customer;
 use Workbench\App\Models\Order;
 use Workbench\App\Models\User;
@@ -66,3 +71,21 @@ it('lists the customer profile filter as a form filter with its two inputs', fun
         ->and(array_column($profile['fields'], 'attribute'))->toBe(['country', 'type'])
         ->and($profile['fields'][1]['options'])->toBe([['value' => 'person', 'label' => 'Person'], ['value' => 'company', 'label' => 'Company']]);
 });
+
+it('refuses an input that is not one value, even on a field with no rules', function () {
+    $filter = new class extends FormFilter
+    {
+        public function fields(LatheRequest $request): array
+        {
+            return [Field::text('Note')];
+        }
+
+        public function apply(LatheRequest $request, Builder $query, mixed $value): Builder
+        {
+            return $query;
+        }
+    };
+
+    expect($filter->normalize(app(LatheRequest::class), ['note' => 'late'], false))->toBe(['note' => 'late']);
+    $filter->normalize(app(LatheRequest::class), ['note' => ['late', 'early']], false);
+})->throws(ValidationException::class);
