@@ -635,12 +635,9 @@
     @apply my-1 flex flex-col gap-1.5 border-y border-border px-2 py-2.5 text-xs text-muted-foreground;
   }
 
+  /* The toggle group spans the menu in three equal segments; the style draws the rest. */
   .lathe-appearance > div {
-    @apply grid grid-cols-3 gap-0.5 rounded-md bg-muted p-0.5;
-  }
-
-  .lathe-appearance button {
-    @apply inline-flex h-[26px] items-center justify-center gap-1.5 rounded-sm text-[13px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-focus aria-checked:bg-card aria-checked:text-foreground aria-checked:shadow-xs;
+    @apply grid min-w-full grid-cols-3;
   }
 }
 

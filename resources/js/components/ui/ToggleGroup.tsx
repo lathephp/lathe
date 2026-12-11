@@ -11,6 +11,12 @@ import type { ComponentProps, KeyboardEvent } from 'react';
 const item =
   'cn-toggle-group-item cn-toggle cn-toggle-variant-outline cn-toggle-size-sm inline-flex shrink-0 items-center justify-center whitespace-nowrap outline-none border-s-0 first:border-s';
 
+/**
+ * An item's slot, data attributes and classes, for a choice that keeps a role of its own, such as
+ * a menu's radio item. The style keys the selected fill to data-pressed, which the choice sets.
+ */
+export const toggleGroupItem = { 'data-slot': 'toggle-group-item', 'data-variant': 'outline', 'data-size': 'sm', 'data-spacing': '0', className: item };
+
 function moveFocus(event: KeyboardEvent<HTMLButtonElement>) {
   const items = Array.from(event.currentTarget.parentElement?.children ?? []) as HTMLElement[];
   const from = items.indexOf(event.currentTarget);
@@ -44,10 +50,7 @@ export function ToggleGroupItem({ pressed, className, ...props }: ComponentProps
       aria-pressed={pressed}
       data-pressed={pressed ? '' : undefined}
       tabIndex={pressed ? 0 : -1}
-      data-slot="toggle-group-item"
-      data-variant="outline"
-      data-size="sm"
-      data-spacing="0"
+      {...toggleGroupItem}
       onKeyDown={moveFocus}
       className={`${item} ${className ?? ''}`}
       {...props}

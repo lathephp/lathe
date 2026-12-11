@@ -61,6 +61,28 @@ describe('appearance switcher', () => {
     ]);
   });
 
+  // The style's toggle group rules draw it, and key the selected fill to data-pressed.
+  it('draws the choices as the toggle group part and moves the pressed segment with the pick', async () => {
+    stubOsScheme(false);
+    root.dataset.latheAppearance = 'light';
+    renderPage('Dashboard', dashboard);
+
+    const group = await openAppearance();
+    const items = group.getAllByRole('menuitemradio');
+
+    expect(screen.getByRole('group', { name: 'Appearance' }).classList.contains('cn-toggle-group')).toBe(true);
+    expect(items.map((item) => [item.classList.contains('cn-toggle-group-item'), item.hasAttribute('data-pressed')])).toEqual([
+      [true, true],
+      [true, false],
+      [true, false],
+    ]);
+
+    fireEvent.click(group.getByRole('menuitemradio', { name: 'Dark' }));
+
+    expect(root.classList.contains('dark')).toBe(true);
+    expect(group.getAllByRole('menuitemradio').map((item) => item.hasAttribute('data-pressed'))).toEqual([false, true, false]);
+  });
+
   it('adds the dark class to html and stores the choice when Dark is picked', async () => {
     stubOsScheme(false);
     renderPage('Dashboard', dashboard);
