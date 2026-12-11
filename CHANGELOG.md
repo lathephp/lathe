@@ -4,6 +4,11 @@ All notable changes to Lathe are listed here. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+### Fixed
+
+- Rhea's cards, dialogs and alert dialogs draw their 24px corners: the style reads `--radius-4xl`, which the panel never declared, so the corners fell to square. `--radius-2xl`, `--radius-3xl` and `--radius-4xl` are now declared beside the smaller steps.
+- Escape closes the Views popover while the keyboard is on the Views button, and the focus stays on the button; before, Escape worked only from inside the popover.
+
 ## [1.0.0-beta.17] - 2026-12-10
 
 ### Changed

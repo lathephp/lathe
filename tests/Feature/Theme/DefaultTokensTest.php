@@ -80,3 +80,26 @@ it('keeps no copper value of 1.0.0-beta.4 in any default token that is not a pla
 
     expect($left)->toBe([]);
 })->with('default blocks');
+
+// A style that reads var(--radius-4xl) in an arbitrary value gets nothing unless app.css
+// declares the step: Tailwind writes a theme step only for the utilities a build uses, so
+// rhea's min(var(--radius-4xl),24px) fell to 0 and drew square cards.
+it('declares every radius step a style reads', function (string $style) {
+    $root = dirname(__DIR__, 3);
+    $css = (string) file_get_contents("{$root}/resources/css/styles/style-{$style}.css");
+    preg_match_all('/var\(--(radius-[\w-]+)\)/', $css, $read);
+
+    $declared = array_keys(defaultTokens(':where(:root)'));
+
+    expect(array_values(array_diff(array_unique($read[1]), $declared)))->toBe([]);
+})->with(['nova', 'vega', 'lyra', 'maia', 'mira', 'luma', 'rhea', 'sera']);
+
+// The steps a style reads as a variable draw what its utilities draw, so rhea's cards
+// (min(var(--radius-4xl),24px)) and luma's rounded-4xl agree.
+it('gives the large radius steps the values of their utilities', function () {
+    expect(defaultTokens(':where(:root)'))->toMatchArray([
+        'radius-2xl' => '1rem',
+        'radius-3xl' => '1.5rem',
+        'radius-4xl' => '2rem',
+    ]);
+});

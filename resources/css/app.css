@@ -75,6 +75,10 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  /* The larger steps keep Tailwind's values, the ones rounded-2xl to rounded-4xl draw. */
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+  --radius-4xl: 2rem;
   --background: #eef1f2;
   --foreground: #13191c;
   --card: #ffffff;
