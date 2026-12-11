@@ -42,8 +42,16 @@ describe('a value card', () => {
     await waitFor(() => {
       expect(container.querySelector('svg.lucide-dollar-sign')).not.toBeNull();
     });
-    expect(screen.getByText('$25').closest('div')?.querySelector('svg.lucide-dollar-sign')).not.toBeNull();
+    expect(screen.getByText('$25').closest('p')?.parentElement?.parentElement?.querySelector('svg.lucide-dollar-sign')).not.toBeNull();
     expect(screen.getByText('From 3 orders')).toBeTruthy();
+  });
+
+  // The figure's type is a share of its own box, so an icon beside it leaves the whole number on one line.
+  it('sizes its figure by the room beside the icon, not by the whole card', () => {
+    render(<ValueCard widget={{ ...widget, icon: 'dollar-sign' }} value={{ value: 1889278.68, previous: null, change: null, previousLabel: null, prefix: '$', suffix: null, suffixInflection: true, format: null, allowZeroResult: false, copyable: false, lowerIsBetter: false }} />);
+    const box = (screen.getByText('$1,889,278.68').closest('p') as HTMLElement).parentElement as HTMLElement;
+
+    expect(box.className.split(' ')).toEqual(expect.arrayContaining(['@container', 'min-w-0', 'flex-1']));
   });
 
   it('draws no description line when the result has none', () => {

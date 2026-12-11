@@ -38,36 +38,39 @@ export function ValueCard({ widget, value }: WidgetRendererProps) {
             <WidgetIcon name={icon} />
           </Suspense>
         )}
-        {/* From 768 px the type is 11% of the card's width, 15 to 26 px, so 13 characters such as "$1,831,273.43" fit on one line and a row of cards shares one size; a longer number wraps whole. */}
-        {/* Below 768 px a figure never splits: the type is 10% of the card's width, 14 to 18 px, so "$12,402,533.31" fits a 153 px box at 15.3 px. */}
-        <p className="min-w-0 text-[clamp(0.875rem,10cqi,1.125rem)] leading-6 font-[650] font-stretch-[122%] wrap-anywhere tabular-nums max-md:whitespace-nowrap md:text-[clamp(0.9375rem,11cqi,1.625rem)] md:leading-8 md:tracking-[-0.02em]">
-          {/* Every digit on a desktop; a phone shows the short form and reads the full one aloud. */}
-          {short === full ? (
-            full
-          ) : (
-            <>
-              <span className="max-md:sr-only">{full}</span>
-              <span aria-hidden="true" className="md:hidden">
-                {short}
-              </span>
-            </>
+        {/* The figure's box is its own container, so an icon beside it narrows the type with the room it leaves. */}
+        <div className="@container flex min-w-0 flex-1 items-center gap-2">
+          {/* From 768 px the type is 11% of its box's width, 15 to 26 px, so 13 characters such as "$1,831,273.43" fit on one line and a row of cards shares one size; a longer number wraps whole. */}
+          {/* Below 768 px a figure never splits: the type is 10% of its box's width, 14 to 18 px, so "$12,402,533.31" fits a 153 px box at 15.3 px. */}
+          <p className="min-w-0 text-[clamp(0.875rem,10cqi,1.125rem)] leading-6 font-[650] font-stretch-[122%] wrap-anywhere tabular-nums max-md:whitespace-nowrap md:text-[clamp(0.9375rem,11cqi,1.625rem)] md:leading-8 md:tracking-[-0.02em]">
+            {/* Every digit on a desktop; a phone shows the short form and reads the full one aloud. */}
+            {short === full ? (
+              full
+            ) : (
+              <>
+                <span className="max-md:sr-only">{full}</span>
+                <span aria-hidden="true" className="md:hidden">
+                  {short}
+                </span>
+              </>
+            )}
+          </p>
+          {result.copyable && (
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label={__('Copy')}
+              className="text-muted-foreground"
+              onClick={() => {
+                void navigator.clipboard.writeText(full).then(() => {
+                  toast.success(__('Copied to clipboard'));
+                });
+              }}
+            >
+              <Copy aria-hidden="true" className="size-3.5" />
+            </Button>
           )}
-        </p>
-        {result.copyable && (
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            aria-label={__('Copy')}
-            className="text-muted-foreground"
-            onClick={() => {
-              void navigator.clipboard.writeText(full).then(() => {
-                toast.success(__('Copied to clipboard'));
-              });
-            }}
-          >
-            <Copy aria-hidden="true" className="size-3.5" />
-          </Button>
-        )}
+        </div>
       </div>
       <div className="flex flex-wrap items-center gap-2 text-xs">
         {change !== null && (
