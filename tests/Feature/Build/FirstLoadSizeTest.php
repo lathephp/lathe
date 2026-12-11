@@ -17,13 +17,7 @@ function sizeRun(string $dist): Process
 }
 
 it('keeps each route of the built panel inside 205 KB of gzipped JavaScript', function () {
-    $root = dirname(__DIR__, 3);
-
-    if (! is_file("{$root}/dist/manifest.json")) {
-        (new Process(['pnpm', 'build'], $root, timeout: 600))->mustRun();
-    }
-
-    $process = sizeRun("{$root}/dist");
+    $process = sizeRun(builtPanel());
     $results = json_decode($process->getOutput(), true);
 
     expect($process->getExitCode())->toBe(0, $process->getOutput())

@@ -1,7 +1,5 @@
 <?php
 
-use Symfony\Component\Process\Process;
-
 // It reads the built manifest, so it needs Node and a build.
 pest()->group('frontend');
 
@@ -10,18 +8,12 @@ beforeEach(fn () => holdBuildLock());
 /** @return array<string, array{file: string, imports?: list<string>}> */
 function lazyChartsManifest(): array
 {
-    $root = dirname(__DIR__, 3);
-
-    if (! is_file("{$root}/dist/manifest.json")) {
-        (new Process(['pnpm', 'build'], $root, timeout: 600))->mustRun();
-    }
-
-    return json_decode((string) file_get_contents("{$root}/dist/manifest.json"), true, flags: JSON_THROW_ON_ERROR);
+    return json_decode((string) file_get_contents(builtPanel().'/manifest.json'), true, flags: JSON_THROW_ON_ERROR);
 }
 
 function lazyChartsSource(string $file): string
 {
-    return (string) file_get_contents(dirname(__DIR__, 3).'/dist/'.$file);
+    return (string) file_get_contents(builtPanel().'/'.$file);
 }
 
 const LAZY_CHARTS_SUBPATH_IMPORT = '/(?:from|import)\s*["\']@lathephp\/ui\/[^"\']+["\']/';

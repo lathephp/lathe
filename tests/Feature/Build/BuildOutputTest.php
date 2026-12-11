@@ -23,15 +23,28 @@ function buildOutputRepo(): string
     return dirname(__DIR__, 3);
 }
 
-function buildOutputRun(): void
+/** The folder this process builds the panel into, never the repo's dist/ that other tests read. */
+function buildOutputDist(): string
 {
-    (new Process(['pnpm', 'build'], buildOutputRepo(), timeout: 600))->mustRun();
+    static $path = null;
+
+    if ($path === null) {
+        $path = sys_get_temp_dir().'/lathe-build-output-'.bin2hex(random_bytes(4));
+        register_shutdown_function(fn () => (new Process(['rm', '-rf', $path]))->run());
+    }
+
+    return $path;
 }
 
-/** @return array<string, string> sha256 of every file under dist, keyed by its path */
+function buildOutputRun(): void
+{
+    buildPanelInto(buildOutputDist());
+}
+
+/** @return array<string, string> sha256 of every file under the build, keyed by its path */
 function buildOutputTree(): array
 {
-    $dist = buildOutputRepo().'/dist';
+    $dist = buildOutputDist();
     $tree = [];
     $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dist, FilesystemIterator::SKIP_DOTS));
 
@@ -54,7 +67,7 @@ function buildOutputTwice(bool $again = false): array
         $first = buildOutputTree();
         // The first build's files, so a mismatch can show what changed.
         (new Process(['rm', '-rf', buildOutputFirstCopy()]))->mustRun();
-        (new Process(['cp', '-R', buildOutputRepo().'/dist', buildOutputFirstCopy()]))->mustRun();
+        (new Process(['cp', '-R', buildOutputDist(), buildOutputFirstCopy()]))->mustRun();
         buildOutputRun();
         $trees = ['first' => $first, 'second' => buildOutputTree()];
     }
@@ -115,12 +128,12 @@ function buildOutputManifest(): array
 {
     buildOutputTwice();
 
-    return json_decode((string) file_get_contents(buildOutputRepo().'/dist/manifest.json'), true, flags: JSON_THROW_ON_ERROR);
+    return json_decode((string) file_get_contents(buildOutputDist().'/manifest.json'), true, flags: JSON_THROW_ON_ERROR);
 }
 
 function buildOutputFile(string $path): string
 {
-    return (string) file_get_contents(buildOutputRepo().'/dist/'.$path);
+    return (string) file_get_contents(buildOutputDist().'/'.$path);
 }
 
 it('builds byte-identical output from one source', function () {
@@ -148,7 +161,7 @@ it('writes every file the manifest lists', function () {
 
     foreach (buildOutputManifest() as $chunk) {
         foreach ([$chunk['file'], ...($chunk['css'] ?? [])] as $file) {
-            if (! is_file(buildOutputRepo().'/dist/'.$file)) {
+            if (! is_file(buildOutputDist().'/'.$file)) {
                 $missing[] = $file;
             }
         }
@@ -319,13 +332,12 @@ it('leaves no CommonJS require of an import map specifier in any chunk', functio
 });
 
 it('ignores dist in git', function () {
-    // The pattern /dist/ matches a folder, so dist must exist first. A release commit tracks dist,
-    // so --no-index asks the ignore rules alone.
-    buildOutputTwice();
-    $process = new Process(['git', 'check-ignore', '--no-index', 'dist'], buildOutputRepo());
+    // The pattern /dist/ matches a folder, and the trailing slash names dist as one whether or not
+    // it exists. A release commit tracks dist, so --no-index asks the ignore rules alone.
+    $process = new Process(['git', 'check-ignore', '--no-index', 'dist/'], buildOutputRepo());
     $process->run();
 
-    expect(trim($process->getOutput()))->toBe('dist');
+    expect(trim($process->getOutput()))->toBe('dist/');
 });
 
 it('changes the entry hash when one source character changes', function () {

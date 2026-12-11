@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Lathe\Http\PanelRoutes;
 use Lathe\Tests\TestCase;
 use Pest\Expectation;
+use Symfony\Component\Process\Process;
 
 pest()->extend(TestCase::class)->in('Feature', 'Unit');
 
@@ -71,6 +72,34 @@ function holdBuildLock(): void
         flock($handle, LOCK_UN);
         fclose($handle);
     });
+}
+
+/**
+ * Build the workspace packages, then the panel into $out, as pnpm build does for dist/. Every
+ * panel page reads the repo's dist/manifest.json, and a build there empties it under a page that
+ * another test process renders, so a test never builds into the repo's dist/.
+ */
+function buildPanelInto(string $out): void
+{
+    $root = dirname(__DIR__);
+    (new Process(['bash', 'scripts/pnpm.sh', '--filter', './packages/*', 'build'], $root, timeout: 600))->mustRun();
+    (new Process(['bash', 'scripts/pnpm.sh', 'exec', 'vite', 'build', '--outDir', $out, '--emptyOutDir'], $root, timeout: 600))->mustRun();
+}
+
+/**
+ * The panel built once per test process into a folder of its own, for tests that only read it.
+ */
+function builtPanel(): string
+{
+    static $out = null;
+
+    if ($out === null) {
+        $out = sys_get_temp_dir().'/lathe-panel-build-'.getmypid();
+        register_shutdown_function(fn () => (new Process(['rm', '-rf', $out]))->run());
+        buildPanelInto($out);
+    }
+
+    return $out;
 }
 
 /**
