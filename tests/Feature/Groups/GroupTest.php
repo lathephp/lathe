@@ -378,10 +378,11 @@ it('joins a to-one relation group like a relation sort', function () {
     $sql = $queries[0]['sql'];
     $group = $query->activeGroup()['group'];
     $expected = DB::table('orders')->leftJoin('customers', 'orders.customer_id', '=', 'customers.id')
-        ->orderBy('customers.country')->orderByDesc('orders.id')->limit(25)->pluck('orders.id')->all();
+        ->orderBy('customers.country')->orderByDesc('orders.placed_at')->orderByDesc('orders.id')->limit(25)->pluck('orders.id')->all();
 
     expect($sql)->toContain('select orders.* from orders left join customers on orders.customer_id = customers.id')
-        ->and($sql)->toContain('order by customers.country asc, orders.id desc')
+        // Inside each group the rows keep Orders' default sort, Placed newest first.
+        ->and($sql)->toContain('order by customers.country asc, orders.placed_at desc, orders.id desc')
         ->and($rows->modelKeys())->toBe($expected)
         ->and($group->keyFor($rows->first()))->toBe(Customer::findOrFail($rows->first()->getAttribute('customer_id'))->country);
 });

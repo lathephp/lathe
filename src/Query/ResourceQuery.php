@@ -1018,7 +1018,8 @@ class ResourceQuery
     }
 
     /**
-     * The group order, the requested sort, then the primary key as the tie-break.
+     * The group order, the requested sort (else the Resource's default sort), then the primary key
+     * as the tie-break.
      *
      * @param  Builder<Model>  $query
      * @return Builder<Model>
@@ -1062,7 +1063,13 @@ class ResourceQuery
             $query->select($model->getTable().'.*');
         }
 
-        $last = $plan === [] ? 'desc' : $plan[array_key_last($plan)]['direction'];
+        $default = $plan === [] && $this->lens === null ? $this->resource->definition()->getDefaultSort() : null;
+
+        if ($default !== null) {
+            $columns += [$model->qualifyColumn($default[0]) => $default[1]];
+        }
+
+        $last = $default[1] ?? ($plan === [] ? 'desc' : $plan[array_key_last($plan)]['direction']);
         $columns += [$model->getQualifiedKeyName() => $last];
 
         foreach ($columns as $column => $direction) {

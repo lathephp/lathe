@@ -140,7 +140,7 @@ it('creates an order with the chosen customer and shows the customer on the inde
     $order = Order::query()->where('number', 'SAVE-0001')->firstOrFail();
     expect($order->customer_id)->toBe($customer->id);
 
-    $rows = $this->getJson('/lathe/api/resources/orders?search=SAVE-0001')->assertOk()->json('table.rows');
+    $rows = $this->getJson('/lathe/api/resources/orders?q=SAVE-0001')->assertOk()->json('table.rows');
     expect(json_encode($rows))->toContain($customer->name);
 });
 

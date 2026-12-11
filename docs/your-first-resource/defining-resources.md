@@ -229,6 +229,16 @@ return $definition->model(\App\Models\Post::class)->perPage([25, 50, 100]);
 
 `paginationType()` takes `PaginationType::Links` (page numbers), `Simple` (previous and next) or `LoadMore`. To set the page size of a relation panel, call `perPageOptions()` on the relation field. See [Relationships](relationships.md).
 
+### Default sort
+
+With no sort in the URL, a list shows its newest records first, by primary key. `defaultSort()` names the column and direction a list opens in instead:
+
+```php
+return $definition->model(\App\Models\Order::class)->defaultSort('placed_at', 'desc');
+```
+
+A sort the user picks replaces it, and clearing that sort brings it back. A saved tab with its own sort keeps that sort. The primary key still breaks ties, in the default sort's direction. Lenses keep their own order.
+
 ### Search
 
 `searchable()` names the columns the filter bar searches. A plain string matches the start of the value. Pass a `SearchableColumn` object for another strategy, such as `SearchableRelation` to search a related model's column:

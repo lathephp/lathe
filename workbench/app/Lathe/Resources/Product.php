@@ -23,6 +23,7 @@ class Product extends Resource
             ->subtitle('sku')
             ->phoneCard(title: 'name', value: 'price_cents')
             ->searchable(['name', 'sku'])
+            ->defaultSort('name')
             ->icon('Package');
     }
 

@@ -116,10 +116,16 @@ it('qualifies and de-duplicates the columns and ends on the key in the last dire
     ['total_cents:desc', 'order by orders.total_cents desc, orders.id desc'],
 ]);
 
-it('keeps the key descending when there is no sort', function () {
+it('keeps the key descending when there is no sort and no default sort', function () {
+    $sql = sortSqlDuring(fn () => $this->getJson('/lathe/api/resources/customers')->assertOk());
+
+    expect($sql)->toContain('order by customers.id desc');
+});
+
+it('orders by the default sort, then the key in its direction, when there is no sort', function () {
     $sql = sortSqlDuring(fn () => $this->getJson('/lathe/api/resources/orders')->assertOk());
 
-    expect($sql)->toContain('order by orders.id desc');
+    expect($sql)->toContain('order by orders.placed_at desc, orders.id desc');
 });
 
 it('sort_columns_are_table_qualified_on_joined_query', function () {

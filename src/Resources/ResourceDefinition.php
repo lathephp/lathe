@@ -104,6 +104,9 @@ class ResourceDefinition
 
     protected ?string $defaultGroup = null;
 
+    /** @var array{0: string, 1: 'asc'|'desc'}|null */
+    protected ?array $defaultSort = null;
+
     protected CountStrategy $countStrategy = CountStrategy::Capped;
 
     /**
@@ -357,6 +360,16 @@ class ResourceDefinition
     public function defaultGroup(string $group): static
     {
         return $this->set(fn () => $this->defaultGroup = $group);
+    }
+
+    /**
+     * The column the index sorts by when the URL and the saved tab name no sort.
+     *
+     * @param  'asc'|'desc'  $direction
+     */
+    public function defaultSort(string $column, string $direction = 'asc'): static
+    {
+        return $this->set(fn () => $this->defaultSort = [$column, $direction]);
     }
 
     public function globalSearchResults(int $results): static
@@ -699,6 +712,14 @@ class ResourceDefinition
     public function getDefaultGroup(): ?string
     {
         return $this->defaultGroup;
+    }
+
+    /**
+     * @return array{0: string, 1: 'asc'|'desc'}|null
+     */
+    public function getDefaultSort(): ?array
+    {
+        return $this->defaultSort;
     }
 
     public function getGlobalSearchResults(): int

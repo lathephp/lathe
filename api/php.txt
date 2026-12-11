@@ -3521,6 +3521,7 @@ Lathe\Resources\Resource::widgets(Lathe\Http\Requests\LatheRequest $request): ar
 Lathe\Resources\Resource::with(): array
 Lathe\Resources\ResourceDefinition::?Closure $seeCallback  [protected]
 Lathe\Resources\ResourceDefinition::?Lathe\Enums\PaginationType $paginationType  [protected]
+Lathe\Resources\ResourceDefinition::?array $defaultSort  [protected]
 Lathe\Resources\ResourceDefinition::?array $parent  [protected]
 Lathe\Resources\ResourceDefinition::?array $perPage  [protected]
 Lathe\Resources\ResourceDefinition::?bool $softDeletes  [protected]
@@ -3566,6 +3567,7 @@ Lathe\Resources\ResourceDefinition::config(): Lathe\Support\ConfigStore  [protec
 Lathe\Resources\ResourceDefinition::countStrategy(Lathe\Query\CountStrategy $strategy, ?int $cap = NULL): static
 Lathe\Resources\ResourceDefinition::debounce(float $seconds): static
 Lathe\Resources\ResourceDefinition::defaultGroup(string $group): static
+Lathe\Resources\ResourceDefinition::defaultSort(string $column, string $direction = 'asc'): static
 Lathe\Resources\ResourceDefinition::displayInNavigation(bool $display = true): static
 Lathe\Resources\ResourceDefinition::filterRemoteThreshold(int $threshold): static
 Lathe\Resources\ResourceDefinition::float $debounce  [protected]
@@ -3578,6 +3580,7 @@ Lathe\Resources\ResourceDefinition::getCountCap(): int
 Lathe\Resources\ResourceDefinition::getCountStrategy(): Lathe\Query\CountStrategy
 Lathe\Resources\ResourceDefinition::getDebounce(): float
 Lathe\Resources\ResourceDefinition::getDefaultGroup(): ?string
+Lathe\Resources\ResourceDefinition::getDefaultSort(): ?array
 Lathe\Resources\ResourceDefinition::getFilterRemoteThreshold(): int
 Lathe\Resources\ResourceDefinition::getGlobalSearchResults(): int
 Lathe\Resources\ResourceDefinition::getGlobalSearchSubtitle(): Closure|string

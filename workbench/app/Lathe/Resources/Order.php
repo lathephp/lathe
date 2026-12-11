@@ -59,6 +59,7 @@ class Order extends Resource
             ->recordHeader(meta: 'placed_at')
             ->board('status')
             ->savedTabs()
+            ->defaultSort('placed_at', 'desc')
             ->polling(10)
             ->showPollingToggle();
     }
