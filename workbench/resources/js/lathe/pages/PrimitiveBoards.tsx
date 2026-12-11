@@ -20,14 +20,12 @@ import {
   Skeleton,
   Spinner,
   Switch,
-  Tabs,
-  TabsList,
-  TabsTrigger,
   Textarea,
 } from '@lathephp/ui';
 import { Combobox, ComboboxChip, ComboboxChips, ComboboxChipsInput, ComboboxValue } from '@lathephp/ui/combobox';
 import { Field, FieldDescription, FieldLabel } from '@lathephp/ui/field';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupText } from '@lathephp/ui/input-group';
+import { ToggleGroup, ToggleGroupItem } from '@lathephp/ui/toggle-group';
 import type { ReactNode } from 'react';
 
 // The six primitive boards of the design, drawn with the kit's own components. A hover, a press
@@ -124,58 +122,65 @@ function ButtonsBoard() {
   return (
     <Board name="buttons" title={__('Buttons')} description={__("One primary per view, rightmost. Sentence case. Pressed and pending show on pointerdown; pending keeps the button's width.")}>
       <Panel>
-        {/* Each state column is as wide as its widest button, so a style's wide labels never overlap;
-            a wider matrix scrolls in this box, as the card clips its overflow. The 4 px padding
-            keeps the held focus rings inside it. */}
-        <div className="-m-1 overflow-x-auto p-1">
-          <div className="grid grid-cols-[150px_repeat(6,minmax(max-content,1fr))] items-center gap-x-3 gap-y-4">
-            <span />
-            <Head>{__('Rest')}</Head>
-            <Head>{__('Hover')}</Head>
-            <Head>{__('Pressed')}</Head>
-            <Head>{__('Keyboard focus')}</Head>
-            <Head>{__('Disabled')}</Head>
-            <Head>{__('Pending')}</Head>
-            {rows.map((row) => (
-              <div key={row.variant} className="contents">
-                <RowLabel title={row.title} description={row.description} />
-                <div>
-                  <Button variant={row.variant}>{row.label}</Button>
-                </div>
-                <div>
-                  <Button variant={row.variant} className={held[row.variant].hover}>
-                    {row.label}
-                  </Button>
-                </div>
-                <div>
-                  <Button variant={row.variant} className={held[row.variant].pressed}>
-                    {row.label}
-                  </Button>
-                </div>
-                <div>
-                  <Button variant={row.variant} className={focusRing}>
-                    {row.label}
-                  </Button>
-                </div>
-                <div>
-                  <Button variant={row.variant} disabled>
-                    {row.label}
-                  </Button>
-                </div>
-                {/* A note takes the column's width and adds none, so it wraps instead of widening the column. */}
-                <div className={row.pending === null ? 'w-0 min-w-full' : undefined}>
-                  {row.pending === null ? (
-                    <Note>{row.note}</Note>
+        {/* Each state column is as wide as its widest button, so a style's wide labels never overlap.
+            Sera's buttons are 157 to 182 px, so six columns do not fit its 921 px card; the states
+            run in two blocks of three, each with its row labels. A narrower screen scrolls in this
+            box, as the card clips its overflow. The 4 px padding keeps the held focus rings inside it. */}
+        <div className="-m-1 flex flex-col gap-8 overflow-x-auto p-1">
+          {[0, 1].map((block) => (
+            <div key={block} className="grid grid-cols-[150px_repeat(3,minmax(max-content,1fr))] items-center gap-x-3 gap-y-4">
+              <span />
+              {(block === 0 ? [__('Rest'), __('Hover'), __('Pressed')] : [__('Keyboard focus'), __('Disabled'), __('Pending')]).map((head) => (
+                <Head key={head}>{head}</Head>
+              ))}
+              {rows.map((row) => (
+                <div key={row.variant} className="contents">
+                  <RowLabel title={row.title} description={row.description} />
+                  {block === 0 ? (
+                    <>
+                      <div>
+                        <Button variant={row.variant}>{row.label}</Button>
+                      </div>
+                      <div>
+                        <Button variant={row.variant} className={held[row.variant].hover}>
+                          {row.label}
+                        </Button>
+                      </div>
+                      <div>
+                        <Button variant={row.variant} className={held[row.variant].pressed}>
+                          {row.label}
+                        </Button>
+                      </div>
+                    </>
                   ) : (
-                    <Button variant={row.variant} aria-busy="true" className="min-w-[116px]">
-                      <Spinner aria-label={row.pending} />
-                      {row.pending}
-                    </Button>
+                    <>
+                      <div>
+                        <Button variant={row.variant} className={focusRing}>
+                          {row.label}
+                        </Button>
+                      </div>
+                      <div>
+                        <Button variant={row.variant} disabled>
+                          {row.label}
+                        </Button>
+                      </div>
+                      {/* A note takes the column's width and adds none, so it wraps instead of widening the column. */}
+                      <div className={row.pending === null ? 'w-0 min-w-full' : undefined}>
+                        {row.pending === null ? (
+                          <Note>{row.note}</Note>
+                        ) : (
+                          <Button variant={row.variant} aria-busy="true" className="min-w-[116px]">
+                            <Spinner aria-label={row.pending} />
+                            {row.pending}
+                          </Button>
+                        )}
+                      </div>
+                    </>
                   )}
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          ))}
         </div>
       </Panel>
       <div className="grid grid-cols-3 gap-6">
@@ -614,7 +619,7 @@ function BadgesBoard() {
               <Button variant="outline" size="sm" className="gap-1.5! px-2! shadow-none!">
                 <Icon name="filter" className="size-3.5" />
                 {__('Filter')}
-                <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[11px] font-semibold text-primary-foreground tabular-nums">2</span>
+                <Badge variant="secondary" className="tabular-nums">2</Badge>
               </Button>
               <span className="inline-flex h-8 w-[180px] items-center gap-2.5 rounded-(--lathe-control-radius) bg-sidebar pr-2 pl-2.5 text-sm font-medium text-sidebar-foreground">
                 {__('Notifications')}
@@ -778,45 +783,36 @@ function ChoicesBoard() {
         <Panel title={__('Segmented')}>
           <div className="flex flex-col gap-1.5">
             <Note>{__('Widget range')}</Note>
-            <Tabs defaultValue="30">
-              <TabsList aria-label={__('Range')}>
-                <TabsTrigger value="7">{__('7 days')}</TabsTrigger>
-                <TabsTrigger value="30">{__('30 days')}</TabsTrigger>
-                <TabsTrigger value="365">{__('12 months')}</TabsTrigger>
-              </TabsList>
-            </Tabs>
+            <ToggleGroup aria-label={__('Range')} defaultValue={['30']}>
+              <ToggleGroupItem value="7">{__('7 days')}</ToggleGroupItem>
+              <ToggleGroupItem value="30">{__('30 days')}</ToggleGroupItem>
+              <ToggleGroupItem value="365">{__('12 months')}</ToggleGroupItem>
+            </ToggleGroup>
           </div>
           <div className="flex flex-col gap-1.5">
             <Note>{__('Theme, in the user menu')}</Note>
-            <Tabs defaultValue="system">
-              <TabsList aria-label={__('Theme')}>
-                <TabsTrigger value="light">
-                  <Icon name="sun" className="size-3.5" />
-                  {__('Light')}
-                </TabsTrigger>
-                <TabsTrigger value="dark">
-                  <Icon name="moon" className="size-3.5" />
-                  {__('Dark')}
-                </TabsTrigger>
-                <TabsTrigger value="system">
-                  <Icon name="monitor" className="size-3.5" />
-                  {__('System')}
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
+            <ToggleGroup aria-label={__('Theme')} defaultValue={['system']}>
+              <ToggleGroupItem value="light" aria-label={__('Light')}>
+                <Icon name="sun" className="size-3.5" />
+              </ToggleGroupItem>
+              <ToggleGroupItem value="dark" aria-label={__('Dark')}>
+                <Icon name="moon" className="size-3.5" />
+              </ToggleGroupItem>
+              <ToggleGroupItem value="system" aria-label={__('System')}>
+                <Icon name="monitor" className="size-3.5" />
+              </ToggleGroupItem>
+            </ToggleGroup>
           </div>
           <div className="flex flex-col gap-1.5">
             <Note>{__('Icon-only, with tooltips')}</Note>
-            <Tabs defaultValue="table">
-              <TabsList aria-label={__('Layout')}>
-                <TabsTrigger value="table" aria-label={__('Table')} className="w-[30px] px-0!">
-                  <Icon name="rows" className="size-3.5" />
-                </TabsTrigger>
-                <TabsTrigger value="cards" aria-label={__('Cards')} className="w-[30px] px-0!">
-                  <Icon name="grid" className="size-3.5" />
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
+            <ToggleGroup aria-label={__('Layout')} defaultValue={['table']}>
+              <ToggleGroupItem value="table" aria-label={__('Table')}>
+                <Icon name="rows" className="size-3.5" />
+              </ToggleGroupItem>
+              <ToggleGroupItem value="cards" aria-label={__('Cards')}>
+                <Icon name="grid" className="size-3.5" />
+              </ToggleGroupItem>
+            </ToggleGroup>
           </div>
         </Panel>
       </div>

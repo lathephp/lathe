@@ -33,9 +33,52 @@ it('sizes the button matrix columns to their buttons and scrolls it inside its c
     $board = substr($board, 0, (int) strpos($board, "\nfunction ", 1));
 
     expect($board)->toMatch('/<div className="[^"]*\boverflow-x-auto\b/')
-        ->toContain('grid-cols-[150px_repeat(6,minmax(max-content,1fr))]')
+        ->toContain('grid-cols-[150px_repeat(3,minmax(max-content,1fr))]')
         ->toContain("row.pending === null ? 'w-0 min-w-full'")
         ->not->toContain('minmax(0,1fr)');
+});
+
+// Measured in sera at 1280 (shot of the gallery): the card is 969 px wide, p-6 leaves 921 px. A
+// sera button is 157 px (CREATE ORDER, DELETE ORDER: 12 px semibold uppercase, tracking-widest,
+// px-6) and the widest, VIEW ALL ORDERS, is 182 px with its focus ring. Six such columns need
+// 150 label + 5 x 182 + 157 + 6 x 12 gap = 1289 px, so the matrix is two blocks of three states:
+// 150 label + 3 x 182 + 3 x 12 gap = 732 px, which fits with 189 px to spare.
+it('fits every button state column whole in sera at 1280', function () {
+    $source = primitiveBoardsSource();
+    $board = substr($source, (int) strpos($source, 'function ButtonsBoard()'));
+    $board = substr($board, 0, (int) strpos($board, "\nfunction ", 1));
+
+    preg_match('/grid-cols-\[(\d+)px_repeat\((\d+),minmax\(max-content,1fr\)\)\][^"]*gap-x-(\d+)/', $board, $grid);
+    [, $label, $columns, $gap] = array_map('intval', $grid);
+    $width = $label + $columns * 182 + $columns * $gap * 4;
+
+    expect($columns * 2)->toBe(6)
+        ->and($width)->toBeLessThanOrEqual(921);
+
+    foreach (['Rest', 'Hover', 'Pressed', 'Keyboard focus', 'Disabled', 'Pending'] as $state) {
+        expect($board)->toContain("__('$state')");
+    }
+});
+
+it('draws the Segmented card with the kit ToggleGroup, not Tabs', function () {
+    $source = primitiveBoardsSource();
+    $card = substr($source, (int) strpos($source, "title={__('Segmented')}"));
+    $card = substr($card, 0, (int) strpos($card, '</Panel>'));
+
+    expect($source)->toMatch("/import \\{[^}]*\\bToggleGroupItem\\b[^}]*\\} from '@lathephp\\/ui\\/toggle-group'/")
+        ->and($card)->toContain('<ToggleGroup')
+        ->and($card)->toContain("aria-label={__('Range')}")
+        ->and($card)->toContain("aria-label={__('Theme')}")
+        ->and($card)->not->toContain('<Tabs');
+});
+
+it('draws the Filter count as a Badge, not a hand-drawn round pill', function () {
+    $source = primitiveBoardsSource();
+    $filter = substr($source, (int) strpos($source, "{__('Filter')}"));
+    $filter = substr($filter, 0, (int) strpos($filter, '</Button>'));
+
+    expect($filter)->toContain('<Badge')
+        ->and($source)->not->toMatch('/rounded-full[^"]*tabular-nums|tabular-nums[^"]*rounded-full/');
 });
 
 it('marks every hand-written input group and chip as a visual fixture', function () {
