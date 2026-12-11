@@ -133,6 +133,8 @@ export interface IndexProps {
     singularLabel: string;
     perPageOptions: (number | 'all')[];
     searchable: boolean;
+    /** A lens's own placeholder for the search box, when its rows are not the Resource's. */
+    searchPlaceholder?: string;
     softDeletes: boolean;
     abilities: { create: boolean };
     /** Some column is summarized, so the deferred summaries will not be null. */

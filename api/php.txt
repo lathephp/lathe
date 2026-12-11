@@ -715,7 +715,8 @@ Lathe\Attributes\Lens\PerPage::__construct(array $options)
 Lathe\Attributes\Lens\PerPage::array $options
 Lathe\Attributes\Lens\Polling::__construct(int $seconds = 15)
 Lathe\Attributes\Lens\Polling::int $seconds
-Lathe\Attributes\Lens\Search::__construct(array $columns)
+Lathe\Attributes\Lens\Search::?string $placeholder
+Lathe\Attributes\Lens\Search::__construct(array $columns, ?string $placeholder = NULL)
 Lathe\Attributes\Lens\Search::array $columns
 Lathe\Attributes\Lens\ShowPollingToggle::__construct(bool $show = true)
 Lathe\Attributes\Lens\ShowPollingToggle::bool $show
@@ -3029,6 +3030,7 @@ Lathe\Lenses\Lens::polling(): bool
 Lathe\Lenses\Lens::pollingInterval(): int
 Lathe\Lenses\Lens::query(Lathe\Http\Requests\LatheRequest $request, Illuminate\Database\Eloquent\Builder $query): Illuminate\Database\Eloquent\Builder  [static]
 Lathe\Lenses\Lens::rowKey(): ?string  [static]
+Lathe\Lenses\Lens::searchPlaceholder(): ?string  [static]
 Lathe\Lenses\Lens::searchable(): bool  [static]
 Lathe\Lenses\Lens::searchableColumns(): array
 Lathe\Lenses\Lens::showPollingToggle(): bool

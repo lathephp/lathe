@@ -22,6 +22,7 @@ use Lathe\Filters\Filter;
 use Lathe\Filters\FilterApplicator;
 use Lathe\Groups\Group;
 use Lathe\Http\Requests\LatheRequest;
+use Lathe\Lathe;
 use Lathe\Lenses\Lens;
 use Lathe\Preferences\ColumnChoice;
 use Lathe\Preferences\LayoutChoice;
@@ -92,7 +93,12 @@ class IndexPayload
         return [
             // A lens totals its own fields, so it reserves the footer only when one of them summarizes.
             // A lens keeps to whole-number page sizes, so it leaves All out.
-            'resource' => $lens === null ? $own : [...$own, 'hasSummaries' => ResourceSummaries::summarized($fields) !== [], 'perPageOptions' => array_values(array_filter($own['perPageOptions'], 'is_int'))],
+            'resource' => $lens === null ? $own : [
+                ...$own,
+                'hasSummaries' => ResourceSummaries::summarized($fields) !== [],
+                'perPageOptions' => array_values(array_filter($own['perPageOptions'], 'is_int')),
+                ...($lens::searchPlaceholder() !== null ? ['searchPlaceholder' => Lathe::__($lens::searchPlaceholder())] : []),
+            ],
             'table' => [
                 'columns' => $choice === null ? $fields : $this->chosenColumns($fields, $choice),
                 'titleColumn' => $this->titleColumn($resource, $fields),

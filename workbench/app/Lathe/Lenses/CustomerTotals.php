@@ -16,7 +16,7 @@ use Workbench\App\Models\Order;
 /**
  * One row per customer: how many orders they placed and what they spent, grouped by customer_id.
  */
-#[Search(['customers.name'])]
+#[Search(['customers.name'], placeholder: 'Search customers')]
 class CustomerTotals extends Lens
 {
     public function fields(LatheRequest $request): array

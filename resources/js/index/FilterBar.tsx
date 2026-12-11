@@ -15,7 +15,7 @@ type BarProps = Pick<IndexProps, 'filters' | 'staleFilters' | 'tabs'> & { resour
 
 /** What a filter bar searches and filters: the index page, or a relation tab that keeps its own state. */
 export interface BarHost extends BarProps {
-  resource: { uriKey: string; label: string; searchable: boolean; softDeletes: boolean };
+  resource: { uriKey: string; label: string; searchable: boolean; searchPlaceholder?: string; softDeletes: boolean };
   /** The seconds a typed search waits. */
   debounce: number;
   /** The state as a URL; a relation tab's holds only its query. */
@@ -115,7 +115,7 @@ export function FilterBar({ q = '', visit, host }: FilterBarProps) {
   const hasFilters = (bar.filters?.available.length ?? 0) > 0;
   const count = chips.filter((chip) => chip.key !== 'trashed').length;
   const named = { resource: resource.label.toLowerCase() };
-  const label = resource.searchable ? __('Search :resource', named) : __('Filter :resource', named);
+  const label = resource.searchable ? (resource.searchPlaceholder ?? __('Search :resource', named)) : __('Filter :resource', named);
 
   // The page keeps its state across visits, so a q changed elsewhere (Clear filters) is copied in.
   // The bar's own search lands as its trimmed text and leaves the text alone.

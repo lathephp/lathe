@@ -223,6 +223,26 @@ describe('views rail', () => {
     expect((visit.mock.calls[0]?.[1] as { data: Record<string, unknown> }).data).toEqual({ tab: 'paid' });
   });
 
+  it("draws no tab counts on a grouped lens, whose rows are not the tabs' records", () => {
+    const totals = { uriKey: 'customer-totals', name: 'Customer Totals', grouped: true as const };
+    const { unmount } = renderOrders({ url: '/lathe/resources/orders/lens/customer-totals?tab=pending', lens: totals, lenses: [totals], deferred: ['all', 'pending', 'paid'] });
+
+    expect(rail().querySelector('[data-badge-placeholder]')).toBeNull();
+    unmount();
+
+    const exact = (value: number) => ({ count: { value, exact: true, capped: false, estimated: false } });
+    renderOrders({ url: '/lathe/resources/orders/lens/customer-totals?tab=pending', lens: totals, lenses: [totals], deferred: ['all', 'pending', 'paid'], tabCounts: { all: exact(10000), pending: exact(2424), paid: exact(2552) } });
+
+    expect(tabTexts().slice(0, 3)).toEqual(['All', 'Pending', 'Paid']);
+  });
+
+  it('names the lens and its tab on the folded Views button', () => {
+    const totals = { uriKey: 'customer-totals', name: 'Customer Totals', grouped: true as const };
+    renderOrders({ url: '/lathe/resources/orders/lens/customer-totals?tab=pending', lens: totals, lenses: [totals] });
+
+    expect(screen.getByRole('button', { name: 'Views Customer Totals · Pending' })).toBeDefined();
+  });
+
   it('leaves a lens of records for the Resource on a tab pick', () => {
     const visit = vi.spyOn(router, 'visit').mockImplementation(() => undefined);
     const pending = { uriKey: 'pending-orders', name: 'Pending Orders' };

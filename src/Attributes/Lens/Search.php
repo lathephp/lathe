@@ -14,6 +14,8 @@ readonly class Search
     public function __construct(
         /** @var list<string|SearchableColumn> */
         public array $columns,
+        /** The search box's placeholder, for a lens whose rows are not the Resource's: "Search customers". */
+        public ?string $placeholder = null,
     ) {
         //
     }

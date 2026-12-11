@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\DB;
+use Lathe\Http\Middleware\HandleInertiaRequests;
 use Lathe\Lathe;
 use Lathe\Query\CountStrategy;
 use Lathe\Resources\ResourceDefinition;
@@ -184,4 +185,20 @@ it('offers no Group control on a grouped lens and refuses ?group=', function () 
 it('marks a grouped lens in the lens list', function () {
     expect($this->getJson('/lathe/api/resources/orders/lenses/customer-totals')->assertOk()->json('lenses'))
         ->toBe([['uriKey' => 'pending-orders', 'name' => 'Pending Orders'], ['uriKey' => 'customer-totals', 'name' => 'Customer Totals', 'grouped' => true]]);
+});
+
+it("counts no tabs for a grouped lens, whose rows are not the tabs' records", function () {
+    $props = $this->get('/lathe/resources/orders/lens/customer-totals', [
+        'X-Inertia' => 'true',
+        'X-Inertia-Partial-Component' => 'Resources/Index',
+        'X-Inertia-Partial-Data' => 'tabCounts',
+        'X-Inertia-Version' => (string) app(HandleInertiaRequests::class)->version(request()),
+    ])->assertOk()->json('props');
+
+    expect($props)->not->toHaveKey('tabCounts');
+});
+
+it("sends the lens's own search placeholder, which names what it searches", function () {
+    expect($this->getJson('/lathe/api/resources/orders/lenses/customer-totals')->assertOk()->json('resource.searchPlaceholder'))->toBe('Search customers')
+        ->and($this->getJson('/lathe/api/resources/orders/lenses/pending-orders')->assertOk()->json('resource'))->not->toHaveKey('searchPlaceholder');
 });

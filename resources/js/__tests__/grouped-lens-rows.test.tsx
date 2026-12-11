@@ -15,7 +15,7 @@ afterEach(() => {
 const definition = { debounce: 0.5, paginationType: 'links', clickAction: 'ignore', polling: null, showPollingToggle: false, tableStyle: 'default', showColumnBorders: false, softDeletes: false };
 
 // Orders' Customer totals as the server sends it, each row able to run the given actions.
-function renderTotals({ rowActions = [], rowMenuActions = [], url = '/lathe/resources/orders/lens/customer-totals' }: { rowActions?: string[]; rowMenuActions?: string[]; url?: string } = {}) {
+function renderTotals({ rowActions = [], rowMenuActions = [], url = '/lathe/resources/orders/lens/customer-totals', searchPlaceholder }: { rowActions?: string[]; rowMenuActions?: string[]; url?: string; searchPlaceholder?: string } = {}) {
   const table = { ...indexTable('customer-totals'), sortKeys: [], rowMenuActions };
   table.rows.forEach((row) => Object.assign(row, { actions: rowActions }));
   const totals = { uriKey: 'customer-totals', name: 'Customer Totals', grouped: true as const };
@@ -23,7 +23,7 @@ function renderTotals({ rowActions = [], rowMenuActions = [], url = '/lathe/reso
   return renderPage(
     'Resources/Index',
     {
-      resource: { uriKey: 'orders', label: 'Orders', singularLabel: 'Order', perPageOptions: [25], searchable: false, softDeletes: false, abilities: { create: false }, definition },
+      resource: { uriKey: 'orders', label: 'Orders', singularLabel: 'Order', perPageOptions: [25], searchable: searchPlaceholder !== undefined, searchPlaceholder, softDeletes: false, abilities: { create: false }, definition },
       table,
       state: { page: 1, perPage: 25, hasMorePages: false },
       count: { value: table.rows.length, exact: true, capped: false, estimated: false },
@@ -90,5 +90,13 @@ describe("a grouped lens's editable Customer cell", () => {
     const input = await screen.findByRole<HTMLInputElement>('textbox', { name: 'Customer' });
 
     expect(input.className).toContain('max-md:w-full!');
+  });
+});
+
+describe("a grouped lens's search box", () => {
+  it('says what the lens searches', () => {
+    renderTotals({ searchPlaceholder: 'Search customers' });
+
+    expect(screen.getByRole('searchbox', { name: 'Search customers' })).toBeDefined();
   });
 });

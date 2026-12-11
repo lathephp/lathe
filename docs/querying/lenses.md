@@ -140,7 +140,7 @@ class CustomerTotals extends Lens
 
 Lathe then breaks sort ties with the row key in place of the model's primary key, which the grouped select does not hold, and sorts a field by its name in the select, so `Field::number('Orders', 'orders_count')->sortable()` sorts by the count. The Resource's eager loads and `withCount()` stay off the grouped query. The row count is the number of groups under every [count strategy](../getting-started/limits-and-performance.md): Lathe counts the grouped query in a subquery, and an `estimated` strategy falls back to `capped`, since the table's estimate counts records. A row stands for many records, so clicking it opens no record and the preview panel stays closed.
 
-A grouped lens keeps the Resource's [tabs](../organizing/layout.md#tabs): the views rail marks the tab beside the lens, and choosing another tab stays in the lens. The tab's query runs before `GROUP BY`, so on Orders' Pending tab Customer totals totals each customer's pending orders only. A grouped lens offers no Group menu and answers 422 to `?group=`, since grouping by a record's column fails under its `GROUP BY`. Lathe does not detect `GROUP BY` itself: a grouped lens without `rowKey()` breaks ties by the primary key, which MySQL and PostgreSQL refuse.
+A grouped lens keeps the Resource's [tabs](../organizing/layout.md#tabs): the views rail marks the tab beside the lens with no counts, since its rows are not the tabs' records, and choosing another tab stays in the lens. The tab's query runs before `GROUP BY`, so on Orders' Pending tab Customer totals totals each customer's pending orders only. A grouped lens offers no Group menu and answers 422 to `?group=`, since grouping by a record's column fails under its `GROUP BY`. Lathe does not detect `GROUP BY` itself: a grouped lens without `rowKey()` breaks ties by the primary key, which MySQL and PostgreSQL refuse.
 
 Ticked rows and "Select all matching" name groups by the row key, so the ids of a ticked Customer totals row are customer ids. An action the lens's `actions()` names gets one model per group, holding only the select's columns (`customer_id`, `customer_name`, `orders_count` and `spent_cents` here) and no primary key. Its Action Events entry names no record. Export writes the lens's own fields as columns. Lathe reads a selection through a query over the lens's grouped query, chunked by the row key, so a large run reads each group once. Delete, force delete and restore answer 422 on a grouped lens, as a row key is no record's key.
 
@@ -166,6 +166,12 @@ class MostValuableUsers extends Lens
 {
     // ...
 }
+```
+
+A lens whose rows are not the Resource's names its search box with `placeholder`, which Lathe translates. Without it the box reads "Search orders":
+
+```php
+#[Search(['customers.name'], placeholder: 'Search customers')]
 ```
 
 `Lens::searchableColumns()` returns those columns as a list of strings and `SearchableColumn` objects. A bare string is a prefix match, as on a Resource. Override the method when a lens needs a different strategy per column. It receives no arguments:

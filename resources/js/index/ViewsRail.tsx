@@ -168,6 +168,8 @@ export function useViews({ resource, state, visit }: ViewsProps): Views | null {
   const active = activeSaved === null && inTabs ? (tabs?.active ?? items[0]?.key) : null;
   const ids = saved.list.map((tab) => tab.id);
   const current = saved.list.find((tab) => tab.id === activeSaved)?.name ?? lens?.name ?? items.find((tab) => tab.key === active)?.name;
+  // A grouped lens totals within its tab, so the folded menu names that tab after the lens.
+  const lensTab = lens?.grouped === true ? items.find((tab) => tab.key === active)?.name : undefined;
 
   function move(tab: SavedTab, position: number) {
     const next = ids.filter((other) => other !== tab.id);
@@ -225,7 +227,8 @@ export function useViews({ resource, state, visit }: ViewsProps): Views | null {
               >
                 {tab.icon !== null && <NavIcon name={tab.icon} />}
                 {tab.name}
-                <TabBadge text={badgeText(tabCounts?.[tab.key], tab.badge)} type={tab.badgeType} deferred={tab.deferredBadge} pending={tabCounts === undefined} />
+                {/* A grouped lens's rows are not the tabs' records, so their counts would mislead. */}
+                {lens?.grouped !== true && <TabBadge text={badgeText(tabCounts?.[tab.key], tab.badge)} type={tab.badgeType} deferred={tab.deferredBadge} pending={tabCounts === undefined} />}
               </Button>
             </li>
           ))}
@@ -282,7 +285,7 @@ export function useViews({ resource, state, visit }: ViewsProps): Views | null {
                 >
                   {/* A long name ends in an ellipsis so the view's menu stays in the rail. */}
                   <span className="truncate">{tab.name}</span>
-                  <TabBadge text={badgeText(tabCounts?.[`saved:${String(tab.id)}`])} type={tab.badgeType} deferred={tab.showCount} pending={tabCounts === undefined} />
+                  {lens?.grouped !== true && <TabBadge text={badgeText(tabCounts?.[`saved:${String(tab.id)}`])} type={tab.badgeType} deferred={tab.showCount} pending={tabCounts === undefined} />}
                 </Button>
                 <ViewOptionsMenu
                   tab={tab}
@@ -382,6 +385,12 @@ export function useViews({ resource, state, visit }: ViewsProps): Views | null {
             <>
               {' '}
               <span className="max-w-32 truncate font-semibold text-foreground">{current}</span>
+            </>
+          )}
+          {lensTab !== undefined && (
+            <>
+              {' '}
+              <span className="shrink-0 font-semibold text-foreground">· {lensTab}</span>
             </>
           )}
           <ChevronDown aria-hidden="true" className="size-3.5" />

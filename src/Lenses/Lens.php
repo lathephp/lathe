@@ -126,6 +126,14 @@ abstract class Lens
     }
 
     /**
+     * The search box's placeholder from `#[Search]`, or null for the Resource's own.
+     */
+    public static function searchPlaceholder(): ?string
+    {
+        return static::attribute(Search::class)->placeholder ?? null;
+    }
+
+    /**
      * @return list<string|SearchableColumn>
      */
     public function searchableColumns(): array
