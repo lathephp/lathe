@@ -140,6 +140,25 @@ class PerPageAllFirstProbe extends PerPageAllProbe
     protected static array $options = ['all', 25];
 }
 
+/** All on a list that never selects all matching, whose ticked All page goes by id. */
+class PerPageAllNoMatchingProbe extends PerPageAllProbe
+{
+    protected static array $options = [25, 'all'];
+
+    protected function configure(ResourceDefinition $definition): ResourceDefinition
+    {
+        return parent::configure($definition)->selectAllMatching(false);
+    }
+}
+
+class PerPageAllNoMatchingSmallProbe extends PerPageAllNoMatchingProbe
+{
+    protected function configure(ResourceDefinition $definition): ResourceDefinition
+    {
+        return parent::configure($definition)->countStrategy(CountStrategy::Capped, 1000);
+    }
+}
+
 it('offers All among the Products page sizes', function () {
     expect($this->getJson('/lathe/api/resources/products')->assertOk()->json('resource.perPageOptions'))
         ->toBe([25, 50, 100, 'all']);
@@ -230,4 +249,9 @@ it('refuses a page size of 0, above the maximum, or all first', function (string
     [PerPageAllZeroProbe::class, 'PerPageAllZeroProbe: perPage: every value must be an integer from 1 to 100 or all; got 0.'],
     [PerPageAllWideProbe::class, 'PerPageAllWideProbe: perPage: every value must be an integer from 1 to 100 or all; got 101.'],
     [PerPageAllFirstProbe::class, 'PerPageAllFirstProbe: perPage: the first value is the default page size and must be an integer; got all.'],
+    [PerPageAllNoMatchingProbe::class, 'PerPageAllNoMatchingProbe: perPage: all with selectAllMatching(false) needs a count cap of at most 1000, the most ids a selection may name, since a ticked All page sends its rows by id; got 10000.'],
 ]);
+
+it('accepts All on a list that never selects all matching while its count cap fits the id list', function () {
+    expect(PerPageAllNoMatchingSmallProbe::make()->definition()->getPerPage())->toBe([25, 'all']);
+});

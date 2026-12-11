@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Pagination } from '../index/lazy';
 import { applyChanges, parseQuery, toQuery } from '../index/useIndexState';
@@ -18,6 +18,7 @@ function table(count: number) {
 }
 
 interface Options {
+  selectAllMatching?: boolean;
   state?: { page: number; perPage: number | 'all'; hasMorePages: boolean };
   count?: { value: number; exact: boolean; capped: boolean; estimated: boolean };
   rowCount?: number;
@@ -44,6 +45,7 @@ function renderOrders(options: Options = {}) {
           showColumnBorders: false,
           softDeletes: false,
           countCap: 10000,
+          ...(options.selectAllMatching === undefined ? {} : { selectAllMatching: options.selectAllMatching }),
         },
       },
       table: table(options.rowCount ?? 25),
@@ -98,6 +100,25 @@ describe('the All page size', () => {
     expect(screen.getByLabelText('Per page').textContent).toBe('All');
     expect(screen.queryByRole('button', { name: '1' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Next page' })).toBeNull();
+  });
+
+  // An All page may hold up to the count cap, past the 1,000 ids a selection may name, and it holds
+  // every matching row, so ticking it whole selects them as the query.
+  it('selects every matching row when the header ticks an All page', () => {
+    renderOrders({ state: { page: 1, perPage: 'all', hasMorePages: false }, count: { value: 60, exact: true, capped: false, estimated: false }, rowCount: 60 });
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select all' }));
+
+    expect(screen.getByRole('status').textContent).toContain('All 60 selected');
+  });
+
+  it('ticks the rows by id on an All page of a list that never selects all matching', () => {
+    renderOrders({ selectAllMatching: false, state: { page: 1, perPage: 'all', hasMorePages: false }, count: { value: 60, exact: true, capped: false, estimated: false }, rowCount: 60 });
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select all' }));
+
+    expect(screen.getByRole('status').textContent).toContain('60 selected');
+    expect(screen.getByRole('status').textContent).not.toContain('All');
   });
 
   it('keeps per_page=all in the URL state, so a sort or a filter stays on All', () => {

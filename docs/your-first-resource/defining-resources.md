@@ -235,6 +235,8 @@ return $definition->model(\App\Models\Product::class)->perPage([25, 50, 100, 'al
 
 The page-size select lists All once the list's count is known and is no more than the count cap (10,000 by default, set by `limits.count_cap` or `countStrategy()`). The URL then reads `per_page=all`. When more rows match than the cap, the server answers the first size instead, so it never reads more rows than the cap. `'all'` cannot be the first value, because the default page size must be a number. Lenses and relation panels keep whole-number sizes.
 
+Ticking the header box on an All page selects every matching row, as **Select all** does, since a selection may name at most 1,000 rows by id (`limits.id_list_max`). A list with `selectAllMatching(false)` ticks its rows by id instead, so it may offer `'all'` only with a count cap no higher than that limit; Lathe refuses the Resource at boot otherwise.
+
 `paginationType()` takes `PaginationType::Links` (page numbers), `Simple` (previous and next) or `LoadMore`. To set the page size of a relation panel, call `perPageOptions()` on the relation field. See [Relationships](relationships.md).
 
 A list offers "Select all N" once the page is ticked. Call `selectAllMatching(false)` to remove it, and the `mod+shift+a` shortcut with it. The server then answers 422 to a bulk request that selects every matching row, so staff act on the rows they ticked.

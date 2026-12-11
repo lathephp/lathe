@@ -367,6 +367,12 @@ class ResourceRegistry
             }
         }
 
+        // A ticked All page is sent as the query, which a list that never selects all matching
+        // refuses, so there it goes by id and must fit the id list.
+        if (in_array('all', $perPage, true) && ! $definition->offersSelectAllMatching() && $definition->getCountCap() > ($ids = $definition->getIdListMax())) {
+            throw new InvalidConfigurationException("{$class}: perPage: all with selectAllMatching(false) needs a count cap of at most {$ids}, the most ids a selection may name, since a ticked All page sends its rows by id; got {$definition->getCountCap()}. Lower the cap with countStrategy(), or remove all.");
+        }
+
         if (($cap = $definition->getCountCap()) < 1) {
             throw new InvalidConfigurationException("{$class}: countStrategy: the cap must be at least 1; got {$cap}. Pass a cap of 1 or more, or leave it out to use limits.count_cap.");
         }

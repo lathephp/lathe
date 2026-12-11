@@ -403,7 +403,13 @@ export function ResourceTable({ resource, table, state, loading, selection, sort
                   }
                 }}
                 onChange={() => {
-                  selection.toggleAll(ids);
+                  // An All page holds every matching row and may pass the ids a selection may name,
+                  // so ticking it whole selects them all matching, which the server reads as the query.
+                  if (state.perPage === 'all' && resource.definition.selectAllMatching !== false && selection.selectAllMatching !== undefined && ticked < ids.length) {
+                    selection.selectAllMatching();
+                  } else {
+                    selection.toggleAll(ids);
+                  }
                 }}
               />
             </th>

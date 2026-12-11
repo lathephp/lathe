@@ -5,7 +5,7 @@ import type { RowSelection } from '../index/useRowSelection';
 import type { Grid, GridSelection } from './grid';
 
 /** Only the calls the grid makes, so a plugin can hand in its own selection. */
-export type GridRowSelection = Pick<RowSelection, 'isSelected' | 'toggle' | 'toggleAll'> & Partial<Pick<RowSelection, 'clear' | 'select'>>;
+export type GridRowSelection = Pick<RowSelection, 'isSelected' | 'toggle' | 'toggleAll'> & Partial<Pick<RowSelection, 'clear' | 'select' | 'selectAllMatching'>>;
 
 /** The preview of the cursor's row, by row id: Space opens or closes it, and it follows the cursor. */
 export interface GridPreview {
