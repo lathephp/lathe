@@ -460,11 +460,12 @@ class Field implements JsonSerializable
     }
 
     /**
-     * The cell key: the attribute, or the relation name of a dotted one (customer.name gives customer).
+     * The cell key: the attribute, a dotted one whole (customer.email), so it never meets the
+     * relation column it reads through.
      */
     public function key(): string
     {
-        return Str::before($this->attribute, '.');
+        return $this->attribute;
     }
 
     public function label(): string

@@ -38,7 +38,7 @@ function listQuery(): string {
 
 /** PATCHes one field against the record's stale token and keeps the token the save returns, which an undo sends. */
 export async function patchField(target: FieldTarget, value: unknown, updatedAt: string | null | undefined, extra: Record<string, unknown> = {}): Promise<InlineReply | null> {
-  const reply = await request<InlineReply>(`${target.apiPath}/resources/${target.uriKey}/${String(target.rowId)}/field/${target.key}${listQuery()}`, {
+  const reply = await request<InlineReply>(`${target.apiPath}/resources/${target.uriKey}/${String(target.rowId)}/field/${encodeURIComponent(target.key)}${listQuery()}`, {
     method: 'PATCH',
     toastOnError: false,
     body: { value, ...extra, _updated_at: updatedAt ?? undefined },

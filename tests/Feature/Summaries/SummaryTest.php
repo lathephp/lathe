@@ -289,10 +289,10 @@ it('joins a to-one path and subselects a to-many path', function () {
         ->not->toContain('*')
         ->toContain(quotedSql('(select sum("order_items"."quantity") from "order_items" where "order_items"."order_id" in (select "orders"."id" from "orders"'))
         ->and($summaries['allRecords'])->toBe([
-            'customer' => [['label' => 'Sum', 'value' => '20.5']],
-            'items' => [['label' => 'Sum', 'value' => '9']],
+            'customer.credit' => [['label' => 'Sum', 'value' => '20.5']],
+            'items.quantity' => [['label' => 'Sum', 'value' => '9']],
         ])
-        ->and($summaries['page'])->toBe(['customer' => [['label' => 'Sum', 'value' => '20.5']]]);
+        ->and($summaries['page'])->toBe(['customer.credit' => [['label' => 'Sum', 'value' => '20.5']]]);
 });
 
 it('flags a Resource with summarized fields so the page can reserve the footer', function () {

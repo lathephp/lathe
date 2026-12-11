@@ -71,6 +71,34 @@ describe('inline cells', () => {
     expect(bodies(fetch)[0]).toEqual({ value: 'shipped', _updated_at: '2026-10-14T09:00:00.000Z' });
   });
 
+  it('sends a path key encoded in the save URL', async () => {
+    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(reply(200, { field: 'details->vat', fields: { 'details->vat': { value: 'GB2', display: 'GB2' } }, updatedAt: '2026-10-14T09:00:02.000Z' }));
+    const vat = { ...name, key: 'details->vat', attribute: 'details->vat', label: 'VAT number' };
+    renderPage(
+      'Resources/Index',
+      {
+        resource: { uriKey: 'customers', label: 'Customers', singularLabel: 'Customer', perPageOptions: [25], searchable: false, softDeletes: false, abilities: { create: false }, definition },
+        table: {
+          columns: [vat],
+          rows: [{ id: 3, title: 'Ada', cells: { 'details->vat': { value: 'GB1', display: 'GB1' } }, abilities: { view: true, update: true }, updatedAt: '2026-10-14T09:00:00.000Z' }],
+          rowKey: 'id',
+          sortKeys: [],
+        },
+        state: { page: 1, perPage: 25, hasMorePages: false },
+        count: { value: 1, exact: true, capped: false, estimated: false },
+      },
+      { url: '/lathe/resources/customers' },
+    );
+
+    await editCell('VAT number');
+    fireEvent.change(await screen.findByRole('textbox', { name: 'VAT number' }), { target: { value: 'GB2' } });
+    fireEvent.keyDown(await screen.findByRole('textbox', { name: 'VAT number' }), { key: 'Enter' });
+
+    await waitFor(() => {
+      expect(fetch.mock.calls[0]?.[0]).toBe('/lathe/api/resources/customers/3/field/details-%3Evat');
+    });
+  });
+
   it('saves text on Enter, cancels on Escape, and keeps a refused value open with the server\'s message', async () => {
     const fetch = vi
       .spyOn(globalThis, 'fetch')
