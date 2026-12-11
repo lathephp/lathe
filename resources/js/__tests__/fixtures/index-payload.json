@@ -1570,6 +1570,43 @@
                 "meter": null
             },
             {
+                "key": "details->vat",
+                "attribute": "details->vat",
+                "label": "VAT number",
+                "component": "text-field",
+                "sortable": false,
+                "sortKey": "details->vat",
+                "computed": false,
+                "inline": true,
+                "visibleWhen": null,
+                "requiredWhen": null,
+                "readonlyWhen": null,
+                "dependsOn": [],
+                "optionsFrom": null,
+                "nullable": true,
+                "stacked": false,
+                "fullWidth": false,
+                "columnSpan": null,
+                "indexWidth": null,
+                "borderless": false,
+                "compact": false,
+                "textAlign": "left",
+                "placeholder": null,
+                "help": null,
+                "helpWidth": null,
+                "wrapping": false,
+                "section": "details",
+                "autocomplete": null,
+                "copyable": false,
+                "maxlength": null,
+                "enforceMaxlength": false,
+                "asHtml": false,
+                "asEncodedHtml": false,
+                "translatable": null,
+                "meta": [],
+                "suggestions": []
+            },
+            {
                 "key": "orders",
                 "attribute": "orders",
                 "label": "Orders",
@@ -1634,6 +1671,10 @@
                         "value": "US",
                         "display": "US"
                     },
+                    "details->vat": {
+                        "value": null,
+                        "display": ""
+                    },
                     "orders": {
                         "value": 1,
                         "display": "1"
@@ -1663,6 +1704,10 @@
                     "country": {
                         "value": "GB",
                         "display": "GB"
+                    },
+                    "details->vat": {
+                        "value": null,
+                        "display": ""
                     },
                     "orders": {
                         "value": 1,
