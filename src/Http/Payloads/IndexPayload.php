@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Lathe\Actions\Action;
 use Lathe\Actions\ActionMenu;
 use Lathe\Auth\Impersonation;
 use Lathe\Auth\ResourceAuthorization;
@@ -98,6 +99,8 @@ class IndexPayload
                 'sortKeys' => $query->sortKeys(),
                 'rowKey' => $rowKey,
                 'rows' => $mapped,
+                // The actions a row's menu lists; a row's own actions may also name ones that run on ticked rows only.
+                'rowMenuActions' => array_values(array_map(fn (Action $action) => $action->uriKey(), $menu->forRows($class)->forDisplay('table-row')->all())),
                 'columnChoice' => $choice,
                 'previewOpen' => $previewOpen,
                 'allColumns' => $lens !== null ? [] : array_map(fn (Field $field) => ['key' => $field->key(), 'label' => $field->label()], $fields),

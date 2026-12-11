@@ -35,6 +35,8 @@ const icons = { view: Eye, edit: Pencil, replicate: Copy, delete: Trash2, restor
 interface RowMenuPanelProps {
   uriKey: string;
   row: Row;
+  /** resources/{r}/lenses/{l} on a lens, whose own actions the row lists and runs; else the Resource's. */
+  actionsPath?: string;
   /** The button's accessible name. */
   label: string;
   /** Whether the first open came from the keyboard, which puts the focus on the first entry, as the kit menu's own button does. */
@@ -46,7 +48,7 @@ interface RowMenuPanelProps {
  * open. It takes the place of the row's first-paint button and opens at once, so the click that
  * loaded it needs no second one.
  */
-export function RowMenuPanel({ uriKey, row, label, fromKeyboard }: RowMenuPanelProps) {
+export function RowMenuPanel({ uriKey, row, actionsPath, label, fromKeyboard }: RowMenuPanelProps) {
   const { __ } = useTranslation();
   const { basePath } = usePage<SharedProps>().props;
   const [confirming, setConfirming] = useState<'delete' | 'forceDelete' | null>(null);
@@ -254,7 +256,7 @@ export function RowMenuPanel({ uriKey, row, label, fromKeyboard }: RowMenuPanelP
         )}
       {hasInline && (
         <Suspense fallback={null}>
-          <InlineRowActions uriKey={uriKey} row={row} onLoad={setInline} />
+          <InlineRowActions uriKey={uriKey} row={row} actionsPath={actionsPath} onLoad={setInline} />
         </Suspense>
       )}
     </>

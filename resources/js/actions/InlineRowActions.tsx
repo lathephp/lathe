@@ -15,6 +15,8 @@ export interface InlineActions {
 interface InlineRowActionsProps {
   uriKey: string;
   row: Row;
+  /** resources/{r}/lenses/{l} on a lens; resources/{uriKey} when left out. */
+  actionsPath?: string;
   /** Called with the actions once they load, so the row menu can list them. */
   onLoad: (inline: InlineActions) => void;
 }
@@ -24,10 +26,11 @@ interface InlineRowActionsProps {
  * opens; the component stays mounted beside the menu after, so a modal it opened outlives
  * the menu.
  */
-export function InlineRowActions({ uriKey, row, onLoad }: InlineRowActionsProps) {
+export function InlineRowActions({ uriKey, row, actionsPath, onLoad }: InlineRowActionsProps) {
   const { apiPath } = useLathe();
+  const base = `${apiPath}/${actionsPath ?? `resources/${uriKey}`}`;
   const runner = useActionRunner({
-    base: `${apiPath}/resources/${uriKey}`,
+    base,
     onDone: () => {
       reloadIndexRows();
     },
@@ -47,7 +50,7 @@ export function InlineRowActions({ uriKey, row, onLoad }: InlineRowActionsProps)
   useEffect(() => {
     let live = true;
 
-    request<ActionList>(`${apiPath}/resources/${uriKey}/actions?display=table-row`)
+    request<ActionList>(`${base}/actions?display=table-row`)
       .then((list) => {
         if (live) {
           loaded(list?.actions ?? []);
@@ -58,7 +61,7 @@ export function InlineRowActions({ uriKey, row, onLoad }: InlineRowActionsProps)
     return () => {
       live = false;
     };
-  }, [apiPath, uriKey]);
+  }, [base]);
 
   return runner.element;
 }

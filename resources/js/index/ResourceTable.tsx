@@ -200,7 +200,7 @@ export function ResourceTable({ resource, table, state, loading, selection, sort
   const border = showColumnBorders && 'border-e border-border last:border-e-0';
   // A lens has no picker, nor the error page, which sends no allColumns.
   const picker = (table.allColumns ?? []).length > 0;
-  const withMenu = picker || table.rows.some((row) => hasRowMenu(row) || row.abilities.view === true || row.abilities.update === true);
+  const withMenu = picker || table.rows.some((row) => hasRowMenu(row, table.rowMenuActions) || row.abilities.view === true || row.abilities.update === true);
   // The title column first, then the pinned ones, then the rest, as the server ordered each.
   const [title, ...rest] = table.columns;
   const pinned = rest.filter((column) => column.pinned === true);
@@ -587,7 +587,7 @@ export function ResourceTable({ resource, table, state, loading, selection, sort
                                   <Pencil aria-hidden="true" className="size-4" />
                                 </Link>
                               )}
-                              {hasRowMenu(row) && <RowMenu uriKey={resource.uriKey} row={row} />}
+                              {hasRowMenu(row, table.rowMenuActions) && <RowMenu uriKey={resource.uriKey} row={row} actionsPath={lens == null ? undefined : `resources/${resource.uriKey}/lenses/${lens.uriKey}`} />}
                             </div>
                           </td>
                         )}

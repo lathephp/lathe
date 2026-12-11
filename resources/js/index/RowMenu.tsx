@@ -15,13 +15,16 @@ export function menuActions(row: Row): MenuAction[] {
   return actions.filter((action) => row.abilities[action === 'edit' ? 'update' : action] === true);
 }
 
-/** Whether a row has a menu: a delete family entry, Impersonate, or an action it may run inline. */
-export function hasRowMenu(row: Row): boolean {
-  return menuActions(row).length > 0 || row.abilities.impersonate === true || (row.actions?.length ?? 0) > 0;
+/**
+ * Whether a row has a menu: a delete family entry, Impersonate, or an action it may run inline.
+ * rowMenuActions names the actions a row menu lists; a row's own may also name ones for ticked rows only.
+ */
+export function hasRowMenu(row: Row, rowMenuActions?: string[]): boolean {
+  return menuActions(row).length > 0 || row.abilities.impersonate === true || (row.actions ?? []).some((action) => rowMenuActions?.includes(action) ?? true);
 }
 
 /** The row's menu button; the menu's code loads on the first open, and pointing at the button or pressing it starts it early. */
-export function RowMenu({ uriKey, row }: { uriKey: string; row: Row }) {
+export function RowMenu({ uriKey, row, actionsPath }: { uriKey: string; row: Row; actionsPath?: string }) {
   const { __ } = useTranslation();
   // Set on the first open, to how it opened; the kit menu then takes this button's place and stays, so the row's actions keep their state.
   const [opened, setOpened] = useState<'keyboard' | 'pointer' | null>(null);
@@ -52,7 +55,7 @@ export function RowMenu({ uriKey, row }: { uriKey: string; row: Row }) {
     <div className="relative flex justify-end">
       {opened !== null ? (
         <Suspense fallback={button}>
-          <RowMenuPanel uriKey={uriKey} row={row} label={label} fromKeyboard={opened === 'keyboard'} />
+          <RowMenuPanel uriKey={uriKey} row={row} actionsPath={actionsPath} label={label} fromKeyboard={opened === 'keyboard'} />
         </Suspense>
       ) : (
         button

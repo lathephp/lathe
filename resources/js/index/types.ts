@@ -150,6 +150,8 @@ export interface IndexProps {
     sortKeys: string[];
     rows: Row[];
     rowKey: string;
+    /** The actions a row's menu lists; a row's own actions may also name ones that run on ticked rows only. */
+    rowMenuActions?: string[];
     /** Null when the user saved no choice; the error page sends neither this nor allColumns. */
     columnChoice?: ColumnChoice | null;
     /** Whether the user left the preview panel open on this Resource's list. */

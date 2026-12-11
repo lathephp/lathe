@@ -215,10 +215,19 @@ it('offers only Export on Customer totals, in the menu and on each row', functio
     groupedCustomer('Ada', [1000]);
 
     $menu = $this->getJson('/lathe/api/resources/orders/lenses/customer-totals/actions?display=index')->assertOk()->json('actions');
-    $rows = $this->getJson('/lathe/api/resources/orders/lenses/customer-totals')->assertOk()->json('table.rows');
+    $table = $this->getJson('/lathe/api/resources/orders/lenses/customer-totals')->assertOk()->json('table');
 
+    // Export runs on ticked rows only, so a row draws no menu for it.
     expect(array_column($menu, 'uriKey'))->toBe(['export'])
-        ->and($rows[0]['actions'] ?? [])->toBe(['export']);
+        ->and($table['rows'][0]['actions'] ?? [])->toBe(['export'])
+        ->and($table['rowMenuActions'])->toBe([]);
+});
+
+it("names Hold order among the actions an Orders row's menu shows", function () {
+    groupedCustomer('Ada', [1000], 'pending');
+
+    expect($this->getJson('/lathe/api/resources/orders')->assertOk()->json('table.rowMenuActions'))->toContain('hold-order')
+        ->not->toContain('export');
 });
 
 it('keeps every Orders action on Pending Orders', function () {
