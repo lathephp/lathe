@@ -179,7 +179,7 @@ export function InlineCell({ uriKey, rowId, column, cell, token, onRow }: Inline
             document.body,
           )}
       {error === null ? null : (
-        <div className="bg-background absolute start-0 top-full z-10 mt-1 rounded-md px-1 whitespace-nowrap">
+        <div data-inline-error="" className="bg-background absolute start-0 top-full z-10 mt-1 rounded-md px-1 whitespace-nowrap">
           <FieldError id={errorId} message={error} />
         </div>
       )}

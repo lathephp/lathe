@@ -132,6 +132,10 @@ describe('inline cells', () => {
     expect(trigger.textContent).toBe('pending');
     expect(trigger.getAttribute('aria-invalid')).toBe('true');
     expect(trigger.getAttribute('aria-describedby')).toBe(screen.getByRole('alert').id);
+    // The message hangs below the cell. A stuck cell is a stacking context at the rows' layer, so
+    // the next row's stuck cell would paint over it: the cell holding a message rises above them.
+    expect(screen.getByRole('alert').closest('[data-inline-error]')).not.toBeNull();
+    expect(cellOf('Status').className.split(' ')).toContain('has-[[data-inline-error]]:z-[2]');
 
     fireEvent.keyDown(trigger, { key: 'Escape' });
 

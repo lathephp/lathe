@@ -36,12 +36,13 @@ export function inlineName(column: Column, cell: Cell, __: Translator): string {
 export const rowHeights = { compact: 'h-8', comfortable: 'h-10', spacious: 'h-14' };
 
 // Under 768 px the table scrolls inside its card; the checkbox and the first column stay as the row's anchor.
-// A stuck cell sits a layer up, so the cells scrolling beneath it, an inline select included, never paint over it.
+// A stuck cell sits a layer up, so the cells scrolling beneath it, an inline select included, never paint over it,
+// and one more while it holds a refused save's message, so the next row's stuck cell does not cover it.
 // It takes its row's colour: the muted header, a hovered or a ticked row.
 const checkboxColumn = 'sticky start-0 z-[1] w-14 bg-inherit ps-6 pe-4';
-const firstColumn = 'sticky start-14 z-[1] bg-inherit';
+const firstColumn = 'sticky start-14 z-[1] bg-inherit has-[[data-inline-error]]:z-[2]';
 // A pinned column stays in view too, at the offset the header cells before it add up to.
-const pinnedColumn = 'sticky z-[1] bg-inherit';
+const pinnedColumn = 'sticky z-[1] bg-inherit has-[[data-inline-error]]:z-[2]';
 // The row menu stays at the end. A sticky cell holds its popover in its own stacking context, so the
 // picker's cell sits above the rows, and a row menu's cell rises while its menu is in use.
 const menuColumn = 'sticky end-0 bg-inherit';
