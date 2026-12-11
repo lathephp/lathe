@@ -177,6 +177,8 @@ Boolean, select, multi-select, text, textarea, number, belongsTo and morphTo fie
 
 A user needs both the `update` and the `inlineEdit` abilities on the record. The server runs the field's rules before it saves. A field that is hidden or read-only for that record answers 403.
 
+A save carries the list's search, filters, tab, page and group as its query, so a closure that reads `$request`, such as `displayUsing()`, `options()` or `canSee()`, sees the values the list drew the row with. The sent filters and tab never narrow which record the save finds.
+
 ## Field types
 
 The factories below cover every built-in type. Each section lists the options that type adds.

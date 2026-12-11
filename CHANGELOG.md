@@ -8,6 +8,10 @@ All notable changes to Lathe are listed here. The format follows [Keep a Changel
 
 - `[api]` The `Alert` component of `@lathephp/ui` takes `variant="warning"`, drawn by each style's `cn-alert-variant-warning` rule with the warning colour pair.
 
+### Changed
+
+- An inline save sends the list's search, filters, tab, page and group as its query, so the row's closures that read `$request` give the cells the list drew: Orders grouped by Placed keeps each Placed cell at its time after a Status save. The record the save finds is the same as before.
+
 ### Fixed
 
 - Rhea's cards, dialogs and alert dialogs draw their 24px corners: the style reads `--radius-4xl`, which the panel never declared, so the corners fell to square. `--radius-2xl`, `--radius-3xl` and `--radius-4xl` are now declared beside the smaller steps.

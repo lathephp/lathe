@@ -2,6 +2,7 @@
 
 namespace Workbench\App\Lathe\Resources;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Lathe\Actions\Export\ExportAction;
@@ -19,6 +20,7 @@ use Lathe\Resources\Resource;
 use Lathe\Resources\ResourceDefinition;
 use Lathe\Search\SearchableRelation;
 use Lathe\Summaries\Summary;
+use Lathe\Support\Timezone;
 use Lathe\Tabs\Tab;
 use Workbench\App\Lathe\Actions\CancelOrder;
 use Workbench\App\Lathe\Actions\HoldOrder;
@@ -95,7 +97,12 @@ class Order extends Resource
             Field::belongsTo('Customer')->sortable(),
             $this->status(),
             $this->total()->summarize(Summary::sum()->label('Revenue')->format(fn (int|float|string $cents) => (string) $this->total()->formatMoney((float) $cents / 100))),
-            Field::dateTime('Placed', 'placed_at')->sortable(),
+            // Grouped by Placed, the group header names the day, so each row shows only its time.
+            Field::dateTime('Placed', 'placed_at')->sortable()->displayUsing(
+                fn (mixed $value, LatheRequest $request) => is_string($value) && $value !== '' && $request->query('group') === 'placed'
+                    ? Carbon::parse($value)->setTimezone(app(Timezone::class)->forRequest($request))->format('H:i')
+                    : $value,
+            ),
         ];
     }
 

@@ -18,9 +18,19 @@ export interface FieldTarget {
   key: string;
 }
 
+/**
+ * The list's search, filters, tab, page and group, as its URL holds them, for a save's query: the
+ * server runs the row's closures with the values they read when the list drew it.
+ */
+function listQuery(): string {
+  const kept = [...new URLSearchParams(window.location.search)].filter(([name]) => ['q', 'tab', 'page', 'group'].includes(name) || name.startsWith('filter['));
+
+  return kept.length === 0 ? '' : `?${new URLSearchParams(kept).toString()}`;
+}
+
 /** PATCHes one field against the record's stale token and keeps the token the save returns, which an undo sends. */
 export async function patchField(target: FieldTarget, value: unknown, updatedAt: string | null | undefined, extra: Record<string, unknown> = {}): Promise<InlineReply | null> {
-  const reply = await request<InlineReply>(`${target.apiPath}/resources/${target.uriKey}/${String(target.rowId)}/field/${target.key}`, {
+  const reply = await request<InlineReply>(`${target.apiPath}/resources/${target.uriKey}/${String(target.rowId)}/field/${target.key}${listQuery()}`, {
     method: 'PATCH',
     toastOnError: false,
     body: { value, ...extra, _updated_at: updatedAt ?? undefined },

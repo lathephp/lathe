@@ -184,4 +184,24 @@ describe('editing a cell in place', () => {
     });
     expect(cellOf('Placed').textContent).toBe('Oct 14');
   });
+
+  it("sends the list's search, filters, tab, page and group with the save, and none of its other state", async () => {
+    const fetch = vi.spyOn(globalThis, 'fetch').mockReturnValue(new Promise(() => undefined));
+    window.history.replaceState({}, '', '/lathe/resources/orders?sort=-number&tab=pending&group=placed&q=ORD-10&filter[status]=pending&per_page=50&page=2&layout=table');
+    renderOrders();
+
+    await editCell('Status');
+    await pick('Paid');
+
+    const url = new URL(fetch.mock.calls[0]?.[0] as string, 'http://localhost');
+    expect(url.pathname).toBe('/lathe/api/resources/orders/12/field/status');
+    expect([...url.searchParams]).toEqual([
+      ['tab', 'pending'],
+      ['group', 'placed'],
+      ['q', 'ORD-10'],
+      ['filter[status]', 'pending'],
+      ['page', '2'],
+    ]);
+    window.history.replaceState({}, '', '/');
+  });
 });
