@@ -1,4 +1,4 @@
-import { request, toast, useLathe, useTranslation } from '@lathephp/core';
+import { request, toast, useTranslation } from '@lathephp/core';
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { FormFieldData } from '../fields/types';
 
@@ -9,6 +9,9 @@ export interface FieldPatchData {
   options?: { value: string; label: string }[];
   readonly?: boolean;
   required?: boolean;
+  /** A date's bounds; null lifts one. */
+  min?: string | null;
+  max?: string | null;
 }
 
 interface LookupReply {
@@ -22,10 +25,16 @@ export const DEPENDENCY_DEBOUNCE = 300;
 /** At most this many fields per lookup. */
 const MAX_FIELDS = 20;
 
+/** What a lookup sends and where: the form's own request, built from the fields to ask about. */
+export interface LookupRequest {
+  url: string;
+  method: 'POST' | 'PATCH';
+  body: unknown;
+}
+
 interface Options {
-  uriKey: string;
-  mode: 'create' | 'update' | 'replicate';
-  id: string | number | null;
+  /** Builds the request for the fields to ask about, the attributes that moved, and the values and typed attributes at send time. */
+  request: (targets: string[], moved: string[], values: Record<string, unknown>, dirty: string[]) => LookupRequest;
   fields: FormFieldData[];
   values: Record<string, unknown>;
   /** The attributes the user typed in; the server never overwrites them. */
@@ -38,12 +47,11 @@ interface Options {
  * Ask the server about the fields whose dependsOn watches a value that just changed, 300 ms
  * after the last change. A failed lookup keeps every field as it was and toasts with Retry.
  */
-export function useDependentFields({ uriKey, mode, id, fields, values, dirty, apply }: Options): Record<string, FieldPatchData> {
+export function useDependentFields({ request: build, fields, values, dirty, apply }: Options): Record<string, FieldPatchData> {
   const { __ } = useTranslation();
-  const { apiPath } = useLathe();
-  const [patches, setPatches] = useState<Record<string, FieldPatchData>>({});
+    const [patches, setPatches] = useState<Record<string, FieldPatchData>>({});
   const previous = useRef(values);
-  const latest = useRef({ fields, dirty, apply, values });
+  const latest = useRef({ fields, dirty, apply, values, build });
   // Lookups are numbered as they leave, and each field remembers the newest one that asked about it
   // or changed it, a field a change led on to included: a reply that answers late, for an older
   // value, changes only the fields no newer lookup has.
@@ -51,12 +59,17 @@ export function useDependentFields({ uriKey, mode, id, fields, values, dirty, ap
   const asked = useRef(new Map<string, number>());
 
   useLayoutEffect(() => {
-    latest.current = { fields, dirty, apply, values };
+    latest.current = { fields, dirty, apply, values, build };
   });
 
   useLayoutEffect(() => {
     const before = previous.current;
     previous.current = values;
+    // A form still loading has no values to compare, so its opening values are not a change.
+    if (Object.keys(before).length === 0) {
+      return undefined;
+    }
+
     const moved = Object.keys(values).filter((attribute) => values[attribute] !== before[attribute]);
     const targets = latest.current.fields
       .filter((field) => Array.isArray(field.dependsOn) && (field.dependsOn as string[]).some((attribute) => moved.includes(attribute)))
@@ -74,11 +87,9 @@ export function useDependentFields({ uriKey, mode, id, fields, values, dirty, ap
       targets.forEach((key) => asked.current.set(key, number));
       const current = (key: string) => (asked.current.get(key) ?? 0) <= number;
 
-      request<LookupReply>(`${apiPath}/resources/${uriKey}/field-dependencies`, {
-        method: 'POST',
-        toastOnError: false,
-        body: { fields: targets, context: mode === 'update' ? 'update' : 'create', values: latest.current.values, dirty: [...latest.current.dirty], id: mode === 'update' ? id : null },
-      }).then(
+      const { url, method, body } = latest.current.build(targets, moved, latest.current.values, [...latest.current.dirty]);
+
+      request<LookupReply>(url, { method, toastOnError: false, body }).then(
         (reply) => {
           if (reply === null) {
             return;
@@ -101,7 +112,7 @@ export function useDependentFields({ uriKey, mode, id, fields, values, dirty, ap
     return () => {
       clearTimeout(timer);
     };
-  }, [values, apiPath, uriKey, mode, id, __]);
+  }, [values, __]);
 
   return patches;
 }

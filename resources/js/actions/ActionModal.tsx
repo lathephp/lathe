@@ -4,6 +4,7 @@ import { Modal, ModalClose, ModalFooter, ModalHeader, ModalTitle } from '../comp
 import { AssociatableEndpoint } from '../fields/relation/useAssociatable';
 import type { FormFieldData } from '../fields/types';
 import { FormRow } from '../records/FormFields';
+import { useDependentFields } from '../records/useDependentFields';
 import { firstErrors, initialValues } from '../records/useRecordForm';
 import { StepBar } from './StepBar';
 import type { ActionMeta } from './types';
@@ -60,6 +61,21 @@ export function ActionModal({ base, action, count, label = formatNumber(count), 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState(0);
+  // The attributes the user typed in: a dependsOn patch never overwrites them.
+  const [dirty, setDirty] = useState<ReadonlySet<string>>(() => new Set());
+  const patches = useDependentFields({
+    request: (_targets, moved, all, typed) => ({
+      url: `${base}/action?${new URLSearchParams({ action: action.uriKey, field: moved[0] ?? '' }).toString()}`,
+      method: 'PATCH',
+      body: { values: Object.fromEntries(Object.entries(all).filter(([, value]) => !(value instanceof File))), dirty: typed },
+    }),
+    fields: form?.fields ?? [],
+    values,
+    dirty,
+    apply: (changed) => {
+      setValues((current) => ({ ...current, ...changed }));
+    },
+  });
   const focusOn = useRef<string | null>(null);
   const steps = form?.steps;
   const last = steps === undefined || step === steps.length - 1;
@@ -183,21 +199,27 @@ export function ActionModal({ base, action, count, label = formatNumber(count), 
           <AssociatableEndpoint value={(attribute) => `${base}/action/associatable?${new URLSearchParams({ action: action.uriKey, field: attribute }).toString()}`}>
             {/* The rows sit 14 px apart with the label 6 px over its control. */}
             <div className="-my-[7px] flex flex-col [&>*]:gap-1.5 [&>*]:py-[7px]">
-              {shown.map((field) => (
-                <FormRow
-                  key={field.attribute}
-                  field={field}
-                  idPrefix={`action-${action.uriKey}`}
-                  value={values[field.attribute]}
-                  values={values}
-                  error={errors[field.attribute]}
-                  onChange={(value) => {
-                    setValues((current) => ({ ...current, [field.attribute]: value }));
-                    // A changed field drops its old message; the next run checks it again.
-                    setErrors((current) => Object.fromEntries(Object.entries(current).filter(([key]) => key !== field.attribute)));
-                  }}
-                />
-              ))}
+              {shown.map((each) => {
+                const { visible, ...patch } = patches[each.key] ?? {};
+                const field = { ...each, ...patch };
+
+                return visible === false ? null : (
+                  <FormRow
+                    key={field.attribute}
+                    field={field}
+                    idPrefix={`action-${action.uriKey}`}
+                    value={values[field.attribute]}
+                    values={values}
+                    error={errors[field.attribute]}
+                    onChange={(value) => {
+                      setDirty((current) => new Set(current).add(field.attribute));
+                      setValues((current) => ({ ...current, [field.attribute]: value }));
+                      // A changed field drops its old message; the next run checks it again.
+                      setErrors((current) => Object.fromEntries(Object.entries(current).filter(([key]) => key !== field.attribute)));
+                    }}
+                  />
+                );
+              })}
             </div>
           </AssociatableEndpoint>
         )}

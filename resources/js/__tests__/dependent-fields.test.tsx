@@ -1,5 +1,5 @@
 import { __panel } from '@lathephp/core';
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { choose, optionLabels, renderPage } from './support';
 
@@ -14,7 +14,7 @@ function field(key: string, label: string, value: unknown, extra: Record<string,
 
 const options = (...values: string[]) => values.map((value) => ({ value, label: value }));
 
-function renderCustomers() {
+function renderCustomers(more: ReturnType<typeof field>[] = []) {
   return renderPage('Resources/Form', {
     resource: { uriKey: 'customers', label: 'Customers', singularLabel: 'Customer', abilities: { create: true } },
     mode: 'create',
@@ -28,8 +28,9 @@ function renderCustomers() {
         field('type', 'Type', 'person'),
         field('company_name', 'Company name', '', { dependsOn: ['type'] }),
         field('code', 'Code', '', { dependsOn: ['type'] }),
+        ...more,
       ],
-      layout: [{ type: 'panel', attribute: 'details', name: 'Details', fields: ['country', 'state', 'type', 'company_name', 'code'], toolbar: true, collapsible: false, collapsed: false, hideHeading: false, headingInCard: false, help: null, limit: null, columns: null, columnSpan: null, borderless: false }],
+      layout: [{ type: 'panel', attribute: 'details', name: 'Details', fields: ['country', 'state', 'type', 'company_name', 'code', ...more.map((each) => each.key)], toolbar: true, collapsible: false, collapsed: false, hideHeading: false, headingInCard: false, help: null, limit: null, columns: null, columnSpan: null, borderless: false }],
     },
     submitLabel: 'Create Customer',
   });
@@ -127,5 +128,26 @@ describe('dependent fields', () => {
       expect(__panel.toasts.get()[0]?.action?.label).toBe('Retry');
     });
     expect(screen.getByLabelText<HTMLInputElement>(/Company name/).value).toBe('');
+  });
+
+  it('applies the min a patch sends to a date field, and lifts it on null', async () => {
+    const replies = [{ min: '2026-12-10' }, { min: null }];
+    vi.spyOn(globalThis, 'fetch').mockImplementation(() => Promise.resolve(new Response(JSON.stringify({ patches: { since: replies.shift() }, changed: {} }), { status: 200 })));
+    renderCustomers([field('since', 'Since', '2026-12-15', { component: 'date-field', dependsOn: ['type'] })]);
+    const days = () => [/December 9th, 2026/, /December 10th, 2026/].map((name) => screen.getByRole('button', { name }).hasAttribute('disabled'));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open calendar' }));
+    await waitFor(() => {
+      expect(days()).toEqual([false, false]);
+    });
+    fireEvent.change(screen.getByLabelText(/^Type/), { target: { value: 'company' } });
+    await waitFor(() => {
+      expect(days()).toEqual([true, false]);
+    });
+
+    fireEvent.change(screen.getByLabelText(/^Type/), { target: { value: 'person' } });
+    await waitFor(() => {
+      expect(days()).toEqual([false, false]);
+    });
   });
 });

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useTranslation } from '@lathephp/core';
+import { useLathe, useTranslation } from '@lathephp/core';
 import { labelOf, optionsOf } from '../fields/choice/options';
 import { passes, type ConditionData } from '../fields/conditions';
 import { FormField, stringValue } from '../fields/registry';
@@ -32,6 +32,7 @@ interface FormFieldsProps {
  */
 export function FormFields({ uriKey, mode, id, record, idPrefix = 'field', bare = false }: FormFieldsProps) {
   const { __ } = useTranslation();
+  const { apiPath } = useLathe();
   const byKey = new Map(record.payload.fields.map((field) => [field.key, field]));
 
   // "Shown because Type is Company": the parent's label and the label of the value it shows for.
@@ -50,9 +51,11 @@ export function FormFields({ uriKey, mode, id, record, idPrefix = 'field', bare 
   // The attributes the user typed in: a dependsOn patch never overwrites them.
   const [dirty, setDirty] = useState<ReadonlySet<string>>(() => new Set());
   const patches = useDependentFields({
-    uriKey,
-    mode,
-    id,
+    request: (fields, _moved, values, typed) => ({
+      url: `${apiPath}/resources/${uriKey}/field-dependencies`,
+      method: 'POST',
+      body: { fields, context: mode === 'update' ? 'update' : 'create', values, dirty: typed, id: mode === 'update' ? id : null },
+    }),
     fields: record.payload.fields,
     values: record.values,
     dirty,
@@ -85,6 +88,8 @@ export function FormFields({ uriKey, mode, id, record, idPrefix = 'field', bare 
                 ...field,
                 ...(from == null ? {} : { options: from.map[stringValue(record.values[from.field])] ?? [] }),
                 ...(patch.options === undefined ? {} : { options: patch.options }),
+                ...(patch.min === undefined ? {} : { min: patch.min }),
+                ...(patch.max === undefined ? {} : { max: patch.max }),
                 required: patch.required ?? (field.required === true || (field.requiredWhen != null && passes(field.requiredWhen, record.values))),
                 readonly: patch.readonly ?? (field.readonly === true || (field.readonlyWhen != null && passes(field.readonlyWhen, record.values))),
               };
