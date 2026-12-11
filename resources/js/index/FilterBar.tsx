@@ -2,6 +2,7 @@ import { usePage } from '@inertiajs/react';
 import { addShortcut, type Translator, useTranslation } from '@lathephp/core';
 import { ListFilter, Search, X } from 'lucide-react';
 import { Suspense, useEffect, useRef, useState } from 'react';
+import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import type { SharedProps } from '../types';
 import type { FilterChip } from './filterTokens';
@@ -249,7 +250,9 @@ export function FilterBar({ q = '', visit, host }: FilterBarProps) {
         {count > 0 && (
           <>
             {' '}
-            <span className="rounded-full bg-muted px-1.5 text-xs tabular-nums">{count}</span>
+            <Badge variant="secondary" className="tabular-nums">
+              {count}
+            </Badge>
           </>
         )}
       </Button>

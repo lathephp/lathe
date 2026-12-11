@@ -189,7 +189,7 @@ describe('tabs', () => {
     }
     renderDetail([group], ['order', 'billing']);
 
-    expect(within(screen.getByRole('tab', { name: /Billing/ })).getByText('3').className).toContain('bg-destructive-subtle');
+    expect(within(screen.getByRole('tab', { name: /Billing/ })).getByText('3').matches('[data-slot="badge"].cn-badge.cn-badge-variant-destructive')).toBe(true);
   });
 
   it('scrolls a strip of tabs too wide for a phone inside its own box, each tab on one line', () => {

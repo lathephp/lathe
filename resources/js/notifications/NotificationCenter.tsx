@@ -2,6 +2,7 @@ import { useShortcut, useTranslation } from '@lathephp/core';
 import { Button } from '@lathephp/ui';
 import { Bell } from 'lucide-react';
 import { lazy, Suspense, useState } from 'react';
+import { Badge } from '../components/ui/Badge';
 import { useNotifications } from './useNotifications';
 
 // The panel loads on first open, so every page's first load carries only the bell.
@@ -39,9 +40,8 @@ export function NotificationCenter({ basePath, pollingInterval, showUnreadCount 
         <Bell aria-hidden="true" className="size-4" />
         {state.unread > 0 &&
           (showUnreadCount ? (
-            <span className="absolute -end-1 -top-1 min-w-4 rounded-full bg-brand px-1 text-[10px] leading-4 font-medium text-destructive-foreground">
-              {state.unread > 99 ? '99+' : state.unread}
-            </span>
+            // The primary pair is set here too, since nova's default badge is subtle and sera's has no ground.
+            <Badge className="absolute -end-1 -top-1 min-w-4 bg-primary px-1 text-primary-foreground">{state.unread > 99 ? '99+' : state.unread}</Badge>
           ) : (
             <span data-testid="unread-dot" className="absolute end-1.5 top-1.5 size-2 rounded-full bg-brand" />
           ))}

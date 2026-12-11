@@ -1,5 +1,6 @@
 import { useTranslation } from '@lathephp/core';
 import { lazy, Suspense, useId, useRef, useState, type ReactNode } from 'react';
+import { Badge } from '../components/ui/Badge';
 import { Card } from '../components/ui/Card';
 import { DetailField } from '../fields/registry';
 import type { DetailFieldData, DetailRecord, LayoutBlock, RelationFieldSchema } from '../fields/types';
@@ -250,9 +251,9 @@ function RelationTabs({ parent, tabs, counts, active, opened, onSelect }: { pare
                 {count === undefined ? null : (
                   <>
                     {' '}
-                    <span className="inline-flex h-5 items-center rounded-full bg-muted px-1.5 text-[11px] font-semibold text-muted-foreground tabular-nums">
+                    <Badge variant="secondary" className="tabular-nums">
                       {String(count)}
-                    </span>
+                    </Badge>
                   </>
                 )}
               </TabsTrigger>

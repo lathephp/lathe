@@ -1,6 +1,7 @@
 import { useTranslation } from '@lathephp/core';
 import { ChevronDown } from 'lucide-react';
 import { Fragment, lazy, Suspense, useState, type ReactNode } from 'react';
+import { Badge, toneVariants } from '../components/ui/Badge';
 import { Card } from '../components/ui/Card';
 import { SafeHtml } from '../components/SafeHtml';
 import { tabKeys, tabsList, tabsRoot, TabsTrigger } from '../components/ui/TabStrip';
@@ -23,13 +24,6 @@ const columnClass: Record<number, string> = {
 
 // The relation kinds drawn as a RelationPanel; a has-one block is drawn elsewhere.
 const panelKinds = ['hasMany', 'morphMany', 'belongsToMany', 'morphToMany', 'morphedByMany', 'hasManyThrough', 'hasOneThrough'];
-
-const badgeClass: Record<string, string> = {
-  info: 'bg-info-subtle text-info-subtle-foreground',
-  success: 'bg-success-subtle text-success-subtle-foreground',
-  warning: 'bg-warning-subtle text-warning-subtle-foreground',
-  danger: 'bg-destructive-subtle text-destructive-subtle-foreground',
-};
 
 export interface RecordLayoutProps {
   blocks: LayoutBlock[];
@@ -275,7 +269,7 @@ function TabGroup({ group, ...props }: RecordLayoutProps & { group: TabGroupBloc
             }}
           >
             {tab.label}
-            {tab.badge === null ? null : <span className={cn('rounded-full px-2 text-xs', badgeClass[tab.badgeType ?? 'info'])}>{tab.badge}</span>}
+            {tab.badge === null ? null : <Badge variant={toneVariants[tab.badgeType ?? 'info'] ?? 'info'}>{tab.badge}</Badge>}
             {hasError(tab, errorKeys) ? (
               <span role="img" aria-label={__('Has errors')} className="size-2 rounded-full bg-destructive" />
             ) : null}

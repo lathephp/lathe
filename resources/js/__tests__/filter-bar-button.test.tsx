@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { IndexFilter } from '../index/types';
 import { renderPage } from './support';
@@ -87,7 +87,7 @@ describe('filter bar button', () => {
   it('counts the active filter chips', () => {
     renderOrders([status, customer, placed], '/lathe/resources/orders?filter[status]=pending');
 
-    expect(screen.getByRole('button', { name: 'Filter 1' })).toBeTruthy();
+    expect(within(screen.getByRole('button', { name: 'Filter 1' })).getByText('1').matches('[data-slot="badge"].cn-badge')).toBe(true);
   });
 
   it('is absent when the Resource has no filters', () => {

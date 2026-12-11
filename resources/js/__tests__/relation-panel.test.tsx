@@ -534,7 +534,7 @@ describe('relation panel', () => {
     renderDetail([relationBlock({ withCount: true })]);
 
     const heading = screen.getByRole('heading', { name: /Items/ });
-    expect(await within(heading).findByText('7')).toBeTruthy();
+    expect((await within(heading).findByText('7')).matches('[data-slot="badge"].cn-badge')).toBe(true);
   });
 
   it('shows a capped count with a plus', async () => {

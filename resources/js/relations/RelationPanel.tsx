@@ -16,6 +16,7 @@ import type { IndexFilter } from '../index/types';
 import { applyChanges, type IndexUrlState } from '../index/useIndexState';
 import { useRowSelection } from '../index/useRowSelection';
 import { Modal, ModalFooter, ModalHeader, ModalTitle } from '../components/Modal';
+import { Badge } from '../components/ui/Badge';
 import { buttonClass, CollapsibleTrigger } from '../components/ui/Button';
 import { Select } from '../components/ui/Select';
 import { cn } from '../lib/cn';
@@ -89,7 +90,7 @@ export function RelationPanel({ parent, field, tab }: RelationPanelProps) {
 }
 
 function Heading({ field, open, bodyId, count, onToggle }: { field: RelationFieldSchema; open: boolean; bodyId: string; count: string | null; onToggle: (open: boolean) => void }) {
-  const badge = count === null ? null : <span className="rounded-full bg-muted px-2 text-xs font-medium text-muted-foreground">{count}</span>;
+  const badge = count === null ? null : <Badge variant="secondary">{count}</Badge>;
 
   return (
     <h2 className="flex items-center gap-2 text-base font-semibold">

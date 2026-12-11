@@ -124,6 +124,12 @@ describe('bell', () => {
     mount(true);
     await settle();
     expect(bell().textContent).toBe('99+');
+    // The count wears the primary pair in every style, sera's bare badge too.
+    const badge = within(bell()).getByText('99+');
+    expect(badge.matches('[data-slot="badge"].cn-badge')).toBe(true);
+    expect(badge.classList).toContain('bg-primary');
+    expect(badge.classList).toContain('text-primary-foreground');
+    expect(badge.classList).not.toContain('text-destructive-foreground');
 
     count = 12;
     await tick(7);

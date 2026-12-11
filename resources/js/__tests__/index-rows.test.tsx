@@ -465,7 +465,7 @@ describe('soft deleted rows', () => {
   it('marks a trashed row with a Soft Deleted badge', () => {
     renderOrders({ rows: [row(1, { view: true }, true), row(2, { view: true }, false)] });
 
-    expect(within(rowOf('ORD-00001')).getByText('Soft Deleted')).toBeTruthy();
+    expect(within(rowOf('ORD-00001')).getByText('Soft Deleted').matches('[data-slot="badge"].cn-badge')).toBe(true);
     expect(within(rowOf('ORD-00002')).queryByText('Soft Deleted')).toBeNull();
   });
 

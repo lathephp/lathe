@@ -17,6 +17,7 @@ import { ColumnPicker, TableSummaryRow } from './lazy';
 import { hasRowMenu, RowMenu } from './RowMenu';
 import { TableSummaryPlaceholder } from './TableSummaryPlaceholder';
 import type { Column, ColumnPin, IndexProps, Row } from './types';
+import { Badge } from '../components/ui/Badge';
 import { Button, buttonClass } from '../components/ui/Button';
 
 // A row's height at each table density; a loading row takes the same.
@@ -532,9 +533,9 @@ export function ResourceTable({ resource, table, state, loading, selection, sort
                                   <TableCell column={column} cell={cell} />
                                 ))}
                               {index === 0 && row.trashed === true && !trashedOnly && (
-                                <span className="ms-2 rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                                <Badge variant="secondary" className="ms-2">
                                   {__('Soft Deleted')}
-                                </span>
+                                </Badge>
                               )}
                             </td>
                           );

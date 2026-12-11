@@ -177,7 +177,7 @@ describe('record columns', () => {
   it('shows the count 0 for a relation without rows', () => {
     renderOrder({ items: 0 });
 
-    expect(screen.getByRole('tab', { name: 'Items 0' })).toBeTruthy();
+    expect(within(screen.getByRole('tab', { name: 'Items 0' })).getByText('0').matches('[data-slot="badge"].cn-badge')).toBe(true);
   });
 
   it('lists Total in Details and leaves out the title, badge and meta fields', () => {
