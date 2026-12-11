@@ -361,5 +361,9 @@ describe('import modal', () => {
     expect(screen.getByText('Map a CSV column to SKU')).toBeTruthy();
     expect(screen.getByText('Map a CSV column to Price')).toBeTruthy();
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Continue' }).disabled).toBe(true);
+    // Drawn as a form's field error, with its icon: it is why Continue is held back.
+    const line = screen.getByText('Map a CSV column to SKU').closest('[data-slot="field-error"]');
+    expect(line).not.toBeNull();
+    expect(line?.querySelector('svg')).not.toBeNull();
   });
 });

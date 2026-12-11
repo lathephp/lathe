@@ -2,10 +2,12 @@ import { ApiError, formatNumber, request, toast, useLathe, useTranslation } from
 import { Button } from '@lathephp/ui';
 import { File as FileIcon } from 'lucide-react';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { FieldError } from '../components/FieldError';
 import { Modal, ModalClose, ModalFooter, ModalHeader, ModalTitle } from '../components/Modal';
 import { FilePicker } from '../components/ui/FilePicker';
 import { Select } from '../components/ui/Select';
 import type { SelectionDescriptor } from '../index/useRowSelection';
+import { AlertIcon } from '../records/ErrorSummary';
 import { uploadImportFile } from './import/uploadImportFile';
 import { QUEUE_WORKER_HINT_MS } from './RunToasts';
 import { runAction } from './runAction';
@@ -352,10 +354,14 @@ export function ImportModal({ base, action, selection, onClose }: ImportModalPro
               </tbody>
             </table>
           </div>
+          {/* Drawn as a field's error: it is why Continue is held back. */}
           {missing.map((column) => (
-            <p key={column.name} className="text-xs text-muted-foreground">
-              {__('Map a CSV column to :label', { label: column.label })}
-            </p>
+            <FieldError
+              key={column.name}
+              id={`${titleId}-missing-${column.name}`}
+              message={__('Map a CSV column to :label', { label: column.label })}
+              icon={<AlertIcon className="mt-0.5 size-3.5 shrink-0" />}
+            />
           ))}
           <div className="overflow-x-auto">
             <p className="text-xs font-semibold tracking-[0.04em] text-muted-foreground uppercase">{__('Preview')}</p>
