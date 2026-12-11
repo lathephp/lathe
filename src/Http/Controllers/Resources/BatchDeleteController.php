@@ -46,12 +46,15 @@ class BatchDeleteController
     {
         $class = $this->viewableResource($request, $authorization);
         $resource = $class::make();
+        $selection = $request->selection();
+        $resolver = new SelectionResolver($resource, $request, $selection);
+
+        // A grouped lens row is keyed by its row key, a customer id say, so deleting by it would delete other records.
+        abort_if($resolver->groupedLens() !== null, 422, 'The rows of a grouped lens cannot be deleted or restored.');
 
         // A model without soft deletes has nothing to restore.
         abort_if($ability === 'restore' && ! $resource->definition()->usesSoftDeletes(), 404);
 
-        $selection = $request->selection();
-        $resolver = new SelectionResolver($resource, $request, $selection);
         $resolver->ensureNotEmpty();
 
         $total = $resolver->query()->count();

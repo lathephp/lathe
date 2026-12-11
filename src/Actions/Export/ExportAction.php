@@ -214,7 +214,9 @@ class ExportAction extends Action
      */
     public function write(Export $export, LatheRequest $request, Resource $resource, Selection $selection, ActionFields $fields, string $type, string $timezone, int $chunk): void
     {
-        $query = (new SelectionResolver($resource, $request, $selection))->query();
+        $resolver = new SelectionResolver($resource, $request, $selection);
+        $grouped = $resolver->groupedLens();
+        $query = $resolver->query();
         $query = $this->queryCallback === null ? $query : (($this->queryCallback)($query, $fields) ?? $query);
         $total = $this->countRows($query);
         $export->update(['total_rows' => $total]);
@@ -223,7 +225,8 @@ class ExportAction extends Action
             throw new RuntimeException('An XLSX file holds at most 1,048,575 rows.');
         }
 
-        $columns = $this->formatCallback === null ? app(IndexPayload::class, ['request' => $request])->columns($resource) : null;
+        // A grouped lens's rows hold only its select, so its own fields are the columns.
+        $columns = $this->formatCallback === null ? app(IndexPayload::class, ['request' => $request])->columns($resource, $grouped) : null;
         $writer = new ExportWriter($type);
         $processed = 0;
 
@@ -233,8 +236,9 @@ class ExportAction extends Action
             }
 
             $model = $query->getModel();
+            $key = $grouped?->rowKey() ?? $model->getKeyName();
 
-            foreach ($query->lazyById($chunk, $model->getQualifiedKeyName(), $model->getKeyName()) as $row) {
+            foreach ($query->lazyById($chunk, $model->qualifyColumn($key), $key) as $row) {
                 $values = $columns === null ? $this->formatted($row, $timezone) : $this->displayed($row, $columns, $timezone);
 
                 if ($columns === null && $processed === 0) {

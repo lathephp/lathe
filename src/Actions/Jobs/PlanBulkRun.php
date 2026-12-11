@@ -160,7 +160,7 @@ class PlanBulkRun implements ShouldQueue
                 Lathe::actionEventModel()::forBatch($eventBatch)->update(['batch_id' => $batch->id]);
             }
 
-            $job = new ExecuteAction($this->bulkRunId, $this->context, $this->resource, $this->selection, $this->keys($allowed), (string) $this->action, $this->fields);
+            $job = new ExecuteAction($this->bulkRunId, $this->context, $this->resource, $this->selection, $this->keys($allowed, $resolver->groupedLens()?->rowKey()), (string) $this->action, $this->fields);
             $job->timeout = $action->timeout;
             $job->tries = $action->tries;
             $batch = $batch->add([$job->onConnection($action->connection)->onQueue($action->queue)]) ?? $batch;
@@ -205,12 +205,13 @@ class PlanBulkRun implements ShouldQueue
 
     /**
      * @param  SupportCollection<int, Model>  $models
+     * @param  string|null  $rowKey  a grouped lens's row key, which names its rows in place of the primary key
      * @return list<int|string>
      */
-    protected function keys(SupportCollection $models): array
+    protected function keys(SupportCollection $models, ?string $rowKey = null): array
     {
-        return array_values($models->map(function (Model $model): int|string {
-            $key = $model->getKey();
+        return array_values($models->map(function (Model $model) use ($rowKey): int|string {
+            $key = $rowKey === null ? $model->getKey() : $model->getAttribute($rowKey);
 
             return is_int($key) || is_string($key) ? $key : (string) json_encode($key);
         })->all());

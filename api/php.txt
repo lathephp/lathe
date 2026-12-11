@@ -585,7 +585,7 @@ Lathe\Actions\Jobs\PlanBulkRun::chunkSelection(array $selection, array $keys): L
 Lathe\Actions\Jobs\PlanBulkRun::failed(?Throwable $exception): void
 Lathe\Actions\Jobs\PlanBulkRun::handle(Lathe\Actions\ActionDispatcher $dispatcher, Lathe\ActionEvents\ActionEventRecorder $recorder, Lathe\Auth\ResourceAuthorization $authorization): void
 Lathe\Actions\Jobs\PlanBulkRun::int $tries
-Lathe\Actions\Jobs\PlanBulkRun::keys(Illuminate\Support\Collection $models): array  [protected]
+Lathe\Actions\Jobs\PlanBulkRun::keys(Illuminate\Support\Collection $models, ?string $rowKey = NULL): array  [protected]
 Lathe\Actions\Jobs\PlanBulkRun::planAction(Illuminate\Bus\Batch $batch, Lathe\Http\Requests\LatheRequest $request, Lathe\Actions\ActionDispatcher $dispatcher, Lathe\ActionEvents\ActionEventRecorder $recorder): int  [protected]
 Lathe\Actions\Jobs\PlanBulkRun::planDelete(Illuminate\Bus\Batch $batch, Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization, string $ability): int  [protected]
 Lathe\Actions\Jobs\PlanBulkRun::requestFor(Lathe\Support\JobContext $context, string $resource): Lathe\Http\Requests\LatheRequest  [static]
@@ -3437,9 +3437,12 @@ Lathe\Query\SelectionResolver::__construct(Lathe\Resources\Resource $resource, L
 Lathe\Query\SelectionResolver::bool $viaResolved  [protected]
 Lathe\Query\SelectionResolver::ensureNotEmpty(): void
 Lathe\Query\SelectionResolver::exceeds(int $max): bool
+Lathe\Query\SelectionResolver::groupedLens(): ?Lathe\Lenses\Lens
 Lathe\Query\SelectionResolver::indexQuery(): Lathe\Query\ResourceQuery  [protected]
+Lathe\Query\SelectionResolver::keyColumn(): string  [protected]
 Lathe\Query\SelectionResolver::lazy(int $chunk = 200): Illuminate\Support\LazyCollection
 Lathe\Query\SelectionResolver::narrow(Illuminate\Database\Eloquent\Builder $query): Illuminate\Database\Eloquent\Builder  [protected]
+Lathe\Query\SelectionResolver::narrowGroups(Illuminate\Database\Eloquent\Builder $grouped, string $rowKey): Illuminate\Database\Eloquent\Builder  [protected]
 Lathe\Query\SelectionResolver::pivotVia(): ?Lathe\Query\PivotVia
 Lathe\Query\SelectionResolver::query(): Illuminate\Database\Eloquent\Builder
 Lathe\Query\SelectionResolver::selectionLens(): ?Lathe\Lenses\Lens  [protected]

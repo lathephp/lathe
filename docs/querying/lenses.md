@@ -142,6 +142,8 @@ Lathe then breaks sort ties with the row key in place of the model's primary key
 
 A grouped lens keeps the Resource's [tabs](../organizing/layout.md#tabs): the views rail marks the tab beside the lens, and choosing another tab stays in the lens. The tab's query runs before `GROUP BY`, so on Orders' Pending tab Customer totals totals each customer's pending orders only. A grouped lens offers no Group menu and answers 422 to `?group=`, since grouping by a record's column fails under its `GROUP BY`. Lathe does not detect `GROUP BY` itself: a grouped lens without `rowKey()` breaks ties by the primary key, which MySQL and PostgreSQL refuse.
 
+Ticked rows and "Select all matching" name groups by the row key, so the ids of a ticked Customer totals row are customer ids. An action on them gets one model per group, holding only the select's columns (`customer_id`, `customer_name`, `orders_count` and `spent_cents` here) and no primary key. Its Action Events entry names no record. Export writes the lens's own fields as columns. Lathe reads a selection through a query over the lens's grouped query, chunked by the row key, so a large run reads each group once. Delete, force delete and restore answer 422 on a grouped lens, as a row key is no record's key.
+
 ## Search
 
 A lens can have its own search, which the filter bar uses. The `#[Search]` attribute lists the columns. It takes one array:

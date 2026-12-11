@@ -38,7 +38,7 @@ public function actions(LatheRequest $request): array
 }
 ```
 
-The modal asks for a **Filename** and a **Type** (CSV or Excel). By default the file holds the columns of the Resource's table, with their labels as the header.
+The modal asks for a **Filename** and a **Type** (CSV or Excel). By default the file holds the columns of the Resource's table, with their labels as the header. From a [grouped lens](../querying/lenses.md#grouped-lenses) it holds the lens's own fields, one row per group.
 
 Rows come from the same query as the table. In "select all matching" mode the export respects the search, filters, tab and trashed scope, and the Resource's `indexQuery()`. A user never exports a row the table hides. With ticked rows, only those rows are exported. An empty selection answers 422.
 

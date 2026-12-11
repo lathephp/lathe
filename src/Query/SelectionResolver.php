@@ -43,9 +43,24 @@ class SelectionResolver
      */
     public function query(): Builder
     {
-        $this->query ??= $this->narrow($this->indexQuery()->scoped());
+        if ($this->query === null) {
+            $index = $this->indexQuery();
+            $rowKey = $index->groupedRowKey();
+            $this->query = $rowKey === null ? $this->narrow($index->scoped()) : $this->narrowGroups($index->scoped(), $rowKey);
+        }
 
         return clone $this->query;
+    }
+
+    /**
+     * The lens the selection reads through when its query uses GROUP BY (Lens::rowKey() names
+     * a column), else null. Its rows are groups keyed by that column, not records.
+     */
+    public function groupedLens(): ?Lens
+    {
+        $lens = $this->pivotVia() === null ? ($this->lens ?? $this->selectionLens()) : null;
+
+        return $lens !== null && $lens::rowKey() !== null ? $lens : null;
     }
 
     /**
@@ -69,21 +84,34 @@ class SelectionResolver
         }
 
         $query = $this->query();
-        $capped = $query->toBase()->select($query->getModel()->getQualifiedKeyName())->limit($max + 1);
+        $capped = $query->toBase()->select($this->keyColumn())->limit($max + 1);
 
         return $capped->newQuery()->fromSub($capped, 'capped')->count() > $max;
     }
 
     /**
-     * The rows in chunks of $chunk by key, so a set of any size is never loaded whole.
+     * The rows in chunks of $chunk by key, or by a grouped lens's row key, so a set of any size
+     * is never loaded whole.
      *
      * @return LazyCollection<int, Model>
      */
     public function lazy(int $chunk = 200): LazyCollection
     {
-        $model = $this->query()->getModel();
+        $query = $this->query();
+        $rowKey = $this->groupedLens()?->rowKey();
 
-        return $this->query()->lazyById($chunk, $model->getQualifiedKeyName(), $model->getKeyName());
+        return $query->lazyById($chunk, $this->keyColumn(), $rowKey ?? $query->getModel()->getKeyName());
+    }
+
+    /**
+     * The qualified column that names one row: the grouped lens's row key, else the primary key.
+     */
+    protected function keyColumn(): string
+    {
+        $model = $this->query()->getModel();
+        $rowKey = $this->groupedLens()?->rowKey();
+
+        return $rowKey === null ? $model->getQualifiedKeyName() : $model->qualifyColumn($rowKey);
     }
 
     /**
@@ -160,5 +188,25 @@ class SelectionResolver
         return $this->selection->isAll()
             ? $query->whereKeyNot($this->selection->exclusions)
             : $query->whereKey($this->selection->ids);
+    }
+
+    /**
+     * The grouped rows read through a query over the lens's own, under the model's table name,
+     * so the row key is a plain column even where it is an alias the grouped WHERE cannot see.
+     * Scopes, search and filters already ran inside the lens's query.
+     *
+     * @param  Builder<Model>  $grouped
+     * @return Builder<Model>
+     */
+    protected function narrowGroups(Builder $grouped, string $rowKey): Builder
+    {
+        $model = $grouped->getModel();
+        // A model query with no $with or $withCount: they read record columns a group lacks.
+        $query = $model->newModelQuery()->fromSub($grouped, $model->getTable());
+        $column = $model->qualifyColumn($rowKey);
+
+        return $this->selection->isAll()
+            ? $query->whereNotIn($column, $this->selection->exclusions)
+            : $query->whereIn($column, $this->selection->ids);
     }
 }
