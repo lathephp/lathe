@@ -91,3 +91,15 @@ it("reads only the time in Orders' Placed cells while the list is grouped by Pla
         ->and($saved->json('fields.placed_at.display'))->toBe('14:30')
         ->and($plain->json('fields.placed_at.value'))->toStartWith('2026-11-11T');
 });
+
+it('reads the time in Placed cells with the direction the group control writes', function () {
+    $zone = app(Timezone::class)->forRequest(request());
+    $order = Order::query()->where('status', 'pending')->firstOrFail();
+    $order->forceFill(['placed_at' => Carbon::parse('2026-11-11 14:30', $zone)])->save();
+
+    $row = $this->getJson("/lathe/api/resources/orders?group=placed:desc&q={$order->number}")->assertOk()->json('table.rows.0');
+    $saved = $this->patchJson("/lathe/api/resources/orders/{$order->id}/field/status?group=placed:asc", ['value' => 'paid'])->assertOk();
+
+    expect($row['cells']['placed_at']['display'])->toBe('14:30')
+        ->and($saved->json('fields.placed_at.display'))->toBe('14:30');
+});

@@ -102,7 +102,8 @@ class Order extends Resource
             $this->total()->summarize(Summary::sum()->label('Revenue')->format(fn (int|float|string $cents) => (string) $this->total()->formatMoney((float) $cents / 100))),
             // Grouped by Placed, the group header names the day, so each row shows only its time.
             Field::dateTime('Placed', 'placed_at')->sortable()->displayUsing(
-                fn (mixed $value, ?LatheRequest $request) => is_string($value) && $value !== '' && $request?->query('group') === 'placed'
+                // The group control writes the direction too, as in placed:desc.
+                fn (mixed $value, ?LatheRequest $request) => is_string($value) && $value !== '' && $request !== null && explode(':', $request->string('group')->toString())[0] === 'placed'
                     ? Carbon::parse($value)->setTimezone(app(Timezone::class)->forRequest($request))->format('H:i')
                     : $value,
             ),
