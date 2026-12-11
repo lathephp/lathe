@@ -401,6 +401,23 @@ describe('the card', () => {
     expect(row?.className.split(' ')).toContain('flex-wrap');
   });
 
+  // At 390 px "Revenue" kept its select beside it while "Cancellations" dropped it below, so two cards side by side drew two layouts.
+  it('puts the range select of a two-across value card under its title below 768 px', () => {
+    answer(() => 1);
+    const ranges = [{ value: 30, label: '30 Days' }];
+    render(
+      <WidgetGrid
+        widgets={[descriptor('revenue', { ranges }), descriptor('orders', { name: 'Cancellations', ranges }), descriptor('trend', { component: 'trend-widget', columns: 12, ranges })]}
+        valueUrl="/lathe/api/resources/orders/widgets"
+      />,
+    );
+    const header = (key: string) => within(card(key)).getByRole('combobox', { name: 'Range' }).closest('div.justify-between')?.className.split(' ');
+
+    expect(header('revenue')).toEqual(expect.arrayContaining(['max-md:flex-col', 'max-md:items-start']));
+    expect(header('orders')).toEqual(expect.arrayContaining(['max-md:flex-col', 'max-md:items-start']));
+    expect(header('trend')).not.toContain('max-md:flex-col');
+  });
+
   it('shows the help text in a tooltip helpWidth px wide', () => {
     answer(() => 1);
     renderDashboard([descriptor('orders', { help: 'Paid orders only.' }), descriptor('revenue', { help: 'Net.', helpWidth: 400 })]);

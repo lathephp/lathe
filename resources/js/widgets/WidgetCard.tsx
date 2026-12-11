@@ -55,6 +55,7 @@ export function WidgetCard({ widget, url, params, register, range: hostRange, me
   const compact = widget.component === 'value-widget' || widget.component === 'progress-widget';
   // A table runs to the card's edges, so the card pads only its header.
   const flush = widget.component === 'table-widget';
+  const picker = hostRange === undefined && widget.ranges.length > 0;
 
   // Puts up the skeleton for at least the floor, then asks past the cache: a range change, Try again or Refresh.
   // Under a host range the card dims its last value instead, so it holds no skeleton.
@@ -165,7 +166,14 @@ export function WidgetCard({ widget, url, params, register, range: hostRange, me
       {refreshing && <span aria-hidden="true" className="absolute start-0 top-0 h-0.5 w-[55%] rounded-ss-[inherit] bg-brand" />}
       {edit ?? (
         // The row wraps, so a range select drops below a title too wide to share its row, rather than cutting a word.
-        <div className={cn('flex min-h-[18px] flex-wrap items-center justify-between gap-2', flush && 'px-3 md:px-5')}>
+        // Two across on a phone, a value card's select always sits under its title, so cards side by side match.
+        <div
+          className={cn(
+            'flex min-h-[18px] flex-wrap items-center justify-between gap-2',
+            flush && 'px-3 md:px-5',
+            compact && widget.columns <= 4 && picker && 'max-md:flex-col max-md:items-start',
+          )}
+        >
           <div className="flex min-w-0 items-center gap-1">
             {/* A title too long for its row wraps whole, as a legend label does. */}
             <h2 className={cn('wrap-break-word', compact ? 'text-xs font-medium text-muted-foreground md:text-[13px]' : 'text-sm font-semibold')}>{widget.name}</h2>
@@ -184,7 +192,7 @@ export function WidgetCard({ widget, url, params, register, range: hostRange, me
               (refreshing || value?.fallbackRange !== undefined) && 'hidden',
             )}
           />
-          {hostRange === undefined && widget.ranges.length > 0 && (
+          {picker && (
             <Select
               aria-label={__('Range')}
               size="sm"
