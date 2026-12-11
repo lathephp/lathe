@@ -112,8 +112,9 @@ it('makes the cell read-only and refuses the save when the customer policy refus
     $row = $this->getJson('/lathe/api/resources/related-cell-orders')->assertOk()->json('table.rows.0');
     $customer = Order::findOrFail($row['id'])->customer_id;
     $email = Customer::findOrFail($customer)->email;
+    $token = Customer::findOrFail($customer)->updated_at?->utc()->format('Y-m-d\TH:i:s.v\Z');
 
-    expect($row['cells']['customer.email'])->toBe(['value' => $email, 'display' => $email, 'readOnly' => true]);
+    expect($row['cells']['customer.email'])->toBe(['value' => $email, 'display' => $email, 'updatedAt' => $token, 'readOnly' => true]);
 
     $this->patchJson("/lathe/api/resources/related-cell-orders/{$row['id']}/field/customer.email", ['value' => 'ada@lovelace.dev'])->assertForbidden();
 
@@ -125,7 +126,7 @@ it('loads the customers of a page of rows in one query, without a Customer colum
 
     DB::enableQueryLog();
     $this->getJson('/lathe/api/resources/related-cell-orders?per_page=25')->assertOk();
-    $customers = collect(DB::getQueryLog())->filter(fn (array $query) => str_contains($query['query'], 'from "customers"'));
+    $customers = collect(DB::getQueryLog())->filter(fn (array $query) => preg_match('/from [`"]?customers[`"]?/', $query['query']) === 1);
 
     expect($customers)->toHaveCount(1);
 });

@@ -169,7 +169,7 @@ it('requires a Filename of 1 to 255 characters and a Type of csv or xlsx', funct
 });
 
 it('default_export_downloads_in_the_browser', function () {
-    $customer = Order::findOrFail(1)->customer->name;
+    $customer = Order::findOrFail(1)->customer;
 
     $response = $this->postJson('/lathe/api/resources/orders/action', exportBody(['mode' => 'ids', 'ids' => [1, 2, 3]], ['filename' => 'orders', 'type' => 'csv']))
         ->assertOk()
@@ -184,8 +184,8 @@ it('default_export_downloads_in_the_browser', function () {
     $rows = downloadedRows($this, $response->json('result.effect.url'));
 
     expect($rows)->toHaveCount(4)
-        ->and($rows[0])->toBe(['Number', 'Customer', 'Status', 'Total', 'Placed'])
-        ->and($rows[1])->toBe(['ORD-1', $customer, 'paid', '1234.50', '2026-03-08 23:30:00'])
+        ->and($rows[0])->toBe(['Number', 'Customer', 'Customer email', 'Status', 'Total', 'Placed'])
+        ->and($rows[1])->toBe(['ORD-1', $customer?->name, $customer?->email, 'paid', '1234.50', '2026-03-08 23:30:00'])
         ->and(Lathe::actionEventModel()::count())->toBe(0);
 })->group('regression');
 
@@ -278,7 +278,7 @@ it('prints a date in the actor timezone', function () {
 
     $response = $this->postJson('/lathe/api/resources/orders/action', exportBody(['mode' => 'ids', 'ids' => [1]]))->assertOk();
 
-    expect(downloadedRows($this, $response->json('result.effect.url'))[1][4])->toBe('2026-03-09 13:30:00');
+    expect(downloadedRows($this, $response->json('result.effect.url'))[1][5])->toBe('2026-03-09 13:30:00');
 });
 
 it('runs withQuery last, with the modal fields withFields adds', function () {
@@ -342,7 +342,7 @@ it('writes an xlsx file with every value as a text cell, so "=" never starts a f
         ->and($sheet)->toMatch('#<c r="A2"[^>]* t="(s|inlineStr)"#')
         ->and($rows)->toHaveCount(2)
         ->and($rows[1][0])->toBe('=1+1')
-        ->and($rows[1][3])->toBe('1234.50');
+        ->and($rows[1][4])->toBe('1234.50');
 });
 
 it('queues on the connection, queue, tries, timeout and chunk size queueable sets', function () {

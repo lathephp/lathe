@@ -27,12 +27,13 @@ it('sends the code columns, no choice and every column to a user with no saved c
 
     $table = $this->getJson('/lathe/api/resources/orders')->assertOk()->json('table');
 
-    expect(array_column($table['columns'], 'key'))->toBe(['number', 'customer', 'status', 'total_cents', 'placed_at'])
+    expect(array_column($table['columns'], 'key'))->toBe(['number', 'customer', 'customer.email', 'status', 'total_cents', 'placed_at'])
         ->and(array_filter($table['columns'], fn (array $column) => array_key_exists('pinned', $column)))->toBe([])
         ->and($table['columnChoice'])->toBeNull()
         ->and($table['allColumns'])->toBe([
             ['key' => 'number', 'label' => 'Number'],
             ['key' => 'customer', 'label' => 'Customer'],
+            ['key' => 'customer.email', 'label' => 'Customer email'],
             ['key' => 'status', 'label' => 'Status'],
             ['key' => 'total_cents', 'label' => 'Total'],
             ['key' => 'placed_at', 'label' => 'Placed'],
@@ -42,19 +43,19 @@ it('sends the code columns, no choice and every column to a user with no saved c
 it('hides and pins columns for the user who saved them only', function () {
     columnsAs('admin@lathephp.com');
 
-    $this->putJson(COLUMNS_URL, ['order' => ['number', 'customer', 'status', 'total_cents', 'placed_at'], 'hidden' => ['customer'], 'pinned' => ['total_cents']])
+    $this->putJson(COLUMNS_URL, ['order' => ['number', 'customer', 'customer.email', 'status', 'total_cents', 'placed_at'], 'hidden' => ['customer'], 'pinned' => ['total_cents']])
         ->assertOk()
-        ->assertExactJson(['order' => ['number', 'customer', 'status', 'total_cents', 'placed_at'], 'hidden' => ['customer'], 'pinned' => ['total_cents']]);
+        ->assertExactJson(['order' => ['number', 'customer', 'customer.email', 'status', 'total_cents', 'placed_at'], 'hidden' => ['customer'], 'pinned' => ['total_cents']]);
 
     $admin = $this->getJson('/lathe/api/resources/orders')->assertOk()->json('table');
 
-    expect(array_column($admin['columns'], 'pinned', 'key'))->toBe(['number' => false, 'status' => false, 'total_cents' => true, 'placed_at' => false])
-        ->and($admin['columnChoice'])->toBe(['order' => ['number', 'customer', 'status', 'total_cents', 'placed_at'], 'hidden' => ['customer'], 'pinned' => ['total_cents']]);
+    expect(array_column($admin['columns'], 'pinned', 'key'))->toBe(['number' => false, 'customer.email' => false, 'status' => false, 'total_cents' => true, 'placed_at' => false])
+        ->and($admin['columnChoice'])->toBe(['order' => ['number', 'customer', 'customer.email', 'status', 'total_cents', 'placed_at'], 'hidden' => ['customer'], 'pinned' => ['total_cents']]);
 
     columnsAs('editor@lathephp.com');
     $editor = $this->getJson('/lathe/api/resources/orders')->assertOk()->json('table');
 
-    expect(array_column($editor['columns'], 'key'))->toBe(['number', 'customer', 'status', 'total_cents', 'placed_at'])
+    expect(array_column($editor['columns'], 'key'))->toBe(['number', 'customer', 'customer.email', 'status', 'total_cents', 'placed_at'])
         ->and($editor['columnChoice'])->toBeNull();
 });
 
@@ -63,9 +64,9 @@ it('cleans the saved choice of unknown keys and duplicates', function () {
 
     $this->putJson(COLUMNS_URL, ['order' => ['number', 'placed_at', 'nope', 'placed_at'], 'hidden' => ['status', 'status'], 'pinned' => ['nope']])
         ->assertOk()
-        ->assertExactJson(['order' => ['number', 'placed_at', 'customer', 'status', 'total_cents'], 'hidden' => ['status'], 'pinned' => []]);
+        ->assertExactJson(['order' => ['number', 'placed_at', 'customer', 'customer.email', 'status', 'total_cents'], 'hidden' => ['status'], 'pinned' => []]);
 
-    expect(array_column($this->getJson('/lathe/api/resources/orders')->json('table.columns'), 'key'))->toBe(['number', 'placed_at', 'customer', 'total_cents']);
+    expect(array_column($this->getJson('/lathe/api/resources/orders')->json('table.columns'), 'key'))->toBe(['number', 'placed_at', 'customer', 'customer.email', 'total_cents']);
 });
 
 it('refuses a malformed choice', function (array $body) {
@@ -88,7 +89,7 @@ it('resets to the code order', function () {
 
     $table = $this->getJson('/lathe/api/resources/orders')->assertOk()->json('table');
 
-    expect(array_column($table['columns'], 'key'))->toBe(['number', 'customer', 'status', 'total_cents', 'placed_at'])
+    expect(array_column($table['columns'], 'key'))->toBe(['number', 'customer', 'customer.email', 'status', 'total_cents', 'placed_at'])
         ->and($table['columnChoice'])->toBeNull()
         ->and(UserPreference::count())->toBe(0);
 });
@@ -106,7 +107,7 @@ it('writes only the signed-in user\'s row', function () {
         [(string) $admin->getKey(), 'columns:orders'],
         [(string) $editor->getKey(), 'columns:orders'],
     ])
-        ->and(keysSorted(UserPreference::where('user_id', (string) $admin->getKey())->sole()->value))->toBe(['hidden' => ['customer'], 'order' => ['number', 'customer', 'status', 'total_cents', 'placed_at'], 'pinned' => []]);
+        ->and(keysSorted(UserPreference::where('user_id', (string) $admin->getKey())->sole()->value))->toBe(['hidden' => ['customer'], 'order' => ['number', 'customer', 'customer.email', 'status', 'total_cents', 'placed_at'], 'pinned' => []]);
 
     $this->deleteJson(COLUMNS_URL)->assertNoContent();
 

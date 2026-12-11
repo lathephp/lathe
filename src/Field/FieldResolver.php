@@ -51,10 +51,13 @@ class FieldResolver
         $related = $model->getRelationValue($relation);
         $class = $related instanceof Model ? $resources->forModel($related::class) : null;
 
-        if (! $related instanceof Model || $class === null || ! app(ResourceAuthorization::class)->allows($request?->user(), $class, 'update', $related)) {
+        if (! $related instanceof Model || $class === null) {
             return ['readOnly' => true];
         }
 
-        return $resources->definition($class)->usesTrafficCop() ? ['updatedAt' => TrafficCop::token($related)] : [];
+        return [
+            ...($resources->definition($class)->usesTrafficCop() ? ['updatedAt' => TrafficCop::token($related)] : []),
+            ...(app(ResourceAuthorization::class)->allows($request?->user(), $class, 'update', $related) ? [] : ['readOnly' => true]),
+        ];
     }
 }
