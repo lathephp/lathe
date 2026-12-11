@@ -56,14 +56,15 @@ it('counts the items of a page in its own query, not one per row', function () {
     expect($queries(50))->toBe($queries(25));
 });
 
-it('cuts a long product name at 20 characters with its whole name in the tooltip', function () {
+// The list's table cuts it and tips it whole, and a phone card, which has room, shows it all.
+it('sends a long product name whole with the limit its list cuts it at', function () {
     $product = Product::query()->firstOrFail();
     $product->forceFill(['name' => 'Mechanical keyboard with brown switches'])->save();
 
-    expect(nameCell($product))->toMatchArray([
+    expect(nameCell($product))->toBe([
         'value' => 'Mechanical keyboard with brown switches',
-        'display' => 'Mechanical keyboard …',
-        'tooltip' => 'Mechanical keyboard with brown switches',
+        'display' => 'Mechanical keyboard with brown switches',
+        'limit' => 20,
     ]);
 });
 

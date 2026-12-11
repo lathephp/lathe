@@ -22,12 +22,12 @@ const row = {
   abilities: { view: true },
 };
 
-function renderOrders(phoneCard: Record<string, string | null>, tone?: string) {
+function renderOrders(phoneCard: Record<string, string | null>, tone?: string, cells: Record<string, unknown> = {}) {
   return renderPage(
     'Resources/Index',
     {
       resource: { uriKey: 'orders', label: 'Orders', singularLabel: 'Order', perPageOptions: [25], searchable: false, softDeletes: false, abilities: { create: false }, definition },
-      table: { columns, sortKeys: [], rows: [tone === undefined ? row : { ...row, tone }], rowKey: 'id', phoneCard },
+      table: { columns, sortKeys: [], rows: [{ ...row, cells: { ...row.cells, ...cells }, ...(tone === undefined ? {} : { tone }) }], rowKey: 'id', phoneCard },
       state: { page: 1, perPage: 25, hasMorePages: false, sort: '' },
       filters: { available: [{ key: 'status', name: 'Status', component: 'select-filter', options: [{ label: 'Paid', value: 'paid' }], remote: false, immediate: false, placement: 'panel', default: null }], applied: {} },
       count: { value: 2552, exact: true, capped: false, estimated: false },
@@ -37,6 +37,12 @@ function renderOrders(phoneCard: Record<string, string | null>, tone?: string) {
 }
 
 describe('phone cards', () => {
+  it('shows a title the list cuts whole, since the card has room and no tooltip', () => {
+    renderOrders({ title: 'name', badge: 'status', value: 'total_cents', meta: 'customer' }, undefined, { name: { value: 'Mechanical keyboard with brown switches', display: 'Mechanical keyboard with brown switches', limit: 20 } });
+
+    expect(document.querySelector('[data-lathe-cards] b')?.textContent).toBe('Mechanical keyboard with brown switches');
+  });
+
   it("gives a card its row's tone, as the table row has it", () => {
     renderOrders({ title: null, badge: 'status', value: 'total_cents', meta: 'customer' }, 'warning');
 

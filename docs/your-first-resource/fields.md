@@ -174,7 +174,7 @@ Field::currency('Total', 'total_cents')->tooltip(fn (Order $order) => trans_choi
 
 Load what the closure reads with the rows, so the list does not run a query per row: `withCount(['items'])` on the definition counts each row's items in the list's rows query, as `items_count`.
 
-`limit()` cuts a list cell's text after that many characters and adds "…"; the tooltip then shows the whole text. A text of that length or shorter is left whole, with no tooltip. The record's page, its forms, the inline editor and an export show the whole text:
+`limit()` cuts a list cell's text after that many characters and adds "…"; the tooltip then shows the whole text. A text of that length or shorter is left whole, with no tooltip. A phone card shows the whole text on up to two lines, since it has the room. The record's page, its forms, the inline editor and an export show the whole text:
 
 ```php
 Field::text('Name')->limit(20); // "Mechanical keyboard …"

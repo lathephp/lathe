@@ -13,11 +13,14 @@ const CellTip = lazyNamed(() => import('./CellTip').then((module) => module.Cell
  * column wraps onto at most 5 lines; any other shows one line with an ellipsis.
  * An unknown key renders the display string.
  */
-export function TableCell({ column, cell }: { column: { component: string; wrapping?: boolean }; cell: Cell }) {
+export function TableCell({ column, cell: sent, whole = false }: { column: { component: string; wrapping?: boolean }; cell: Cell; whole?: boolean }) {
   // The index sends each column as the field's full payload, so the cast only adds what the type left out.
   const field = column as FieldSchema;
   const wrapping = column.wrapping === true;
-  const tip = cell.tooltip !== undefined && (
+  // The server sends a limit only with a text past it: cut by characters, as the server counts
+  // them, and tipped whole. A phone card draws it whole, since it has the room and no tooltip.
+  const cell = whole || sent.limit === undefined ? sent : { ...sent, display: `${Array.from(sent.display).slice(0, sent.limit).join('')}…`, tooltip: sent.tooltip ?? sent.display };
+  const tip = cell.tooltip !== undefined && !whole && (
     <Suspense fallback={null}>
       <CellTip text={cell.tooltip} />
     </Suspense>

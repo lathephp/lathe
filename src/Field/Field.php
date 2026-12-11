@@ -325,7 +325,7 @@ class Field implements JsonSerializable
     }
 
     /**
-     * Cuts a list cell's text after this many characters with "…"; the tooltip shows it whole.
+     * Cuts a list table cell's text after this many characters with "…"; the tooltip shows it whole.
      * The record's page and its forms show the whole text.
      */
     public function limit(int $characters): static
@@ -336,18 +336,19 @@ class Field implements JsonSerializable
     }
 
     /**
-     * The cell of one record on a list: cell() cut at the limit, with its tooltip.
+     * The cell of one record on a list: cell(), with the limit it is cut at and its tooltip.
      *
-     * @return array{value: mixed, display: string, tooltip?: string}
+     * @return array{value: mixed, display: string, limit?: int, tooltip?: string}
      */
     public function indexCell(Model $model): array
     {
         $cell = $this->cell($model);
         $tooltip = $this->tooltip instanceof Closure ? $this->evaluate($this->tooltip, ['record' => $model, 'value' => $cell['value']], [$model]) : $this->tooltip;
 
+        // A text past the limit goes whole with the limit: the list's table cuts it and tips it
+        // whole, and a phone card, which has the room, shows it all.
         if ($this->limit !== null && mb_strlen($cell['display']) > $this->limit) {
-            $tooltip ??= $cell['display'];
-            $cell['display'] = mb_substr($cell['display'], 0, $this->limit).'…';
+            $cell['limit'] = $this->limit;
         }
 
         // An empty text, false or null gives no tooltip, so the cell draws no empty bubble.

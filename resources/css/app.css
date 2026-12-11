@@ -687,8 +687,9 @@
     @apply flex items-center justify-between gap-2;
   }
 
+  /* A title wraps onto two lines at most: a card has the room for a name a table cell cuts. */
   .lathe-cards b {
-    @apply truncate text-[15px] leading-5 font-semibold text-foreground;
+    @apply line-clamp-2 min-w-0 text-[15px] leading-5 font-semibold text-foreground;
   }
 
   .lathe-cards a > span:last-child {

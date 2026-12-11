@@ -90,4 +90,28 @@ describe('cell tooltips', () => {
     expect(screen.getByRole('tooltip', { hidden: true }).hidden).toBe(true);
     expect(tick.checked).toBe(true);
   });
+
+  it('cuts a cell past its limit after that many characters and tips it whole', async () => {
+    const { columns, rows } = indexTable('orders');
+    const first = rows[0] as (typeof rows)[number];
+    const cells = first.cells as Record<string, { value: unknown; display: string; tooltip?: string; limit?: number }>;
+    const number = cells.number as { value: unknown; display: string };
+    cells.number = { ...number, display: 'Mechanical keyboard with brown switches', limit: 20 };
+    renderPage(
+      'Resources/Index',
+      {
+        resource: { uriKey: 'orders', label: 'Orders', singularLabel: 'Order', perPageOptions: [25], searchable: false, abilities: { create: false }, definition },
+        table: { columns, sortKeys: [], rows: [first], rowKey: 'id' },
+        state: { page: 1, perPage: 25, hasMorePages: false, sort: '' },
+        count: { value: 1, exact: true, capped: false, estimated: false },
+      },
+      { url: '/lathe/resources/orders' },
+    );
+
+    const cell = screen.getByText('Mechanical keyboard …').closest('td') as HTMLElement;
+    await waitFor(() => {
+      expect(cell.getAttribute('aria-describedby')).not.toBeNull();
+    });
+    expect(document.getElementById(cell.getAttribute('aria-describedby') as string)?.textContent).toBe('Mechanical keyboard with brown switches');
+  });
 });

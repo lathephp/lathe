@@ -20,7 +20,7 @@ export function PhoneCards({ resource, table, onOpen }: Pick<IndexProps, 'resour
     const cell = key === null ? undefined : row.cells[key];
     const column = table.columns.find((candidate) => candidate.key === key);
 
-    return cell === undefined ? null : column === undefined ? cell.display : <TableCell column={column} cell={cell} />;
+    return cell === undefined ? null : column === undefined ? cell.display : <TableCell column={column} cell={cell} whole />;
   }
 
   return (
