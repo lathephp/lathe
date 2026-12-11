@@ -40,6 +40,8 @@ export interface FieldSchema {
 export interface Cell {
   value: unknown;
   display: string;
+  /** A dateTime cell's moment as wall time Y-m-d\TH:i in the user's zone, null when empty. */
+  localValue?: string | null;
   /** The record's own options, when the field's options closure takes the record. */
   options?: { value: string; label: string }[];
   /** A list cell's tooltip, from the field's tooltip(). */

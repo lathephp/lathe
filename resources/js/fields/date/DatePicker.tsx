@@ -3,6 +3,7 @@ import { Calendar } from '@lathephp/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@lathephp/ui/popover';
 import { useState, type ReactElement } from 'react';
 import { pad } from './parse';
+import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/input';
 
 interface DatePickerProps {
@@ -18,6 +19,8 @@ interface DatePickerProps {
   onPick: (day: string) => void;
   /** Takes a typed time as HH:mm. */
   onTime: (time: string) => void;
+  /** Adds a Clear button under the calendar; a field that cannot be empty leaves it out. */
+  onClear?: () => void;
 }
 
 const clock = /^([01]?\d|2[0-3]):([0-5]\d)$/;
@@ -30,7 +33,7 @@ function day(text: string): Date {
 }
 
 /** The calendar of a date field in a popover, with an HH:mm input under it for a date-time. */
-export function DatePicker({ open, onOpenChange, trigger, value, time, min, max, onPick, onTime }: DatePickerProps) {
+export function DatePicker({ open, onOpenChange, trigger, value, time, min, max, onPick, onTime, onClear }: DatePickerProps) {
   const { __ } = useTranslation();
   const [draft, setDraft] = useState<string | null>(null);
   const selected = value === '' ? undefined : day(value);
@@ -59,6 +62,11 @@ export function DatePicker({ open, onOpenChange, trigger, value, time, min, max,
             onPick(`${String(picked.getFullYear())}-${pad(picked.getMonth() + 1)}-${pad(picked.getDate())}`);
           }}
         />
+        {onClear && (
+          <Button variant="ghost" size="sm" className="mt-2 w-full" onClick={onClear}>
+            {__('Clear')}
+          </Button>
+        )}
         {time && (
           <Input
             type="text"

@@ -1,4 +1,6 @@
 import { Suspense, useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { DatePicker } from '../fields/date/lazy';
+import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/input';
 import { SelectMenu } from '../components/ui/SelectMenu';
 import { SelectBadge, styled } from '../fields/choice/SelectFields';
@@ -163,6 +165,48 @@ export function InlineEditor({ uriKey, rowId, column, cell, describedBy, invalid
           )}
         </Suspense>
       </div>
+    );
+  }
+
+  if (column.component === 'date-field' || column.component === 'date-time-field') {
+    const dated = column.component === 'date-time-field';
+    // A dateTime picks from the day in the user's zone, which the UTC value may not share.
+    const current = dated ? (cell.localValue ?? '') : stringValue(cell.value);
+    // The record keeps its own time of day; an empty one starts at midnight.
+    const clock = current.slice(11, 16) || '00:00';
+    const trigger = (
+      <Button variant="ghost" size="sm" aria-label={column.label} aria-describedby={describedBy} className="w-full justify-start truncate">
+        {cell.display}
+      </Button>
+    );
+
+    return (
+      <Suspense fallback={trigger}>
+        <DatePicker
+          open
+          onOpenChange={(open) => {
+            if (!open) {
+              onClose();
+            }
+          }}
+          trigger={trigger}
+          value={current}
+          time={false}
+          onPick={(day) => {
+            onCommit(dated ? `${day}T${clock}` : day);
+            onClose();
+          }}
+          onTime={() => undefined}
+          onClear={
+            column.nullable
+              ? () => {
+                  onCommit(null);
+                  onClose();
+                }
+              : undefined
+          }
+        />
+      </Suspense>
     );
   }
 
