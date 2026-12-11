@@ -76,6 +76,8 @@ describe('editIn modal on the list', () => {
     expect(document.activeElement).toBe(email);
     expect(screen.getByRole('dialog')).toBe(dialog);
     expect(reload).not.toHaveBeenCalled();
+    // The overlay's summary says it: a toast would only cover the overlay's footer.
+    expect(__panel.toasts.get().map((toast) => toast.message)).not.toContain('Please fix the highlighted fields.');
   });
 
   it('asks the conflict question on a 409', async () => {

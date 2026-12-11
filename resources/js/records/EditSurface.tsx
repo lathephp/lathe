@@ -112,8 +112,9 @@ function EditForm({ uriKey, singularLabel, id, form, dirtyRef, onCancel, onClose
   const { auth } = useLathe();
   const formRef = useRef<HTMLFormElement>(null);
   const idPrefix = `edit-${uriKey}`;
-  // drafts: false, so the overlay neither restores nor clears a draft of the page's own form.
-  const record = useRecordForm({ resource: { uriKey, label: singularLabel, singularLabel, abilities: { create: false } }, mode: 'update', id, form, drafts: false }, () => {
+  // drafts: false, so the overlay neither restores nor clears a draft of the page's own form; its
+  // error summary says a 422, so no toast covers its footer.
+  const record = useRecordForm({ resource: { uriKey, label: singularLabel, singularLabel, abilities: { create: false } }, mode: 'update', id, form, drafts: false, invalidToast: false }, () => {
     // The URL stays: the save's redirect is not followed, and the page behind reloads in place.
     onClose();
     toast.success(__(':resource updated.', { resource: singularLabel }));

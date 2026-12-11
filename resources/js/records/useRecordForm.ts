@@ -116,10 +116,20 @@ export function firstErrors(data: unknown): Record<string, string> {
  * A create under a `via` sends it back, so the server forces the parent it names.
  * A form in a modal passes `drafts: false`: the draft key is the page's, and the modal
  * must neither restore nor clear the draft of the form behind it. `user` is the page's signed-in
- * email: a draft another user typed never opens.
+ * email: a draft another user typed never opens. A form whose own summary lists a 422's fields
+ * passes `invalidToast: false`, so no toast repeats it over the form's buttons.
  */
 export function useRecordForm(
-  { resource, mode, id, form, via = null, drafts = true, user = null }: Pick<FormProps, 'resource' | 'mode' | 'id' | 'form'> & { via?: string | null; drafts?: boolean; user?: string | null },
+  {
+    resource,
+    mode,
+    id,
+    form,
+    via = null,
+    drafts = true,
+    user = null,
+    invalidToast = true,
+  }: Pick<FormProps, 'resource' | 'mode' | 'id' | 'form'> & { via?: string | null; drafts?: boolean; user?: string | null; invalidToast?: boolean },
   onDone: (redirect: string, id: string | number) => void,
 ) {
   const { __ } = useTranslation();
@@ -246,7 +256,10 @@ export function useRecordForm(
         } else if (error instanceof ApiError && error.status === 422) {
           setErrors(firstErrors(error.data));
           setFailures((count) => count + 1);
-          toast.error(__('Please fix the highlighted fields.'));
+
+          if (invalidToast) {
+            toast.error(__('Please fix the highlighted fields.'));
+          }
         } else {
           toast.error(__('Something went wrong. Please try again.'), {
             action: {
