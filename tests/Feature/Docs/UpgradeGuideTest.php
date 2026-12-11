@@ -382,6 +382,26 @@ it('names in the 1.0.0-beta.14 section every English string added or removed sin
         ->and(array_values(array_diff($changed, $named[1])))->toBe([]);
 })->group('frontend');
 
+it('names in the 1.0.0-beta.18 section every English string added or removed since 1.0.0-beta.17', function () {
+    $root = dirname(__DIR__, 3);
+    $keys = fn (string $json) => array_map('strval', array_keys((array) json_decode($json, true)));
+    $at = fn (string $tag) => Process::path($root)->run(['git', 'show', "{$tag}:lang/en.json"]);
+
+    if (! $at('v1.0.0-beta.17')->successful()) {
+        test()->markTestSkipped('This clone has no 1.0.0-beta.17 tag to compare with.');
+    }
+
+    $released = $at('v1.0.0-beta.18');
+    $before = $keys($at('v1.0.0-beta.17')->output());
+    $after = $keys($released->successful() ? $released->output() : File::get("{$root}/lang/en.json"));
+    $section = explode('## [1.0.0-beta.17]', explode('## [1.0.0-beta.18]', File::get("{$root}/CHANGELOG.md"), 2)[1] ?? '', 2)[0];
+    preg_match_all('/`([^`]+)`/u', (string) preg_replace('/^ *```.*?^ *```$/ms', '', $section), $named);
+    $changed = [...array_diff($before, $after), ...array_diff($after, $before)];
+
+    expect($changed)->not->toBeEmpty()
+        ->and(array_values(array_diff($changed, $named[1])))->toBe([]);
+})->group('frontend');
+
 it('opens with the list, action and form APIs of 1.0.0-beta.18, then 1.0.0-beta.17 and the dependency update a plugin meets, then the UI round of 1.0.0-beta.16, then tells a 1.0.0-beta.12 app each change of 1.0.0-beta.14 that can break it', function () {
     $guide = File::get(dirname(__DIR__, 3).'/docs/getting-started/upgrade.md');
     $round = explode("\n## ", explode("## From 1.0.0-beta.17 to 1.0.0-beta.18\n", $guide, 2)[1] ?? '', 2)[0];
