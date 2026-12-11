@@ -22,12 +22,12 @@ const row = {
   abilities: { view: true },
 };
 
-function renderOrders(phoneCard: Record<string, string | null>) {
+function renderOrders(phoneCard: Record<string, string | null>, tone?: string) {
   return renderPage(
     'Resources/Index',
     {
       resource: { uriKey: 'orders', label: 'Orders', singularLabel: 'Order', perPageOptions: [25], searchable: false, softDeletes: false, abilities: { create: false }, definition },
-      table: { columns, sortKeys: [], rows: [row], rowKey: 'id', phoneCard },
+      table: { columns, sortKeys: [], rows: [tone === undefined ? row : { ...row, tone }], rowKey: 'id', phoneCard },
       state: { page: 1, perPage: 25, hasMorePages: false, sort: '' },
       filters: { available: [{ key: 'status', name: 'Status', component: 'select-filter', options: [{ label: 'Paid', value: 'paid' }], remote: false, immediate: false, placement: 'panel', default: null }], applied: {} },
       count: { value: 2552, exact: true, capped: false, estimated: false },
@@ -37,6 +37,12 @@ function renderOrders(phoneCard: Record<string, string | null>) {
 }
 
 describe('phone cards', () => {
+  it("gives a card its row's tone, as the table row has it", () => {
+    renderOrders({ title: null, badge: 'status', value: 'total_cents', meta: 'customer' }, 'warning');
+
+    expect(document.querySelector('[data-lathe-cards] li')?.className).toBe('cn-row-tone-warning');
+  });
+
   it('draws each row as a card below 768 px, with its title, badge, value and relation', () => {
     renderOrders({ title: null, badge: 'status', value: 'total_cents', meta: 'customer' });
     const cards = document.querySelector<HTMLElement>('[data-lathe-cards]');

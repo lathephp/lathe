@@ -25,7 +25,7 @@ it('tints a row through the property the table row reads', function (string $sty
     expect($rules)->toHaveCount(4);
 
     foreach ($rules as [, $tone, $body]) {
-        expect($body)->toContain('--lathe-row-tone')->not->toMatch('/(^|\s)bg-|background/');
+        expect($body)->toContain('--lathe-row-tone:')->toContain('--lathe-row-tone-edge:')->not->toMatch('/(^|\s)bg-|background/');
     }
 
     expect($app)->toMatch('/\[data-lathe-table\] tbody tr \{\s*@apply bg-\[var\(--lathe-row-tone,var\(--card\)\)\];/');
@@ -36,4 +36,15 @@ it('greys the related record link of a muted row', function () {
     $app = (string) file_get_contents(dirname(__DIR__, 3).'/resources/css/app.css');
 
     expect($app)->toMatch('/\[data-lathe-table\] \.cn-row-tone-muted a\[data-related\] \{\s*@apply text-muted-foreground!;/');
+});
+
+// A tinted tone marks its row's start edge too, so it still shows on a ticked or striped row,
+// and a phone card takes the same ground and edge as its row.
+it('draws the tone edge on the first cell and the tone on a phone card', function () {
+    $app = (string) file_get_contents(dirname(__DIR__, 3).'/resources/css/app.css');
+
+    expect($app)->toContain('[data-lathe-table] tbody tr > td:first-child::before')
+        ->toContain('var(--lathe-row-tone-edge')
+        ->toMatch('/\.lathe-cards a \{\s*@apply [^;]*bg-\[var\(--lathe-row-tone,var\(--card\)\)\]/')
+        ->toContain('.lathe-cards .cn-row-tone-muted');
 });

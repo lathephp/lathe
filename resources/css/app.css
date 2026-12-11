@@ -674,8 +674,13 @@
     @apply flex flex-col gap-2 px-3 pb-3;
   }
 
+  /* A card takes its row's tone: the ground and start edge of a tinted one, the grey text of a muted one. */
   .lathe-cards a {
-    @apply flex flex-col gap-1.5 rounded-(--lathe-card-radius) border border-border bg-card px-3.5 py-3 text-sm text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-focus;
+    @apply relative flex flex-col gap-1.5 overflow-hidden rounded-(--lathe-card-radius) border border-border bg-[var(--lathe-row-tone,var(--card))] px-3.5 py-3 text-sm text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-focus;
+  }
+
+  .lathe-cards a::before {
+    @apply absolute inset-y-0 start-0 w-[3px] bg-[var(--lathe-row-tone-edge,transparent)] content-[''];
   }
 
   .lathe-cards a > span:first-child {
@@ -688,6 +693,10 @@
 
   .lathe-cards a > span:last-child {
     @apply text-[15px] leading-5 font-medium text-foreground tabular-nums;
+  }
+
+  .lathe-cards .cn-row-tone-muted :is(b, a > span:last-child) {
+    @apply text-muted-foreground;
   }
 
   /* The views rail: 220 px on the page ground at the card's left, one view per 32 px row, its count at
@@ -926,6 +935,12 @@
   /* The totals close the table on the muted ground, their figures in weight 600. */
   [data-lathe-table] tfoot tr {
     @apply bg-muted text-[13px] font-semibold tabular-nums;
+  }
+
+  /* A tinted row's tone marks its start edge in the tone's solid colour, so the tone still shows
+     on a ticked or striped row; the first cell is sticky, so the mark stays with it. */
+  [data-lathe-table] tbody tr > td:first-child::before {
+    @apply absolute inset-y-0 start-0 w-[3px] bg-[var(--lathe-row-tone-edge,transparent)] content-[''];
   }
 
   /* A ticked row takes the selection tint. */

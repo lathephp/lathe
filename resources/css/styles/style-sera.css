@@ -1413,21 +1413,22 @@
      so a badge of the same tone still shows on it and the text keeps its contrast in light and
      dark, and opaque, so the pinned cells cover what scrolls under them; muted greys the text.
      The tint goes in --lathe-row-tone, which the table row's background reads: a background set
-     here, in the base layer, would lose to the row's own in the components layer. */
+     here, in the base layer, would lose to the row's own in the components layer. A tinted tone
+     also names its solid colour in --lathe-row-tone-edge, which marks the row's start edge. */
   .cn-row-tone-success {
-    @apply [--lathe-row-tone:color-mix(in_oklab,var(--success-subtle)_50%,var(--card))];
+    @apply [--lathe-row-tone:color-mix(in_oklab,var(--success-subtle)_50%,var(--card))] [--lathe-row-tone-edge:var(--success)];
   }
 
   .cn-row-tone-warning {
-    @apply [--lathe-row-tone:color-mix(in_oklab,var(--warning-subtle)_50%,var(--card))];
+    @apply [--lathe-row-tone:color-mix(in_oklab,var(--warning-subtle)_50%,var(--card))] [--lathe-row-tone-edge:var(--warning)];
   }
 
   .cn-row-tone-danger {
-    @apply [--lathe-row-tone:color-mix(in_oklab,var(--destructive-subtle)_50%,var(--card))];
+    @apply [--lathe-row-tone:color-mix(in_oklab,var(--destructive-subtle)_50%,var(--card))] [--lathe-row-tone-edge:var(--destructive)];
   }
 
   .cn-row-tone-info {
-    @apply [--lathe-row-tone:color-mix(in_oklab,var(--info-subtle)_50%,var(--card))];
+    @apply [--lathe-row-tone:color-mix(in_oklab,var(--info-subtle)_50%,var(--card))] [--lathe-row-tone-edge:var(--info)];
   }
 
   .cn-row-tone-muted {

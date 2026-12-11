@@ -26,7 +26,7 @@ export function PhoneCards({ resource, table, onOpen }: Pick<IndexProps, 'resour
   return (
     <ul data-lathe-cards="" className="lathe-cards md:hidden">
       {table.rows.map((row) => (
-        <li key={row.id}>
+        <li key={row.id} className={row.tone === undefined ? undefined : `cn-row-tone-${row.tone}`}>
           <Link
             href={`${basePath}/resources/${resource.uriKey}/${String(row.id)}`}
             data-id={row.id}
