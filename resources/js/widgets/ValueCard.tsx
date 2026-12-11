@@ -92,6 +92,7 @@ export function ValueCard({ widget, value }: WidgetRendererProps) {
         )}
         {result.previous === 0 && change === null && <span className="text-muted-foreground">{__('No earlier data to compare with.')}</span>}
       </div>
+      {typeof result.description === 'string' && <p className="text-xs text-muted-foreground">{result.description}</p>}
     </div>
   );
 }

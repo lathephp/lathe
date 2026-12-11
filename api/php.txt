@@ -4588,6 +4588,7 @@ Lathe\Widgets\Results\ValueResult::?Closure $roundCallback  [protected]
 Lathe\Widgets\Results\ValueResult::?Closure $transformCallback  [protected]
 Lathe\Widgets\Results\ValueResult::?int $roundedBy  [protected]
 Lathe\Widgets\Results\ValueResult::?int $roundedTo  [protected]
+Lathe\Widgets\Results\ValueResult::?string $description
 Lathe\Widgets\Results\ValueResult::?string $prefix
 Lathe\Widgets\Results\ValueResult::?string $previousLabel
 Lathe\Widgets\Results\ValueResult::?string $suffix
@@ -4702,6 +4703,7 @@ Lathe\Widgets\TrendWidget::twelveHourTime(bool $on = true): static
 Lathe\Widgets\ValueWidget::?string $component  [protected]
 Lathe\Widgets\ValueWidget::?string $icon  [protected]
 Lathe\Widgets\ValueWidget::ALL
+Lathe\Widgets\ValueWidget::Closure|string|null $description  [protected]
 Lathe\Widgets\ValueWidget::MTD
 Lathe\Widgets\ValueWidget::QTD
 Lathe\Widgets\ValueWidget::THIS_WEEK
@@ -4712,6 +4714,7 @@ Lathe\Widgets\ValueWidget::average(Lathe\Http\Requests\LatheRequest $request, Il
 Lathe\Widgets\ValueWidget::count(Lathe\Http\Requests\LatheRequest $request, Illuminate\Database\Eloquent\Builder|Illuminate\Database\Eloquent\Model|string $model, Illuminate\Contracts\Database\Query\Expression|string|null $column = NULL, ?string $dateColumn = NULL): Lathe\Widgets\Results\ValueResult  [protected]
 Lathe\Widgets\ValueWidget::defaultRange(string|int $key): static
 Lathe\Widgets\ValueWidget::defaultRangeKey(): string|int|null
+Lathe\Widgets\ValueWidget::description(Closure|string $description): static
 Lathe\Widgets\ValueWidget::descriptor(): array
 Lathe\Widgets\ValueWidget::icon(Lathe\Enums\Icon $icon): static
 Lathe\Widgets\ValueWidget::max(Lathe\Http\Requests\LatheRequest $request, Illuminate\Database\Eloquent\Builder|Illuminate\Database\Eloquent\Model|string $model, Illuminate\Contracts\Database\Query\Expression|string $column, ?string $dateColumn = NULL): Lathe\Widgets\Results\ValueResult  [protected]

@@ -148,3 +148,14 @@ it('applies the list view only to a query over the host model', function () {
 
     expect($widget->applyFilters(LatheRequest::create('/lathe/resources/orders?tab=pending'), Customer::query())->count())->toBe(1);
 });
+
+it('describes the Orders Revenue card by the orders of its range', function () {
+    DB::table('orders')->insert([
+        'customer_id' => 1, 'number' => 'ORD-0999', 'status' => 'paid', 'total_cents' => 700,
+        'placed_at' => now()->subDays(20), 'created_at' => now(), 'updated_at' => now(),
+    ]);
+    $card = fn (int $range) => $this->getJson("/lathe/api/resources/orders/widgets/revenue?range={$range}")->assertOk()->json('value.description');
+
+    expect($card(7))->toBe('From 3 orders')
+        ->and($card(30))->toBe('From 4 orders');
+});

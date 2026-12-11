@@ -4,7 +4,9 @@ namespace Workbench\App\Lathe\Widgets;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 use Lathe\Http\Requests\LatheRequest;
+use Lathe\Widgets\Results\ValueResult;
 use Lathe\Widgets\ValueWidget;
 use Workbench\App\Models\Order;
 
@@ -14,14 +16,34 @@ use Workbench\App\Models\Order;
  */
 class Revenue extends ValueWidget
 {
+    public function __construct()
+    {
+        parent::__construct();
+
+        // The orders the figure adds up, over the same range, tab, search and filters.
+        $this->description(function (ValueResult $result, LatheRequest $request) {
+            $count = (int) $this->count($request, $this->orders($request), null, 'placed_at')->value;
+
+            return 'From '.$count.' '.Str::plural('order', $count);
+        });
+    }
+
     public function calculate(LatheRequest $request): mixed
+    {
+        return $this->sum($request, $this->orders($request), 'total_cents', 'placed_at')
+            ->transform(fn (int|float $cents) => round($cents / 100, 2))
+            ->dollars()
+            ->format('.00');
+    }
+
+    /**
+     * @return Builder<Model>
+     */
+    protected function orders(LatheRequest $request): Builder
     {
         /** @var Builder<Model> $orders */
         $orders = Order::query();
 
-        return $this->sum($request, $this->applyFilters($request, $orders), 'total_cents', 'placed_at')
-            ->transform(fn (int|float $cents) => round($cents / 100, 2))
-            ->dollars()
-            ->format('.00');
+        return $this->applyFilters($request, $orders);
     }
 }

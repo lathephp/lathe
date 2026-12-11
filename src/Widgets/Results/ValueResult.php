@@ -23,6 +23,9 @@ class ValueResult implements JsonSerializable
 
     public bool $lowerIsBetter = false;
 
+    /** The line under the figure, which ValueWidget::description() sets. */
+    public ?string $description = null;
+
     protected ?Closure $transformCallback = null;
 
     /** @var (Closure(int|float): (int|float))|null */
@@ -140,6 +143,7 @@ class ValueResult implements JsonSerializable
             'lowerIsBetter' => $this->lowerIsBetter,
             'precision' => $this->roundedTo,
             'roundingMode' => $this->roundedBy,
+            ...($this->description === null ? [] : ['description' => $this->description]),
         ];
     }
 

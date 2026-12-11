@@ -293,3 +293,17 @@ it('has no previous average for ALL, which compares with nothing', function () {
 
     expect(valueOf(new ValueProbe, ['range' => ValueWidget::ALL])['previous'])->toBeNull();
 });
+
+it('sends the description under the figure, from a string or from the result and the request', function () {
+    valueOrder(now()->subDays(2)->toDateTimeString());
+    valueOrder(now()->subDays(3)->toDateTimeString());
+
+    $described = (new ValueOrders)->description(fn (ValueResult $result, LatheRequest $request) => "{$result->value} orders in {$request->query('range')} days");
+
+    expect(valueOf((new ValueOrders)->description('Paid and pending'), ['range' => 30])['description'])->toBe('Paid and pending')
+        ->and(valueOf($described, ['range' => 30])['description'])->toBe('2 orders in 30 days');
+});
+
+it('sends no description when the card has none', function () {
+    expect(valueOf(new ValueOrders, ['range' => 30]))->not->toHaveKey('description');
+});

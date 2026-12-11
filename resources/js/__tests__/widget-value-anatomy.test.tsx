@@ -28,6 +28,20 @@ function showValue(overrides: Record<string, unknown>) {
 }
 
 describe('a value card', () => {
+  it('reads its description on a line under the figure and the change', () => {
+    const { container } = showValue({ value: 25, previous: 20, change: 25, prefix: '$', description: 'From 3 orders' });
+
+    const line = screen.getByText('From 3 orders');
+    expect(line.tagName).toBe('P');
+    expect((container.firstElementChild as HTMLElement).lastElementChild).toBe(line);
+  });
+
+  it('draws no description line when the result has none', () => {
+    const { container } = showValue({ value: 25, previous: 20, change: 25, prefix: '$' });
+
+    expect((container.firstElementChild as HTMLElement).children).toHaveLength(2);
+  });
+
   it('shows its value in full digits, the change badge and "vs" the previous value', () => {
     showValue({ value: 1948466.99, previous: 1852565.92, change: 5.18, prefix: '$' });
 

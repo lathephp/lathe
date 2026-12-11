@@ -61,6 +61,8 @@ export interface ValueResult extends NumberDisplay {
   allowZeroResult: boolean;
   copyable: boolean;
   lowerIsBetter?: boolean;
+  /** The line under the figure, sent only when the card has one. */
+  description?: string;
 }
 
 export interface ProgressResult extends NumberDisplay {

@@ -3,6 +3,7 @@
 namespace Lathe\Widgets;
 
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -35,6 +36,9 @@ abstract class ValueWidget extends Widget
 
     protected ?string $icon = null;
 
+    /** @var string|(Closure(ValueResult, LatheRequest): ?string)|null */
+    protected string|Closure|null $description = null;
+
     protected string|int|null $defaultRange = null;
 
     /**
@@ -51,6 +55,18 @@ abstract class ValueWidget extends Widget
     public function icon(Icon $icon): static
     {
         $this->icon = $icon->value;
+
+        return $this;
+    }
+
+    /**
+     * A line under the figure. A Closure gets the result and the request, so it can follow the range.
+     *
+     * @param  string|(Closure(ValueResult, LatheRequest): ?string)  $description
+     */
+    public function description(string|Closure $description): static
+    {
+        $this->description = $description;
 
         return $this;
     }
@@ -84,6 +100,10 @@ abstract class ValueWidget extends Widget
 
         if ($value instanceof ValueResult && $this->roundingSet) {
             $value->rounded($this->roundNumber(...), $this->roundingPrecision, $this->roundingMode);
+        }
+
+        if ($value instanceof ValueResult && $this->description !== null) {
+            $value->description = $this->description instanceof Closure ? ($this->description)($value, $request) : $this->description;
         }
 
         return $value;
