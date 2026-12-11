@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { ApiError, request, useLathe, useTranslation } from '@lathephp/core';
+import { X } from 'lucide-react';
 import { lazy, Suspense, useEffect, useId, useState } from 'react';
 import type { ActionList } from '../actions/types';
 import { DetailField } from '../fields/registry';
@@ -155,8 +156,10 @@ export function PreviewPanel({ resource, table, id, row, onClose }: PreviewPanel
           <Link href={recordPath} className={buttonClass('outline', 'sm')}>
             {__('Open full page')}
           </Link>
-          <Button variant="ghost" size="sm" onClick={onClose}>
-            {__('Close')}
+          {/* An X below 768 px, so the buttons leave the title its width. */}
+          <Button variant="ghost" size="sm" aria-label={__('Close')} onClick={onClose}>
+            <X aria-hidden="true" className="md:hidden" />
+            <span className="max-md:hidden">{__('Close')}</span>
           </Button>
         </div>
       </header>

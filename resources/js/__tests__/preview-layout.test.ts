@@ -64,4 +64,12 @@ describe('the preview panel layout', () => {
   it('fills the screen below 768 px', () => {
     expect(rule(media('width < 48rem', '.lathe-preview'), '.lathe-preview')).toEqual(expect.arrayContaining(['inset-0', 'w-auto']));
   });
+
+  // At 390 px in sera a browser measured "ORD-7917..." cut by the uppercase, tracked Open full page and Close beside it.
+  it('gives the title a row of its own below 768 px, with the buttons under it', () => {
+    const phone = media('width < 48rem', '.lathe-preview-header');
+
+    expect(rule(phone, '.lathe-preview-header')).toContain('flex-wrap');
+    expect(rule(phone, '.lathe-preview-header > :first-child')).toContain('basis-full');
+  });
 });

@@ -75,6 +75,11 @@ describe('the preview panel', () => {
     expect(within(aside).queryByRole('table')).toBeNull();
     expect(within(aside).getByRole('link', { name: 'Open full page' }).getAttribute('href')).toBe('/lathe/resources/orders/1');
     expect(within(aside).getByRole('link', { name: 'Edit' }).getAttribute('href')).toBe('/lathe/resources/orders/1/edit');
+    // Below 768 px Close is an X, named by its label, so the title keeps the width.
+    const close = within(aside).getByRole('button', { name: 'Close' });
+    expect(close.getAttribute('aria-label')).toBe('Close');
+    expect(close.querySelector('svg')?.getAttribute('class')?.split(' ')).toContain('md:hidden');
+    expect(within(close).getByText('Close').className.split(' ')).toContain('max-md:hidden');
 
     fireEvent.click(await within(aside).findByRole('button', { name: /Actions/ }));
     // The menu draws on the body, outside the panel that scrolls.
