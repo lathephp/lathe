@@ -5,6 +5,7 @@ namespace Workbench\App\Lathe\Widgets;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
+use Lathe\Enums\Icon;
 use Lathe\Http\Requests\LatheRequest;
 use Lathe\Widgets\Results\ValueResult;
 use Lathe\Widgets\ValueWidget;
@@ -19,6 +20,8 @@ class Revenue extends ValueWidget
     public function __construct()
     {
         parent::__construct();
+
+        $this->icon(Icon::DollarSign);
 
         // The orders the figure adds up, over the same range, tab, search and filters.
         $this->description(function (ValueResult $result, LatheRequest $request) {

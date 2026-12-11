@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { cellClass } from '../widgets/layout';
 import type { WidgetDescriptor } from '../widgets/types';
@@ -34,6 +34,16 @@ describe('a value card', () => {
     const line = screen.getByText('From 3 orders');
     expect(line.tagName).toBe('P');
     expect((container.firstElementChild as HTMLElement).lastElementChild).toBe(line);
+  });
+
+  it('keeps its icon beside the figure when it carries a description', async () => {
+    const { container } = render(<ValueCard widget={{ ...widget, icon: 'dollar-sign' }} value={{ value: 25, previous: 20, change: 25, previousLabel: null, prefix: '$', suffix: null, suffixInflection: true, format: null, allowZeroResult: false, copyable: false, lowerIsBetter: false, description: 'From 3 orders' }} />);
+
+    await waitFor(() => {
+      expect(container.querySelector('svg.lucide-dollar-sign')).not.toBeNull();
+    });
+    expect(screen.getByText('$25').closest('div')?.querySelector('svg.lucide-dollar-sign')).not.toBeNull();
+    expect(screen.getByText('From 3 orders')).toBeTruthy();
   });
 
   it('draws no description line when the result has none', () => {

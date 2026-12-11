@@ -159,3 +159,9 @@ it('describes the Orders Revenue card by the orders of its range', function () {
     expect($card(7))->toBe('From 3 orders')
         ->and($card(30))->toBe('From 4 orders');
 });
+
+it('draws the Orders Revenue card with its icon', function () {
+    $descriptor = collect($this->getJson('/lathe/api/resources/orders/widgets')->assertOk()->json('widgets'))->firstWhere('uriKey', 'revenue');
+
+    expect($descriptor['icon'])->toBe('dollar-sign');
+});
