@@ -21,6 +21,8 @@ interface DatePickerProps {
   onTime: (time: string) => void;
   /** Adds a Clear button under the calendar; a field that cannot be empty leaves it out. */
   onClear?: () => void;
+  /** The trigger edge the calendar lines up with: a form's calendar button sits at the end, a list cell opens from its start. */
+  align?: 'start' | 'end';
 }
 
 const clock = /^([01]?\d|2[0-3]):([0-5]\d)$/;
@@ -33,7 +35,7 @@ function day(text: string): Date {
 }
 
 /** The calendar of a date field in a popover, with an HH:mm input under it for a date-time. */
-export function DatePicker({ open, onOpenChange, trigger, value, time, min, max, onPick, onTime, onClear }: DatePickerProps) {
+export function DatePicker({ open, onOpenChange, trigger, value, time, min, max, onPick, onTime, onClear, align = 'end' }: DatePickerProps) {
   const { __ } = useTranslation();
   const [draft, setDraft] = useState<string | null>(null);
   const selected = value === '' ? undefined : day(value);
@@ -51,7 +53,7 @@ export function DatePicker({ open, onOpenChange, trigger, value, time, min, max,
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger render={trigger} />
-      <PopoverContent align="end" className="w-auto p-2">
+      <PopoverContent align={align} className="w-auto p-2">
         <Calendar
           mode="single"
           required

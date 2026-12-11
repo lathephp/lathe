@@ -48,17 +48,18 @@ it('refuses to clear the required Placed cell', function () {
 it('reads a Placed cell in the user\'s zone and saves a picked day at the same time of day there', function () {
     Lathe::userTimezone(fn (Request $request) => 'Asia/Dhaka');
     $order = Order::query()->firstOrFail();
-    $order->forceFill(['placed_at' => '2026-11-11 17:30:00'])->save();
+    $order->forceFill(['placed_at' => '2026-11-11 17:30:09'])->save();
 
     $row = collect($this->getJson('/lathe/api/resources/orders?q='.$order->number)->assertOk()->json('table.rows'))->firstWhere('id', $order->id);
 
-    expect($row['cells']['placed_at']['localValue'])->toBe('2026-11-11T23:30');
+    // The seconds travel too, so a picked day keeps the whole time of day.
+    expect($row['cells']['placed_at']['localValue'])->toBe('2026-11-11T23:30:09');
 
-    $this->patchJson("/lathe/api/resources/orders/{$order->id}/field/placed_at", ['value' => '2026-11-12T23:30'])
+    $this->patchJson("/lathe/api/resources/orders/{$order->id}/field/placed_at", ['value' => '2026-11-12T23:30:09'])
         ->assertOk()
-        ->assertJsonPath('fields.placed_at.localValue', '2026-11-12T23:30');
+        ->assertJsonPath('fields.placed_at.localValue', '2026-11-12T23:30:09');
 
-    expect($order->fresh()?->placed_at->utc()->format('Y-m-d H:i'))->toBe('2026-11-12 17:30');
+    expect($order->fresh()?->placed_at->utc()->format('Y-m-d H:i:s'))->toBe('2026-11-12 17:30:09');
 });
 
 it('marks Released clearable and Placed not, through the column payload', function () {

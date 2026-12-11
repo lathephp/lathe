@@ -159,8 +159,9 @@ export function attachGrid(table: HTMLTableElement, select: { current: GridSelec
   function onDoubleClick(event: MouseEvent) {
     const found = locate(event.target);
 
-    if (found !== null) {
-      edit(found.cell);
+    // The browser selected the word under the double-click, or the nearest one beside an empty cell.
+    if (found !== null && edit(found.cell)) {
+      window.getSelection()?.removeAllRanges();
     }
   }
 

@@ -114,6 +114,30 @@ describe('an inline date cell', () => {
 
     expect(within(await calendar()).queryByRole('button', { name: 'Clear' })).toBeNull();
   });
+
+  it('opens the calendar from the start edge of the cell', async () => {
+    renderRows();
+
+    await editCell('Released');
+
+    expect((await calendar()).getAttribute('data-align')).toBe('start');
+  });
+
+  it('leaves no text selected when a double-click opens it', async () => {
+    renderRows();
+    await editCell('Released', 'Shift');
+    // The browser selects the word nearest a double-click, which may sit in the next cell.
+    const range = document.createRange();
+    range.selectNodeContents(cellOf('Placed'));
+    window.getSelection()?.removeAllRanges();
+    window.getSelection()?.addRange(range);
+    expect(window.getSelection()?.toString()).not.toBe('');
+
+    fireEvent.doubleClick(cellOf('Released'));
+
+    expect(window.getSelection()?.toString()).toBe('');
+    await calendar();
+  });
 });
 
 describe('an inline date-time cell', () => {
@@ -151,5 +175,39 @@ describe('an inline date-time cell', () => {
       expect(fetch).toHaveBeenCalledTimes(1);
     });
     expect(String(bodies(fetch)[0]?.value)).toMatch(/^\d{4}-\d{2}-\d{2}T00:00$/);
+  });
+
+  it('keeps the seconds of the time of day when a day is picked', async () => {
+    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(reply({ field: 'placed_at', fields: { placed_at: { value: '2026-11-12T17:30:09Z', localValue: '2026-11-12T23:30:09', display: '' } }, updatedAt: 'order-12' }));
+    fakeInertiaServer();
+    renderRows({ value: '2026-11-11T17:30:09Z', localValue: '2026-11-11T23:30:09', display: '' });
+
+    await editCell('Placed');
+    fireEvent.click(within(await calendar()).getByRole('button', { name: /November 12th, 2026/ }));
+
+    await waitFor(() => {
+      expect(fetch).toHaveBeenCalledTimes(1);
+    });
+    expect(bodies(fetch)[0]?.value).toBe('2026-11-12T23:30:09');
+  });
+
+  it('shows the value on its trigger as the cell shows it at rest', async () => {
+    // The server's display of a moment is the raw value; the cell formats it.
+    renderRows({ value: '2026-11-11T17:30:00Z', localValue: '2026-11-11T23:30', display: '2026-11-11T17:30:00Z' });
+    const rest = cellOf('Placed').textContent;
+
+    await editCell('Placed');
+    await calendar();
+
+    expect(screen.getByRole('button', { name: 'Placed' }).textContent).toBe(rest);
+  });
+
+  it('shows a placeholder on the trigger of an empty cell', async () => {
+    renderRows({ value: null, localValue: null, display: '' }, true);
+
+    await editCell('Placed');
+    await calendar();
+
+    expect(screen.getByRole('button', { name: 'Placed' }).textContent).toBe('Pick a date');
   });
 });

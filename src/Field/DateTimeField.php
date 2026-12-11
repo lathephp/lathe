@@ -68,7 +68,8 @@ class DateTimeField extends DateField implements FilterableField
         $moment = $value instanceof DateTimeInterface || (is_string($value) && $value !== '') ? Carbon::parse($value) : null;
         $zone = $request === null ? app(Timezone::class)->storage() : app(Timezone::class)->forRequest($request);
 
-        return [...$cell, 'localValue' => $moment?->setTimezone($zone)->format(self::FORMAT)];
+        // With its seconds, so a picked day keeps the whole time of day.
+        return [...$cell, 'localValue' => $moment?->setTimezone($zone)->format('Y-m-d\TH:i:s')];
     }
 
     public function schema(FieldContext $context, LatheRequest $request, ?Model $model = null): array

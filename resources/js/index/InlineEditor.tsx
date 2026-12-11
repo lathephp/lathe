@@ -1,3 +1,5 @@
+import { useTranslation } from '@lathephp/core';
+import { CalendarIcon } from 'lucide-react';
 import { Suspense, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { DatePicker } from '../fields/date/lazy';
 import { Button } from '../components/ui/Button';
@@ -5,7 +7,7 @@ import { Input } from '../components/ui/input';
 import { SelectMenu } from '../components/ui/SelectMenu';
 import { SelectBadge, styled } from '../fields/choice/SelectFields';
 import type { Cell, FieldSchema } from '../fields/types';
-import { stringValue } from '../fields/registry';
+import { IndexField, stringValue } from '../fields/registry';
 import { composing } from '../lib/keys';
 import { isBelongsToValue } from '../fields/relation/BelongsToField';
 import { BelongsToForm, MorphToForm } from '../fields/relation/lazy';
@@ -40,6 +42,7 @@ export interface InlineEditorProps {
  * picked. Escape leaves without saving.
  */
 export function InlineEditor({ uriKey, rowId, column, cell, describedBy, invalid, onCommit, onClose }: InlineEditorProps) {
+  const { __ } = useTranslation();
   const [text, setText] = useState(stringValue(cell.value));
   const [many, setMany] = useState<string[]>(Array.isArray(cell.value) ? cell.value.map(stringValue) : []);
   // A morphTo type chosen but no record picked yet; undefined while there is none.
@@ -172,11 +175,20 @@ export function InlineEditor({ uriKey, rowId, column, cell, describedBy, invalid
     const dated = column.component === 'date-time-field';
     // A dateTime picks from the day in the user's zone, which the UTC value may not share.
     const current = dated ? (cell.localValue ?? '') : stringValue(cell.value);
-    // The record keeps its own time of day; an empty one starts at midnight.
-    const clock = current.slice(11, 16) || '00:00';
+    // The record keeps its own time of day, seconds and all; an empty one starts at midnight.
+    const clock = current.slice(11, 19) || '00:00';
+    // An outlined field like the select editor's, showing the value as the cell does at rest.
     const trigger = (
-      <Button variant="ghost" size="sm" aria-label={column.label} aria-describedby={describedBy} className="w-full justify-start truncate">
-        {cell.display}
+      <Button
+        variant="outline"
+        size="sm"
+        aria-label={column.label}
+        aria-describedby={describedBy}
+        aria-invalid={invalid || undefined}
+        className="w-full justify-between gap-2 font-normal aria-expanded:border-focus aria-expanded:bg-card aria-expanded:ring-1 aria-expanded:ring-focus"
+      >
+        <span className="min-w-0 truncate">{stringValue(cell.value) === '' ? <span className="text-muted-foreground">{__('Pick a date')}</span> : <IndexField field={column} cell={cell} />}</span>
+        <CalendarIcon className="size-4 text-muted-foreground" aria-hidden />
       </Button>
     );
 
@@ -190,6 +202,7 @@ export function InlineEditor({ uriKey, rowId, column, cell, describedBy, invalid
             }
           }}
           trigger={trigger}
+          align="start"
           value={current}
           time={false}
           onPick={(day) => {
