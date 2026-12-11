@@ -51,8 +51,9 @@ export const rowHeights = { compact: 'h-8', comfortable: 'h-10', spacious: 'h-14
 // A stuck cell sits a layer up, so the cells scrolling beneath it, an inline select included, never paint over it,
 // and one more while it holds a refused save's message, so the next row's stuck cell does not cover it.
 // It takes its row's colour: the muted header, a hovered or a ticked row.
-const checkboxColumn = 'sticky start-0 z-[1] w-14 bg-inherit ps-6 pe-4';
-const firstColumn = 'sticky start-14 z-[1] bg-inherit has-[[data-inline-error]]:z-[2]';
+// On a phone the tick sits at the toolbar's 12 px inset, which leaves the first column the room.
+const checkboxColumn = 'sticky start-0 z-[1] w-14 bg-inherit ps-6 pe-4 max-md:w-11 max-md:ps-3';
+const firstColumn = 'sticky start-14 max-md:start-11 z-[1] bg-inherit has-[[data-inline-error]]:z-[2]';
 // A pinned column stays in view too, at the offset the header cells before it add up to.
 const pinnedColumn = 'sticky z-[1] bg-inherit has-[[data-inline-error]]:z-[2]';
 // The row menu stays at the end. A sticky cell holds its popover in its own stacking context, so the
@@ -333,8 +334,15 @@ export function ResourceTable({ resource, table, state, loading, selection, sort
   // Each column's cell classes, worked out once per render rather than once per cell.
   const cellClasses = columns.map((column, index) => {
     // The sticky title column takes at most 40% of a narrow table, so it never covers the columns that scroll beside it.
-    // On a phone the pinned first column takes under a third, so the columns read beside it fit.
-    const base = cn(index === 0 ? 'max-w-[min(20rem,40cqi)] max-md:max-w-[30cqi]' : 'max-w-80', 'px-3 whitespace-nowrap', alignClass(column), pins[index]?.className, border, cursorCell);
+    // On a phone the first column, the row's name, wraps rather than cuts, so it reads whole and the columns beside it fit.
+    const base = cn(
+      'px-3 whitespace-nowrap',
+      index === 0 ? 'max-w-[min(20rem,40cqi)] max-md:wrap-anywhere max-md:whitespace-normal max-md:[&_.truncate]:whitespace-normal' : 'max-w-80',
+      alignClass(column),
+      pins[index]?.className,
+      border,
+      cursorCell,
+    );
 
     return { plain: cn(base, 'truncate'), inline: base, style: { ...columnWidth(column), ...pins[index]?.style } };
   });

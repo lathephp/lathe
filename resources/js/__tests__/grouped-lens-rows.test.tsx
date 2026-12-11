@@ -103,10 +103,14 @@ describe("a grouped lens's search box", () => {
 
 // jsdom lays nothing out; the browser probe and shots at 390 and 1280 hold the widths.
 describe("a grouped lens's columns", () => {
-  it('leave the first column a third of a phone, so the totals beside it fit', () => {
+  it('wrap the first column on a phone, so a long name reads whole and the totals beside it fit', () => {
     renderTotals();
 
-    expect(cellOf('Customer').className).toContain('max-md:max-w-[30cqi]');
+    const name = cellOf('Customer');
+    expect(name.className).toContain('max-md:[&_.truncate]:whitespace-normal');
+    expect(name.className).not.toContain('max-md:max-w-');
+    // The tick sits at the toolbar's inset, which leaves the name the room.
+    expect(name.previousElementSibling?.className).toContain('max-md:ps-3');
   });
 
   it('hold Orders and Spent to fixed widths, so a search or a sort moves no column', () => {
