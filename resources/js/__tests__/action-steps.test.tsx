@@ -3,7 +3,10 @@ import { __panel } from '@lathephp/core';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ActionMeta } from '../actions/types';
-import { renderPage } from './support';
+import { indexTable, renderPage } from './support';
+
+// The id of the first row the workbench's Orders list sends.
+const firstId = indexTable('orders').rows[0]?.id;
 
 // A run reloads the rows through Inertia; no test here may send that request for real.
 beforeEach(() => {
@@ -40,11 +43,9 @@ function meta(uriKey: string, name: string): ActionMeta {
 }
 
 function renderOrders(list: ActionMeta[]) {
-  const rows = [1, 2].map((id) => {
-    const number = `ORD-0000${String(id)}`;
-
-    return { id, title: number, cells: { number: { value: number, display: number } }, abilities: { view: true }, actions: list.map((action) => action.uriKey) };
-  });
+  // The workbench's Orders rows, each offering the actions under test.
+  const table = indexTable('orders');
+  const rows = table.rows.map((row) => ({ ...row, actions: list.map((action) => action.uriKey) }));
 
   return renderPage(
     'Resources/Index',
@@ -58,7 +59,7 @@ function renderOrders(list: ActionMeta[]) {
         abilities: { create: false },
         definition: { debounce: 0.5, paginationType: 'links', clickAction: 'detail', polling: null, showPollingToggle: false, tableStyle: 'default', showColumnBorders: false, softDeletes: false },
       },
-      table: { columns: [{ key: 'number', label: 'Number', component: 'text', sortable: false, sortKey: 'number' }], sortKeys: [], rows, rowKey: 'id' },
+      table: { ...table, sortKeys: [], rows },
       state: { page: 1, perPage: 25, hasMorePages: false, sort: '' },
       count: { value: rows.length, exact: true, capped: false, estimated: false },
       actions: { actions: list, pivotActions: [], counts: { standalone: 0, sole: 0, resource: list.length } },
@@ -91,7 +92,7 @@ const shipForm = {
   confirmText: null,
 };
 
-const formUrl = '/lathe/api/resources/orders/actions/ship-with-tracking/form?count=1&resourceId=1';
+const formUrl = `/lathe/api/resources/orders/actions/ship-with-tracking/form?count=1&resourceId=${String(firstId)}`;
 const checkUrl = '/lathe/api/resources/orders/action/check';
 const runUrl = '/lathe/api/resources/orders/action';
 const trackingRequired = { message: 'Invalid', errors: { tracking_number: ['The tracking number field is required.'] } };
@@ -141,7 +142,7 @@ describe('a stepped action form', () => {
     expect(steps(dialog)).toEqual(['Carrier (current)', 'Dates']);
     expect(fetch.mock.calls.map(([url]) => url)).toEqual([formUrl, checkUrl]);
     const sent = body(fetch.mock.calls[1]?.[1]) as { fields: unknown };
-    expect(sent).toMatchObject({ action: 'ship-with-tracking', selection: { mode: 'ids', ids: [1] }, step: 0 });
+    expect(sent).toMatchObject({ action: 'ship-with-tracking', selection: { mode: 'ids', ids: [firstId] }, step: 0 });
     expect(sent.fields).toEqual({ carrier: 'ups', tracking_number: null, shipped_on: '2026-12-12', delivery_by: '2026-12-15' });
   });
 
@@ -225,7 +226,7 @@ describe('a stepped action form', () => {
     fireEvent.submit(note.closest('form') as HTMLFormElement);
 
     await waitFor(() => {
-      expect(fetch.mock.calls.map(([url]) => url)).toEqual(['/lathe/api/resources/orders/actions/add-note/form?count=1&resourceId=1', runUrl]);
+      expect(fetch.mock.calls.map(([url]) => url)).toEqual([`/lathe/api/resources/orders/actions/add-note/form?count=1&resourceId=${String(firstId)}`, runUrl]);
     });
   });
 });

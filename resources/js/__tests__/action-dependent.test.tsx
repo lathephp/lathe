@@ -3,7 +3,7 @@ import { __panel } from '@lathephp/core';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import type { ActionMeta } from '../actions/types';
-import { renderPage } from './support';
+import { indexTable, renderPage } from './support';
 
 beforeEach(() => {
   vi.spyOn(router, 'reload').mockImplementation(() => undefined);
@@ -37,7 +37,9 @@ const shipMeta: ActionMeta = {
 };
 
 function renderOrders() {
-  const rows = [1, 2].map((id) => ({ id, title: `ORD-${String(id)}`, cells: { number: { value: `ORD-${String(id)}`, display: `ORD-${String(id)}` } }, abilities: { view: true }, actions: ['ship-with-tracking'] }));
+  // The workbench's Orders rows, each offering Ship with tracking.
+  const table = indexTable('orders');
+  const rows = table.rows.map((row) => ({ ...row, actions: ['ship-with-tracking'] }));
 
   return renderPage(
     'Resources/Index',
@@ -51,7 +53,7 @@ function renderOrders() {
         abilities: { create: false },
         definition: { debounce: 0.5, paginationType: 'links', clickAction: 'detail', polling: null, showPollingToggle: false, tableStyle: 'default', showColumnBorders: false, softDeletes: false },
       },
-      table: { columns: [{ key: 'number', label: 'Number', component: 'text', sortable: false, sortKey: 'number' }], sortKeys: [], rows, rowKey: 'id' },
+      table: { ...table, sortKeys: [], rows },
       state: { page: 1, perPage: 25, hasMorePages: false, sort: '' },
       count: { value: rows.length, exact: true, capped: false, estimated: false },
       actions: { actions: [shipMeta], pivotActions: [], counts: { standalone: 0, sole: 0, resource: 1 } },
