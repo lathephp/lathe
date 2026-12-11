@@ -73,6 +73,27 @@ it('rings a nova field you type in with its border', function (string $class) {
         ->not->toMatch('/focus-visible\]?:ring-(3|2|\[)/');
 })->with(['cn-input', 'cn-textarea', 'cn-select-trigger', 'cn-native-select', 'cn-input-otp-slot', 'cn-input-group']);
 
+// A choice card is a field label holding a field: it rings while the control inside has the
+// focus, in a full colour, and the control drops its own ring so one ring shows.
+it('rings a choice card while the control inside it has the focus', function (string $style) {
+    $on = 'has-[>[data-slot=field]]:has-[:focus-visible]';
+    $rule = styleRule($style, 'cn-field-label');
+
+    expect(array_intersect(["{$on}:border-ring", "{$on}:ring-focus"], $rule))->not->toBeEmpty()
+        ->and(array_values(array_filter($rule, fn (string $utility) => str_starts_with($utility, "{$on}:ring-") && preg_match('/^ring-(\d|\[)/', substr($utility, strlen($on) + 1)) === 1)))->toHaveCount(1);
+})->with(STYLE_RULES_STYLES);
+
+it('rings a nova choice card with the offset focus ring', function () {
+    $on = 'has-[>[data-slot=field]]:has-[:focus-visible]';
+
+    expect(styleRule('nova', 'cn-field-label'))->toContain("{$on}:ring-2", "{$on}:ring-focus", "{$on}:ring-offset-2", "{$on}:ring-offset-background")
+        ->not->toContain("{$on}:border-ring");
+});
+
+it('drops a control\'s own ring inside a choice card that has the focus', function (string $style, string $class) {
+    expect(styleRule($style, $class))->toContain('group-has-[:focus-visible]/field-label:ring-0');
+})->with(STYLE_RULES_STYLES)->with(['cn-checkbox', 'cn-radio-group-item', 'cn-switch']);
+
 // The CodeEditor draws its box with cn-textarea, but the focus sits in CodeMirror's content
 // inside it, so the box shows the textarea's ring through focus-within.
 it('rings a box holding the focus as it rings a focused textarea', function (string $style) {
