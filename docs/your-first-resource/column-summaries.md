@@ -110,6 +110,23 @@ Field::number('Hours')
 
 > Note: A summary with its own query runs as a separate query and shows only in the All records row. It has no This page value and no group subtotal. Lathe runs all the other summaries together in one query.
 
+## Total a grouped lens
+
+On a lens that uses `GROUP BY`, a column sum cannot add up the groups. Use `Summary::using()` instead. The closure receives a clone of the table's whole query, with its scopes, the lens's `GROUP BY`, the tab, the filters and the search. It returns the total, which `format()` shows like any value:
+
+```php
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
+
+Field::currency('Spent', 'spent_cents')
+    ->summarize(
+        Summary::using(fn (Builder $query) => DB::query()->fromSub($query, 'totals')->sum('spent_cents'))
+            ->label('Spent'),
+    ),
+```
+
+The summary runs as its own query and has no group subtotal. Its This page value adds up the page's values of the column, as `sum()` does, and above the count cap the footer shows only that value and the message.
+
 ## Subtotals for groups
 
 When the table is grouped, each group ends with a row of subtotals for every summary you declared. The subtotal covers the whole group, even if the group continues on the next page. Lathe hides the row when the group runs off the bottom of the page and when the group is collapsed.

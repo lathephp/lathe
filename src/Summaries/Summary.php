@@ -23,6 +23,9 @@ class Summary
     /** @var (Closure(Builder<Model>): mixed)|null */
     protected ?Closure $query = null;
 
+    /** @var (Closure(Builder<Model>): mixed)|null */
+    protected ?Closure $total = null;
+
     /**
      * @param  'sum'|'avg'|'count'|'min'|'max'|'range'  $function
      */
@@ -62,6 +65,21 @@ class Summary
     public static function range(): static
     {
         return new static('range');
+    }
+
+    /**
+     * Total the table's whole query yourself, for rows a column sum cannot add up, such as the groups of a
+     * grouped lens. The closure gets a clone of the full query and returns the total. "This page" still
+     * adds up the page's values of the column.
+     *
+     * @param  Closure(Builder<Model>): mixed  $total
+     */
+    public static function using(Closure $total): static
+    {
+        $summary = new static('sum');
+        $summary->total = $total;
+
+        return $summary;
     }
 
     public function label(string $label): static
@@ -106,6 +124,14 @@ class Summary
     public function getQuery(): ?Closure
     {
         return $this->query;
+    }
+
+    /**
+     * @return (Closure(Builder<Model>): mixed)|null
+     */
+    public function getTotal(): ?Closure
+    {
+        return $this->total;
     }
 
     public function getLabel(): ?string

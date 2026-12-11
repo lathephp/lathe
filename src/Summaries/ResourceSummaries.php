@@ -96,7 +96,7 @@ class ResourceSummaries
 
         foreach ($fields as $f => $field) {
             foreach ($field->getSummaries() as $s => $summary) {
-                if ($summary->getQuery() === null && ! $this->target($model, $field->getSortableUriKey())[1] instanceof HasMany) {
+                if ($summary->getQuery() === null && $summary->getTotal() === null && ! $this->target($model, $field->getSortableUriKey())[1] instanceof HasMany) {
                     $entries["{$f}_{$s}"] = [$field, $summary];
                 }
             }
@@ -244,6 +244,13 @@ class ResourceSummaries
         foreach ($fields as $f => $field) {
             foreach ($field->getSummaries() as $s => $summary) {
                 $closure = $summary->getQuery();
+
+                if (($total = $summary->getTotal()) !== null) {
+                    // A total over the whole query runs alone, as the closure reads the query as the table has it.
+                    $values["{$f}_{$s}"] = $summary->present([$total($this->query->scoped())]);
+
+                    continue;
+                }
 
                 if ($closure === null) {
                     $batched["{$f}_{$s}"] = [$field, $summary];

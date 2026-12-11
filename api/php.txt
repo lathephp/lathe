@@ -3876,6 +3876,7 @@ Lathe\Summaries\ResourceSummaries::sql(string $sql): Illuminate\Contracts\Databa
 Lathe\Summaries\ResourceSummaries::target(Illuminate\Database\Eloquent\Model $model, string $attribute): array  [protected]
 Lathe\Summaries\Summary::?Closure $format  [protected]
 Lathe\Summaries\Summary::?Closure $query  [protected]
+Lathe\Summaries\Summary::?Closure $total  [protected]
 Lathe\Summaries\Summary::?string $label  [protected]
 Lathe\Summaries\Summary::__construct(string $function)  [protected]
 Lathe\Summaries\Summary::average(): static  [static]
@@ -3885,6 +3886,7 @@ Lathe\Summaries\Summary::format(Closure $format): static
 Lathe\Summaries\Summary::functions(): array
 Lathe\Summaries\Summary::getLabel(): ?string
 Lathe\Summaries\Summary::getQuery(): ?Closure
+Lathe\Summaries\Summary::getTotal(): ?Closure
 Lathe\Summaries\Summary::hideLabel(bool $hide = true): static
 Lathe\Summaries\Summary::label(string $label): static
 Lathe\Summaries\Summary::max(): static  [static]
@@ -3895,6 +3897,7 @@ Lathe\Summaries\Summary::query(Closure $query): static
 Lathe\Summaries\Summary::range(): static  [static]
 Lathe\Summaries\Summary::string $function  [protected]
 Lathe\Summaries\Summary::sum(): static  [static]
+Lathe\Summaries\Summary::using(Closure $total): static  [static]
 Lathe\Summaries\Summary::value(mixed $result): ?string  [protected]
 Lathe\Support\ConfigStore::all(): array
 Lathe\Support\ConfigStore::boolean(string $key): bool
