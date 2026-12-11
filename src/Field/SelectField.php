@@ -143,12 +143,15 @@ class SelectField extends Field implements FilterableField
         $values = $this->optionValues($model);
         $remote = $this->remoteValuesRule();
 
-        if ($values !== []) {
+        // A record's own options always state the list, even an empty one: a record that may take no value refuses every one.
+        $checked = $values !== [] || ($model !== null && $this->hasRecordOptions());
+
+        if ($checked) {
             $values = [...$values, ...$this->undoneValues($request)];
         }
 
         return match (true) {
-            $values !== [] => [...$rules, $this->attribute => [...$rules[$this->attribute], Rule::in($values)]],
+            $checked => [...$rules, $this->attribute => [...$rules[$this->attribute], Rule::in($values)]],
             $remote !== null => [...$rules, $this->attribute => [...$rules[$this->attribute], $remote]],
             default => $rules,
         };

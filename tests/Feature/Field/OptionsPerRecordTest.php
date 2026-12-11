@@ -58,6 +58,8 @@ class PerRecordOrder extends Resource
                     null => ['pending' => 'Pending', 'paid' => 'Paid', 'shipped' => 'Shipped', 'cancelled' => 'Cancelled'],
                     'pending' => ['pending' => 'Pending', 'paid' => 'Paid', 'cancelled' => 'Cancelled'],
                     'paid' => ['paid' => 'Paid', 'shipped' => 'Shipped', 'cancelled' => 'Cancelled'],
+                    // A cancelled order may not move at all.
+                    'cancelled' => [],
                     default => [$record->status => ucfirst($record->status)],
                 };
             })->inline(),
@@ -120,4 +122,13 @@ it('leaves options out of the cells of a field whose options do not name the rec
     expect($row['cells']['number'])->not->toHaveKey('options')
         ->and($row['cells']['total_cents'])->not->toHaveKey('options')
         ->and($row['cells']['number'])->toHaveKeys(['value', 'display']);
+});
+
+it('refuses every value for a record whose options are empty', function () {
+    Order::whereKey(14)->update(['status' => 'cancelled']);
+
+    $this->patchJson('/lathe/api/resources/per-record-orders/14/field/status', ['value' => 'paid'])->assertUnprocessable();
+    $this->patchJson('/lathe/api/resources/per-record-orders/14/field/status', ['value' => 'bogus'])->assertUnprocessable();
+
+    expect(Order::findOrFail(14)->status)->toBe('cancelled');
 });

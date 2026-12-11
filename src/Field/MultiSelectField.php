@@ -44,7 +44,8 @@ class MultiSelectField extends Field implements FilterableField
         $values = $this->optionValues($model);
         $remote = $this->remoteValuesRule();
 
-        if ($values !== []) {
+        // A record's own options always state the list, even an empty one.
+        if ($values !== [] || ($model !== null && $this->hasRecordOptions())) {
             return [...$rules, "{$this->attribute}.*" => [Rule::in([...$values, ...$this->undoneValues($request)])]];
         }
 
