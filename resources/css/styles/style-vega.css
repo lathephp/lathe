@@ -922,7 +922,7 @@
   }
 
   .cn-progress-indicator {
-    @apply bg-primary;
+    @apply bg-primary rtl:[--lathe-dir:-1];
   }
 
   .cn-progress-label {
@@ -1175,11 +1175,6 @@
   /* MARK: Shimmer Bar */
   .cn-shimmer-bar {
     @apply h-[3px] *:bg-brand;
-  }
-
-  /* The indeterminate progress sweep runs the way the text does, like the shimmer bar. */
-  .cn-progress-indicator {
-    @apply rtl:[--lathe-dir:-1];
   }
 
   /* MARK: Skeleton */

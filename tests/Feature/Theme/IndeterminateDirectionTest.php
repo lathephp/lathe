@@ -16,7 +16,7 @@ it('moves the indeterminate keyframe with the writing direction', function () {
 it('flips the progress indicator sweep under rtl in every style', function (string $style) {
     $css = (string) file_get_contents(dirname(__DIR__, 3)."/resources/css/styles/style-{$style}.css");
 
-    expect($css)->toMatch('/\.cn-progress-indicator \{\s*@apply rtl:\[--lathe-dir:-1\];/');
+    expect($css)->toMatch('/\.cn-progress-indicator \{\s*@apply [^;]*rtl:\[--lathe-dir:-1\];/');
 })->with(INDETERMINATE_STYLES);
 
 it('draws the shimmer bar as 3px of brand colour in every style', function (string $style) {
