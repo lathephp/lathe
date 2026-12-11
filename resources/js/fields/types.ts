@@ -42,6 +42,8 @@ export interface Cell {
   display: string;
   /** The record's own options, when the field's options closure takes the record. */
   options?: { value: string; label: string }[];
+  /** A list cell's tooltip, from the field's tooltip() or the whole text limit() cut. */
+  tooltip?: string;
 }
 
 /** A field on the detail page: its schema plus the record's cell. */

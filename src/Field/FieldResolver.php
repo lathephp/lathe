@@ -10,17 +10,17 @@ use Illuminate\Database\Eloquent\Model;
 class FieldResolver
 {
     /**
-     * The index cells of one record, keyed by field key.
+     * The index cells of one record, keyed by field key, each cut at its limit with its tooltip.
      *
      * @param  iterable<Field>  $fields
-     * @return array<string, array{value: mixed, display: string}>
+     * @return array<string, array{value: mixed, display: string, tooltip?: string}>
      */
     public static function cells(Model $model, iterable $fields): array
     {
         $cells = [];
 
         foreach ($fields as $field) {
-            $cells[$field->key()] = $field->cell($model);
+            $cells[$field->key()] = $field->indexCell($model);
         }
 
         return $cells;

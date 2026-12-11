@@ -47,6 +47,9 @@ class ResourceDefinition
     /** @var list<string> */
     protected array $with = [];
 
+    /** @var list<string> */
+    protected array $withCount = [];
+
     /** @var list<int>|null */
     protected ?array $perPage = null;
 
@@ -186,6 +189,17 @@ class ResourceDefinition
     public function with(array $relations): static
     {
         return $this->set(fn () => $this->with = $relations);
+    }
+
+    /**
+     * Relations the list counts in its rows query, each read as `{relation}_count` on the row's
+     * model, so a cell can show a count without a query per row.
+     *
+     * @param  list<string>  $relations
+     */
+    public function withCount(array $relations): static
+    {
+        return $this->set(fn () => $this->withCount = $relations);
     }
 
     /**
@@ -573,6 +587,14 @@ class ResourceDefinition
     public function getWith(): array
     {
         return $this->with;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function getWithCount(): array
+    {
+        return $this->withCount;
     }
 
     /**

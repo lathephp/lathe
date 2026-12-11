@@ -449,7 +449,8 @@ it('joins a to-one relation group like a relation sort', function () {
     $expected = DB::table('orders')->leftJoin('customers', 'orders.customer_id', '=', 'customers.id')
         ->orderBy('customers.country')->orderByDesc('orders.placed_at')->orderByDesc('orders.id')->limit(25)->pluck('orders.id')->all();
 
-    expect($sql)->toContain('select orders.* from orders left join customers on orders.customer_id = customers.id')
+    // The model's own columns and the items Orders counts for its Total tooltip, none of the customer's.
+    expect($sql)->toContain('select orders.*, (select count(*) from order_items where orders.id = order_items.order_id) as items_count from orders left join customers on orders.customer_id = customers.id')
         // Inside each group the rows keep Orders' default sort, Placed newest first.
         ->and($sql)->toContain('order by customers.country asc, orders.placed_at desc, orders.id desc')
         ->and($rows->modelKeys())->toBe($expected)

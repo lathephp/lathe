@@ -164,6 +164,22 @@ Field::text('Note')->wrapping();
 | `withSection('attribute')` | Puts the field in the section with that attribute. |
 | `helpWidth(int\|string $width)` | Sets the width of the help text. |
 
+## Tooltips and long text on the index
+
+`tooltip()` gives a list cell a tooltip, shown while the cell is hovered or has the cell cursor. Pass a string, or a closure that gets the record:
+
+```php
+Field::currency('Total', 'total_cents')->tooltip(fn (Order $order) => trans_choice(':count item|:count items', $order->items_count, ['count' => $order->items_count]));
+```
+
+Load what the closure reads with the rows, so the list does not run a query per row: `withCount(['items'])` on the definition counts each row's items in the list's rows query, as `items_count`.
+
+`limit()` cuts a list cell's text after that many characters and adds "…"; the tooltip then shows the whole text. A text of that length or shorter is left whole, with no tooltip. The record's page, its forms, the inline editor and an export show the whole text:
+
+```php
+Field::text('Name')->limit(20); // "Mechanical keyboard …"
+```
+
 ## Inline editing on the index
 
 `inline()` turns a cell into an input, so a user changes a value without opening the form.

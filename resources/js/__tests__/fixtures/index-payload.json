@@ -389,7 +389,8 @@
                     },
                     "total_cents": {
                         "value": "499.00",
-                        "display": "$499.00"
+                        "display": "$499.00",
+                        "tooltip": "0 items"
                     },
                     "placed_at": {
                         "value": "2026-01-12T08:15:00Z",
@@ -441,7 +442,8 @@
                     },
                     "total_cents": {
                         "value": "12.50",
-                        "display": "$12.50"
+                        "display": "$12.50",
+                        "tooltip": "0 items"
                     },
                     "placed_at": {
                         "value": "2026-01-10T14:00:00Z",

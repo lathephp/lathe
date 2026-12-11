@@ -37,7 +37,8 @@ it('runs only the first-page query when an index is prefetched', function () {
         ->and($response->json('deferredProps.counts'))->toEqualCanonicalizing(['count', 'tabCounts', 'summaries']);
 
     $orders = array_values(array_filter($sql, fn (string $query) => str_contains($query, '"orders"')));
-    $countsOnOrders = array_filter($orders, fn (string $query) => str_contains($query, 'count('));
+    // The rows query counts each order's items in a subquery; the list's own count is deferred.
+    $countsOnOrders = array_filter($orders, fn (string $query) => str_contains(str_replace('(select count(*) from "order_items"', '', $query), 'count('));
 
     expect($orders)->toHaveCount(1)
         ->and($orders[0])->toStartWith('select ')->and($orders[0])->toContain('limit')

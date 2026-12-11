@@ -247,7 +247,7 @@ class ResourceQuery
         $query = $this->scoped();
 
         // One row past the page tells whether a next page exists without waiting for the count.
-        $rows = $this->applySort($query->with($this->resource->with())->with($this->recordRelations(FieldContext::Index)))
+        $rows = $this->applySort($this->withRelations($query))
             ->offset(($page - 1) * $perPage)
             ->limit($perPage + 1)
             ->get();
@@ -255,6 +255,19 @@ class ResourceQuery
         $this->hasMorePages = $rows->count() > $perPage;
 
         return $rows->take($perPage);
+    }
+
+    /**
+     * A list's rows query with the relations its rows read: eager loads, and the counts the
+     * Resource names in withCount(), which only the rows query selects.
+     *
+     * @param  Builder<Model>  $query
+     * @return Builder<Model>
+     */
+    private function withRelations(Builder $query): Builder
+    {
+        return $query->with($this->resource->with())->with($this->recordRelations(FieldContext::Index))
+            ->withCount($this->resource->definition()->getWithCount());
     }
 
     /**
@@ -268,7 +281,7 @@ class ResourceQuery
     {
         $query = $this->inColumn($this->scoped(), $attribute, $value);
 
-        return $this->applySort($query->with($this->resource->with())->with($this->recordRelations(FieldContext::Index)))
+        return $this->applySort($this->withRelations($query))
             ->offset($offset)
             ->limit($limit + 1)
             ->get();

@@ -241,6 +241,14 @@ return $definition->model(\App\Models\Order::class)->defaultSort('placed_at', 'd
 
 A sort the user picks replaces it, and clearing that sort brings it back. A saved tab with its own sort keeps that sort. The primary key still breaks ties, in the default sort's direction. Lenses keep their own order.
 
+### Counts with the rows
+
+`withCount()` names relations the list counts in its rows query, so a cell or a tooltip can read `{relation}_count` without a query per row. Only the list's rows query selects them:
+
+```php
+return $definition->model(\App\Models\Order::class)->withCount(['items']);
+```
+
 ### Row tones
 
 `rowTone()` gives a record's row on the list a tone, so the rows that need a look stand out. The closure gets the row's model and returns `success`, `warning`, `danger`, `info` or `muted`, the names a badge uses, or `null` for none:

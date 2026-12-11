@@ -55,6 +55,8 @@ class Order extends Resource
             ->globallySearchable()
             ->globalSearchResults(3)
             ->with(['customer'])
+            // Counted in the rows query, for the Total cell's tooltip.
+            ->withCount(['items'])
             ->icon('ShoppingCart')
             ->recordHeader(meta: 'placed_at')
             ->board('status')
@@ -106,7 +108,9 @@ class Order extends Resource
             Field::text('Number')->sortable(),
             Field::belongsTo('Customer')->sortable(),
             $this->status(),
-            $this->total()->summarize(Summary::sum()->label('Revenue')->format(fn (int|float|string $cents) => (string) $this->total()->formatMoney((float) $cents / 100))),
+            $this->total()->summarize(Summary::sum()->label('Revenue')->format(fn (int|float|string $cents) => (string) $this->total()->formatMoney((float) $cents / 100)))
+                // The list counts the items in its rows query (withCount() above); a saved row counts its own.
+                ->tooltip(fn (OrderModel $order) => trans_choice(':count item|:count items', $count = (int) ($order->items_count ?? $order->items()->count()), ['count' => $count])),
             // Grouped by Placed, the group header names the day, so each row shows only its time.
             Field::dateTime('Placed', 'placed_at')->sortable()->displayUsing(
                 // The group control writes the direction too, as in placed:desc.

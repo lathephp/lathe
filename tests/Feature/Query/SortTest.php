@@ -150,7 +150,8 @@ it('sort_columns_are_table_qualified_on_joined_query', function () {
 it('sorts a belongsTo field through a left join and selects the model columns', function () {
     $sql = sortSqlDuring(fn () => $this->getJson('/lathe/api/resources/orders?sort=customer.name')->assertOk());
 
-    expect($sql)->toContain('select orders.* from orders left join customers on orders.customer_id = customers.id')
+    // The model's own columns and the items Orders counts for its Total tooltip, none of the customer's.
+    expect($sql)->toContain('select orders.*, (select count(*) from order_items where orders.id = order_items.order_id) as items_count from orders left join customers on orders.customer_id = customers.id')
         ->and($sql)->toContain('order by customers.name asc, orders.id asc');
 
     $rows = $this->getJson('/lathe/api/resources/orders?sort=customer.name&per_page=50')->json('table.rows');

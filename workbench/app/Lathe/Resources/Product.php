@@ -30,7 +30,7 @@ class Product extends Resource
     public function fields(LatheRequest $request): array
     {
         return [
-            Field::text('Name')->required()->sortable(),
+            Field::text('Name')->required()->sortable()->limit(20),
             Field::belongsTo('Category'),
             Field::text('SKU', 'sku')->required()->immutable()->rules('max:16', 'unique:products,sku,{{resourceId}}'),
             Field::currency('Price', 'price_cents')->asMinorUnits()->required()->min(0)->sortable(),

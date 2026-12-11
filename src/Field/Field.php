@@ -55,6 +55,10 @@ class Field implements JsonSerializable
     /** What an inline save of this field says in its toast, in place of ":field changed to :value." */
     protected string|Closure|null $inlineToast = null;
 
+    protected string|Closure|null $tooltip = null;
+
+    protected ?int $limit = null;
+
     protected bool $filterable = false;
 
     protected int $filterScale = 1;
@@ -308,6 +312,45 @@ class Field implements JsonSerializable
         $this->inlineToast = $toast;
 
         return $this;
+    }
+
+    /**
+     * Text shown when a list cell of this field is hovered or focused. A Closure gets the record.
+     */
+    public function tooltip(string|Closure $tooltip): static
+    {
+        $this->tooltip = $tooltip;
+
+        return $this;
+    }
+
+    /**
+     * Cuts a list cell's text after this many characters with "…"; the tooltip shows it whole.
+     * The record's page and its forms show the whole text.
+     */
+    public function limit(int $characters): static
+    {
+        $this->limit = $characters;
+
+        return $this;
+    }
+
+    /**
+     * The cell of one record on a list: cell() cut at the limit, with its tooltip.
+     *
+     * @return array{value: mixed, display: string, tooltip?: string}
+     */
+    public function indexCell(Model $model): array
+    {
+        $cell = $this->cell($model);
+        $tooltip = $this->tooltip instanceof Closure ? $this->evaluate($this->tooltip, ['record' => $model, 'value' => $cell['value']], [$model]) : $this->tooltip;
+
+        if ($this->limit !== null && mb_strlen($cell['display']) > $this->limit) {
+            $tooltip ??= $cell['display'];
+            $cell['display'] = mb_substr($cell['display'], 0, $this->limit).'…';
+        }
+
+        return is_scalar($tooltip) || $tooltip instanceof \Stringable ? [...$cell, 'tooltip' => (string) $tooltip] : $cell;
     }
 
     /**

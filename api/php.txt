@@ -1581,6 +1581,7 @@ Lathe\Field\Field::?Lathe\Field\FieldContext $context  [protected]
 Lathe\Field\Field::?WeakMap $seen  [protected]
 Lathe\Field\Field::?array $filterOptions  [protected]
 Lathe\Field\Field::?array $optionsFrom  [protected]
+Lathe\Field\Field::?int $limit  [protected]
 Lathe\Field\Field::?string $sortUriKey  [protected]
 Lathe\Field\Field::?string $validationAttribute  [protected]
 Lathe\Field\Field::Closure|array $nullValues  [protected]
@@ -1589,6 +1590,7 @@ Lathe\Field\Field::Closure|bool $readonly  [protected]
 Lathe\Field\Field::Closure|bool $required  [protected]
 Lathe\Field\Field::Closure|bool|null $previewHide  [protected]
 Lathe\Field\Field::Closure|string|null $inlineToast  [protected]
+Lathe\Field\Field::Closure|string|null $tooltip  [protected]
 Lathe\Field\Field::Lathe\Field\FieldLifecycle $lifecycle  [protected]
 Lathe\Field\Field::__construct(string $label, Closure|string|null $attribute = NULL, ?Closure $resolver = NULL)
 Lathe\Field\Field::addDependency(array|string $attributes, Closure $callback, ?Lathe\Field\FieldContext $context): static  [protected]
@@ -1653,6 +1655,7 @@ Lathe\Field\Field::hideWhenUpdating(Closure|bool $hide = true): static
 Lathe\Field\Field::id(string $label = 'ID', string $attribute = 'id'): Lathe\Field\IdField  [static]
 Lathe\Field\Field::immutable(Closure|bool $immutable = true): static
 Lathe\Field\Field::impliedRules(): array  [protected]
+Lathe\Field\Field::indexCell(Illuminate\Database\Eloquent\Model $model): array
 Lathe\Field\Field::indexWidth(int $pixels): static
 Lathe\Field\Field::inline(bool $inline = true): static
 Lathe\Field\Field::inlineToast(Closure|string $toast): static
@@ -1676,6 +1679,7 @@ Lathe\Field\Field::jsonSerialize(): array
 Lathe\Field\Field::key(): string
 Lathe\Field\Field::label(): string
 Lathe\Field\Field::lifecycle(): Lathe\Field\FieldLifecycle
+Lathe\Field\Field::limit(int $characters): static
 Lathe\Field\Field::make(string $label, Closure|string|null $attribute = NULL, ?Closure $resolver = NULL): static  [static]
 Lathe\Field\Field::makeFieldFilter(): Lathe\Filters\Filter
 Lathe\Field\Field::messages(array $messages): static
@@ -1721,6 +1725,7 @@ Lathe\Field\Field::string $label  [protected]
 Lathe\Field\Field::summarize(Lathe\Summaries\Summary ...$summaries): static
 Lathe\Field\Field::supportsInline(): bool  [protected]
 Lathe\Field\Field::textAlign(string $align): static
+Lathe\Field\Field::tooltip(Closure|string $tooltip): static
 Lathe\Field\Field::updateRules(mixed ...$rules): static
 Lathe\Field\Field::useLifecycle(Lathe\Field\FieldLifecycle $lifecycle): static
 Lathe\Field\Field::validationAttribute(string $name): static
@@ -3552,6 +3557,7 @@ Lathe\Resources\ResourceDefinition::array $phoneCard  [protected]
 Lathe\Resources\ResourceDefinition::array $recordHeader  [protected]
 Lathe\Resources\ResourceDefinition::array $searchable  [protected]
 Lathe\Resources\ResourceDefinition::array $with  [protected]
+Lathe\Resources\ResourceDefinition::array $withCount  [protected]
 Lathe\Resources\ResourceDefinition::board(?string $field): static
 Lathe\Resources\ResourceDefinition::bool $allowAll  [protected]
 Lathe\Resources\ResourceDefinition::bool $borderless  [protected]
@@ -3615,6 +3621,7 @@ Lathe\Resources\ResourceDefinition::getTitle(): Closure|string
 Lathe\Resources\ResourceDefinition::getTrafficCop(): ?bool
 Lathe\Resources\ResourceDefinition::getUseScout(): ?bool
 Lathe\Resources\ResourceDefinition::getWith(): array
+Lathe\Resources\ResourceDefinition::getWithCount(): array
 Lathe\Resources\ResourceDefinition::globalSearchResults(int $results): static
 Lathe\Resources\ResourceDefinition::globalSearchSubtitle(Closure|string $subtitle): static
 Lathe\Resources\ResourceDefinition::globallySearchable(bool $searchable = true): static
@@ -3669,6 +3676,7 @@ Lathe\Resources\ResourceDefinition::usesScout(): bool
 Lathe\Resources\ResourceDefinition::usesSoftDeletes(): bool
 Lathe\Resources\ResourceDefinition::usesTrafficCop(): bool
 Lathe\Resources\ResourceDefinition::with(array $relations): static
+Lathe\Resources\ResourceDefinition::withCount(array $relations): static
 Lathe\Resources\ResourceRegistry::?array $manifest  [protected]
 Lathe\Resources\ResourceRegistry::?string $cachePath  [protected]
 Lathe\Resources\ResourceRegistry::Illuminate\Contracts\Foundation\Application $app  [protected]
