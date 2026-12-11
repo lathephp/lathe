@@ -57,11 +57,17 @@ class ActionController
         $request->validate(['resourceId' => ['nullable', 'string']]);
         $resourceId = $request->query('resourceId');
         $title = null;
+        $defaults = [];
 
-        // A run on one record names it, read through the detail query and only for a user who may view it.
+        // A run on one record names it and fills the form from it, read through the detail query
+        // and only for a user who may view it.
         if (is_string($resourceId)) {
             $model = (new ResourceQuery($class::make(), $request, QueryContext::Detail))->find($resourceId);
-            $title = $authorization->allows($request->user(), $class, 'view', $model) ? $class::make($model)->title() : null;
+
+            if ($authorization->allows($request->user(), $class, 'view', $model)) {
+                $title = $class::make($model)->title();
+                $defaults = $found->resolveFormDefaults($model, $request);
+            }
         }
 
         $shown = array_map(fn (Field $field) => $field->attribute(), array_values($fields->all()));
@@ -74,7 +80,7 @@ class ActionController
         return new JsonResponse([
             'fields' => array_values($fields->map(fn (Field $field) => [
                 ...$field->schema(FieldContext::Create, $request),
-                'value' => $field->resolveDefaultValue($request),
+                'value' => array_key_exists($field->attribute(), $defaults) ? $defaults[$field->attribute()] : $field->resolveDefaultValue($request),
             ])->all()),
             ...($steps === [] ? [] : ['steps' => $steps]),
             'confirmText' => is_numeric($count) ? $found->confirmTextFor((int) $count, $title) : $metadata['confirmText'],

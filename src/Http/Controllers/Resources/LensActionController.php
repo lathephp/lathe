@@ -26,7 +26,10 @@ class LensActionController
 
     public function form(LatheRequest $request, ResourceAuthorization $authorization, string $resource, string $lens, string $action): JsonResponse
     {
-        $this->viewableLens($request, $authorization);
+        // A grouped lens's row key names a group, not a record, so the form names and fills no record.
+        if ($this->viewableLens($request, $authorization)::rowKey() !== null) {
+            $request->query->remove('resourceId');
+        }
 
         return $this->call(ActionController::class, 'form', ['resource' => $resource, 'action' => $action]);
     }

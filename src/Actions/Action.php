@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use JsonSerializable;
 use Lathe\Attributes\Action\ActionAttribute;
+use Lathe\Exceptions\InvalidActionException;
 use Lathe\Field\FileField;
 use Lathe\Http\Requests\LatheRequest;
 use Lathe\Lathe;
@@ -102,6 +103,8 @@ class Action implements JsonSerializable
 
     protected ?Closure $thenCallback = null;
 
+    protected ?Closure $formDefaultsCallback = null;
+
     /** The batch id of the current run's action events, set by the dispatcher. */
     protected ?string $actionBatchId = null;
 
@@ -177,6 +180,31 @@ class Action implements JsonSerializable
     public function fields(LatheRequest $request): array
     {
         return array_merge(...array_map(fn (Step $step) => $step->getFields(), $this->steps($request)));
+    }
+
+    /**
+     * Fill the form from the one record the action runs on: fn (Model $record, LatheRequest $request)
+     * returns values by attribute; a field it leaves out keeps its own default. On several records it is not asked.
+     *
+     * The record parameter may name the Resource's own model class.
+     */
+    public function formDefaults(Closure $callback): static
+    {
+        $this->formDefaultsCallback = $callback;
+
+        return $this;
+    }
+
+    /**
+     * The values formDefaults() gives for the record, by attribute.
+     *
+     * @return array<mixed>
+     */
+    public function resolveFormDefaults(Model $record, LatheRequest $request): array
+    {
+        $defaults = $this->formDefaultsCallback === null ? [] : ($this->formDefaultsCallback)($record, $request);
+
+        return is_array($defaults) ? $defaults : throw new InvalidActionException(static::class.'::formDefaults() must return an array of values by attribute.');
     }
 
     /**

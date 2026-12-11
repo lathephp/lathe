@@ -3,12 +3,14 @@
 namespace Workbench\App\Lathe\Actions;
 
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Date;
 use Lathe\Actions\Action;
 use Lathe\Actions\ActionFields;
 use Lathe\Actions\ActionResult;
 use Lathe\Actions\Step;
 use Lathe\Field\Field;
 use Lathe\Http\Requests\LatheRequest;
+use Lathe\Support\Timezone;
 use Workbench\App\Models\Order;
 
 /**
@@ -20,7 +22,10 @@ class ShipWithTracking extends Action
     {
         parent::__construct();
 
-        $this->withName('Ship with tracking')->group('Fulfilment')->icon('package-check');
+        $this->withName('Ship with tracking')->group('Fulfilment')->icon('package-check')->formDefaults(fn (Order $order, LatheRequest $request) => [
+            'carrier' => $order->customer->country === 'US' ? 'UPS' : 'DHL',
+            'shipped_on' => app(Timezone::class)->localDay(Date::now(), app(Timezone::class)->forRequest($request)),
+        ]);
     }
 
     public function steps(LatheRequest $request): array
