@@ -6,7 +6,7 @@ export interface IndexQuery {
   q?: string;
   sort?: string;
   page?: number;
-  per_page?: number;
+  per_page?: number | 'all';
   filter?: Record<string, string | string[] | Record<string, string>>;
   tab?: string;
   saved_tab?: string;

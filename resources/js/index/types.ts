@@ -125,7 +125,7 @@ export interface IndexProps {
     uriKey: string;
     label: string;
     singularLabel: string;
-    perPageOptions: number[];
+    perPageOptions: (number | 'all')[];
     searchable: boolean;
     softDeletes: boolean;
     abilities: { create: boolean };
@@ -161,7 +161,7 @@ export interface IndexProps {
   lens?: LensEntry | null;
   /** The lenses the user may see. */
   lenses?: LensEntry[];
-  state: { page: number; perPage: number; hasMorePages: boolean; sort: string };
+  state: { page: number; perPage: number | 'all'; hasMorePages: boolean; sort: string };
   filters?: {
     available: IndexFilter[];
     applied: Record<string, unknown>;

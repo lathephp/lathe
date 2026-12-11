@@ -24,26 +24,30 @@ const MAX_ROWS = 100;
 export function IndexFooter({ resource, state, count, rowCount, loadedPage, hasMorePages, loadingMore, visit, onLoadMore }: IndexFooterProps) {
   const { __ } = useTranslation();
   const capped = resource.definition.paginationType === 'load-more' && rowCount >= MAX_ROWS && hasMorePages;
-  const from = (state.page - 1) * state.perPage + 1;
+  const from = state.perPage === 'all' ? 1 : (state.page - 1) * state.perPage + 1;
   const to = from + rowCount - 1;
+  // The server shows All only up to the count cap, so the select offers it once the count is known under the cap.
+  const sizes = resource.perPageOptions.filter((option) => option !== 'all' || state.perPage === 'all' || (count != null && !count.capped));
 
   return (
-    // The pager first, then the page size and the range at the end.
+    // The pager first, then the page size and the range at the end. All has one page, so no pager.
     <div className="lathe-footer">
-      <Suspense fallback={null}>
-        <Pagination
-          type={capped ? 'simple' : resource.definition.paginationType}
-          page={capped ? loadedPage : state.page}
-          perPage={state.perPage}
-          count={count}
-          hasMorePages={hasMorePages}
-          loadingMore={loadingMore}
-          onPage={(page) => {
-            visit({ page });
-          }}
-          onLoadMore={onLoadMore}
-        />
-      </Suspense>
+      {state.perPage !== 'all' && (
+        <Suspense fallback={null}>
+          <Pagination
+            type={capped ? 'simple' : resource.definition.paginationType}
+            page={capped ? loadedPage : state.page}
+            perPage={state.perPage}
+            count={count}
+            hasMorePages={hasMorePages}
+            loadingMore={loadingMore}
+            onPage={(page) => {
+              visit({ page });
+            }}
+            onLoadMore={onLoadMore}
+          />
+        </Suspense>
+      )}
       <div className="ms-auto flex flex-wrap items-center gap-4">
         <div className="flex items-center gap-2">
           <label htmlFor="per-page">{__('Per page')}</label>
@@ -51,9 +55,9 @@ export function IndexFooter({ resource, state, count, rowCount, loadedPage, hasM
             id="per-page"
             size="sm"
             value={String(state.perPage)}
-            options={resource.perPageOptions.map((option) => ({ value: String(option), label: String(option) }))}
+            options={sizes.map((option) => ({ value: String(option), label: option === 'all' ? __('All') : String(option) }))}
             onChange={(option) => {
-              visit({ per_page: Number(option) });
+              visit({ per_page: option === 'all' ? 'all' : Number(option) });
             }}
           />
         </div>

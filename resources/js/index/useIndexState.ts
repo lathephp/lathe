@@ -8,7 +8,7 @@ export interface IndexUrlState {
   q?: string;
   sort?: string;
   page?: number;
-  per_page?: number;
+  per_page?: number | 'all';
   filter?: Record<string, FilterValue>;
   tab?: string;
   saved_tab?: string;
@@ -20,7 +20,7 @@ export interface IndexUrlState {
 
 export interface IndexDefaults {
   /** The Resource's first per-page option, which the URL leaves out. */
-  perPage: number;
+  perPage: number | 'all';
 }
 
 type Query = Exclude<Parameters<typeof router.get>[1], undefined>;
@@ -48,6 +48,11 @@ export function parseQuery(search: string): IndexUrlState {
     if (Number.isInteger(value) && value >= 1) {
       state[param] = value;
     }
+  }
+
+  // All stays in the URL, so a sort or a filter keeps every row on the page.
+  if (params.get('per_page') === 'all') {
+    state.per_page = 'all';
   }
 
   for (const [name, value] of params) {

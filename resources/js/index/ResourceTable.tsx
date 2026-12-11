@@ -428,7 +428,7 @@ export function ResourceTable({ resource, table, state, loading, selection, sort
         </thead>
         <tbody>
           {loading
-            ? Array.from({ length: state.perPage }, (_, index) => (
+            ? Array.from({ length: state.perPage === 'all' ? table.rows.length : state.perPage }, (_, index) => (
                 <tr key={index} data-skeleton="" aria-hidden="true" className={bodyRow}>
                   <td className={cn(checkboxColumn, border)} />
                   {columns.map((column) => (

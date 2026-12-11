@@ -82,6 +82,7 @@
     "Add a widget": "Add a widget",
     "Add font files for :family to theme.font.files in config/lathe.php, or the panel uses the fallback stack.": "Add font files for :family to theme.font.files in config/lathe.php, or the panel uses the fallback stack.",
     "Add row": "Add row",
+    "All": "All",
     "All :count selected": "All :count selected",
     "All matching rows selected": "All matching rows selected",
     "All records": "All records",
