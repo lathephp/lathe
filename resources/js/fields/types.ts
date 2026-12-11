@@ -46,6 +46,10 @@ export interface Cell {
   tooltip?: string;
   /** The field's limit(), sent only with a text past it, which a list table cell cuts there. */
   limit?: number;
+  /** The stale token of the record this cell writes to, when that is not the row's (a dotted field). */
+  updatedAt?: string;
+  /** The server marks a cell it will not let this list edit. */
+  readOnly?: true;
 }
 
 /** A field on the detail page: its schema plus the record's cell. */

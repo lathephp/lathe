@@ -155,10 +155,17 @@ function send(save: InlineSave, value: unknown, extra: Record<string, unknown>, 
       const token = moved(key, updatedAt);
       const reply = await patchField({ apiPath: save.apiPath, uriKey: save.uriKey, rowId: save.rowId, key: save.column.key }, value, token, extra);
 
-      if (reply !== null && reply.updatedAt !== undefined && reply.updatedAt !== token) {
+      // A cell with its own token moves that token, and the reply's top-level one stays the row's.
+      const next = save.cell.updatedAt === undefined ? reply?.updatedAt : reply?.fields[save.column.key]?.updatedAt;
+
+      if (reply !== null && next !== undefined && next !== token) {
         const chain = passed.get(key) ?? new Map<string | null | undefined, string | null | undefined>();
-        chain.set(token, reply.updatedAt);
+        chain.set(token, next);
         passed.set(key, chain);
+      }
+
+      if (reply !== null && save.cell.updatedAt !== undefined) {
+        saved(tokenKey(save), next);
       }
 
       if (reply !== null && save.column.refreshesTable === true) {
@@ -191,9 +198,14 @@ function record(save: InlineSave): string {
   return `${save.uriKey}/${String(save.rowId)}`;
 }
 
+// An undo and an override send the token of the record the cell writes to: the row's, or the cell's own.
+function tokenKey(save: InlineSave): string {
+  return save.cell.updatedAt === undefined ? record(save) : `${record(save)}/${save.column.key}`;
+}
+
 /** The token this tab's last save of the cell's record returned, which an override saves against. */
 export function tokenOf(save: InlineSave): string | null | undefined {
-  return lastToken(record(save));
+  return lastToken(tokenKey(save));
 }
 
 // A save someone else's change refused: the row takes their cells and the dialog asks.
@@ -204,8 +216,9 @@ function refused(save: InlineSave, failure: unknown, value: unknown, extra: Reco
     return false;
   }
 
-  save.onRow.current(reply.fields, reply.updatedAt, reply.tone);
-  saved(record(save), reply.updatedAt);
+  // The refusal's token is the cell's record's; the row keeps its own.
+  save.onRow.current(reply.fields, save.cell.updatedAt === undefined ? reply.updatedAt : undefined, reply.tone);
+  saved(tokenKey(save), reply.updatedAt);
   save.setConflict({ value, extra, undoing });
 
   return true;
@@ -217,7 +230,7 @@ export async function undo(save: InlineSave, before: unknown, extra: Record<stri
   save.setPending(shownBefore ?? { value: before, display: save.displayOf(before) });
 
   try {
-    const reply = await send(save, before, extra, lastToken(record(save)));
+    const reply = await send(save, before, extra, tokenOf(save));
 
     if (reply !== null) {
       save.onRow.current(reply.fields, reply.updatedAt, reply.tone);

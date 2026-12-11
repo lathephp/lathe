@@ -42,7 +42,7 @@ export function editsInline(column: Column, row: { abilities: Record<string, boo
   // A shipped order may only stay shipped, so its Status reads like any read-only cell.
   const fixed = options !== undefined && (options.length === 0 || (!Array.isArray(cell?.value) && options.every((option) => option.value === String(cell?.value))));
 
-  return column.inline === true && row.abilities.update === true && row.abilities.inlineEdit !== false && !fixed;
+  return column.inline === true && cell?.readOnly !== true && row.abilities.update === true && row.abilities.inlineEdit !== false && !fixed;
 }
 
 export const rowHeights = { compact: 'h-8', comfortable: 'h-10', spacious: 'h-14' };
@@ -538,7 +538,7 @@ export function ResourceTable({ resource, table, state, loading, selection, sort
                                     rowId={row.id}
                                     column={column as unknown as FieldSchema}
                                     cell={cell}
-                                    token={fresh === undefined ? row.updatedAt : fresh.updatedAt}
+                                    token={cell.updatedAt ?? (fresh === undefined ? row.updatedAt : fresh.updatedAt)}
                                     onRow={(cells, updatedAt, tone) => {
                                       // A save answers with the Resource's cells; a lens computes its own, so it takes the edited one only,
                                       // over the cells it shows now, so an earlier edit of the row stays.
@@ -548,7 +548,7 @@ export function ResourceTable({ resource, table, state, loading, selection, sort
 
                                         return before !== undefined && sameRow(before.over, row) ? before.cells : row.cells;
                                       };
-                                      setSaved((current) => ({ ...current, [String(row.id)]: { over: row, cells: { ...shown(current), ...taken }, updatedAt, tone } }));
+                                      setSaved((current) => ({ ...current, [String(row.id)]: { over: row, cells: { ...shown(current), ...taken }, updatedAt: updatedAt === undefined ? (current[String(row.id)]?.updatedAt ?? row.updatedAt) : updatedAt, tone } }));
                                       preview?.saved?.({ ...row, cells: { ...shown(saved), ...taken } });
                                     }}
                                   />
