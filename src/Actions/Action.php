@@ -764,7 +764,7 @@ class Action implements JsonSerializable
      */
     public function jsonSerialize(): array
     {
-        $declaresFields = (new ReflectionMethod($this, 'fields'))->class !== self::class;
+        $declaresFields = (new ReflectionMethod($this, 'fields'))->class !== self::class || (new ReflectionMethod($this, 'steps'))->class !== self::class;
 
         return [
             'uriKey' => $this->uriKey(),
@@ -776,7 +776,7 @@ class Action implements JsonSerializable
             'standalone' => $this->isStandalone(),
             'sole' => $this->isSole(),
             'pinned' => $this->isPinned(),
-            // A class that declares fields gets the modal even when it is not confirmable:
+            // A class that declares fields or steps gets the modal even when it is not confirmable:
             // run without it, the fields would get no values.
             'withoutConfirmation' => ! $this->isConfirmable() && ! $declaresFields,
             'confirmText' => is_string($this->confirmText) ? $this->confirmText : null,

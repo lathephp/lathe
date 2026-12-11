@@ -110,3 +110,9 @@ it('checks a step of an action run from a lens', function () {
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['tracking_number']);
 });
+
+it('opens the modal for an action that declares only steps', function () {
+    $json = $this->getJson('/lathe/api/resources/orders/actions?display=index')->assertOk()->json();
+
+    expect(collect($json['actions'])->firstWhere('uriKey', 'ship-with-tracking'))->toMatchArray(['withoutConfirmation' => false]);
+});
