@@ -28,7 +28,7 @@ use Lathe\Resources\ValidationPipeline;
  */
 class LensInlineUpdateController extends InlineUpdateController
 {
-    public function update(LatheRequest $request, ResourceAuthorization $authorization, IndexPayload $payload, string $resource, string $lens, string $row, string $field): JsonResponse
+    public function update(LatheRequest $request, ResourceAuthorization $authorization, IndexPayload $payload, string $resource, string $lens, string $id, string $field): JsonResponse
     {
         [$class, $viewed] = $this->viewableLens($request, $authorization);
         $columns = $payload->columns($class::make(), $viewed);
@@ -36,7 +36,7 @@ class LensInlineUpdateController extends InlineUpdateController
 
         abort_if($target === null, 403, Lathe::__('This field cannot be edited inline.'));
 
-        $lensRow = $this->lensRow($request, $class, $viewed, $row);
+        $lensRow = $this->lensRow($request, $class, $viewed, $id);
         $found = $lensRow === null ? null : $target->inlineRecordFor($lensRow);
         $key = $found?->getKey();
         abort_unless($lensRow !== null && $found !== null && (is_int($key) || is_string($key)), 404);
@@ -74,7 +74,7 @@ class LensInlineUpdateController extends InlineUpdateController
         return new JsonResponse([
             'field' => $target->key(),
             // The lens computes its own cells, so the reply reads the row again through the lens.
-            'fields' => FieldResolver::cells($this->lensRow($request, $class, $viewed, $row) ?? $lensRow, $columns),
+            'fields' => FieldResolver::cells($this->lensRow($request, $class, $viewed, $id) ?? $lensRow, $columns),
             'updatedAt' => TrafficCop::token($saved),
             ...($toast === null ? [] : ['toast' => $toast]),
         ]);

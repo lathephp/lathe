@@ -208,7 +208,8 @@ class PanelRoutes
             $router->get('resources/{resource}/lenses/{lens}', [LensController::class, 'index'])->name('resources.lenses.index');
             $router->get('resources/{resource}/lenses/{lens}/count', [LensController::class, 'count'])->name('resources.lenses.count');
             $router->get('resources/{resource}/lenses/{lens}/filters', [LensController::class, 'filters'])->name('resources.lenses.filters');
-            $router->patch('resources/{resource}/lenses/{lens}/{row}/field/{field}', [LensInlineUpdateController::class, 'update'])->name('resources.lenses.inline');
+            // {id} is the lens row's key, as the payload names it, not always a record's.
+            $router->patch('resources/{resource}/lenses/{lens}/{id}/field/{field}', [LensInlineUpdateController::class, 'update'])->name('resources.lenses.inline');
             $router->get('resources/{resource}/creation-fields', [FormFieldsController::class, 'creation'])->name('resources.creationFields');
             $router->get('resources/{resource}/relate-authorization', RelatableAuthorizationController::class)->name('resources.relateAuthorization');
             $router->get('resources/{resource}/associatable/{field}', [AssociatableController::class, 'create'])->name('resources.associatable');
