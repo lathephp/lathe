@@ -159,3 +159,10 @@ it('indexes the orders columns the list filters, sorts and searches on', functio
 
     expect($indexes)->toContain(['number', true], ['customer_id', false], ['status', false], ['total_cents', false], ['status,total_cents', false], ['placed_at', false]);
 });
+
+it("indexes order_items' order_id, which the Orders list counts each page's items by", function () {
+    // Without it SQLite scans every item per order, and a tab's page of 26 sorts all its orders first.
+    $columns = collect(Schema::getIndexes('order_items'))->map(fn (array $index) => implode(',', $index['columns']));
+
+    expect($columns)->toContain('order_id');
+});
