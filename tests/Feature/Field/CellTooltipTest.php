@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Lathe\Field\Field;
 use Lathe\Testing\LatheTest;
 use Workbench\App\Models\Order;
 use Workbench\App\Models\Product;
@@ -84,3 +85,9 @@ it("shows the whole name on the product's page and edit form", function () {
         ->and($detail)->not->toHaveKey('tooltip')
         ->and($edit['value'])->toBe('Mechanical keyboard with brown switches');
 });
+
+it('sends no tooltip when its closure gives an empty text or false', function (mixed $nothing) {
+    $field = Field::text('Name')->tooltip(fn () => $nothing);
+
+    expect($field->indexCell(Product::firstOrFail()))->not->toHaveKey('tooltip');
+})->with(['', false, null]);

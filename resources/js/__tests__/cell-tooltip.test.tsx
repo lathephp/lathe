@@ -57,4 +57,37 @@ describe('cell tooltips', () => {
     expect(total.textContent).not.toContain('3 items');
     expect(number.getAttribute('aria-describedby')).toBeNull();
   });
+
+  it('keeps the tip inside the window by a cell near its right edge, and wraps a long word', async () => {
+    vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1280);
+    const { total } = renderOrders();
+    vi.spyOn(total, 'getBoundingClientRect').mockReturnValue({ left: 1200, right: 1270, top: 80, bottom: 100, width: 70, height: 20, x: 1200, y: 80, toJSON: () => ({}) });
+
+    await waitFor(() => {
+      expect(total.getAttribute('aria-describedby')).not.toBeNull();
+    });
+    fireEvent.mouseEnter(total);
+    const tip = screen.getByRole('tooltip');
+
+    // 24rem wide at most, 8 px from the window's edge.
+    expect(tip.style.left).toBe('888px');
+    expect(tip.className).toContain('max-w-96');
+    expect(tip.className).toContain('wrap-anywhere');
+  });
+
+  it('hides an open tip on Escape and keeps the ticked rows', async () => {
+    const { total } = renderOrders();
+    const tick = screen.getAllByRole('checkbox').find((box) => box.getAttribute('aria-label')?.startsWith('Select ORD')) as HTMLInputElement;
+    fireEvent.click(tick);
+    expect(tick.checked).toBe(true);
+
+    await waitFor(() => {
+      expect(total.getAttribute('aria-describedby')).not.toBeNull();
+    });
+    fireEvent.focus(total);
+    fireEvent.keyDown(total, { key: 'Escape' });
+
+    expect(screen.getByRole('tooltip', { hidden: true }).hidden).toBe(true);
+    expect(tick.checked).toBe(true);
+  });
 });

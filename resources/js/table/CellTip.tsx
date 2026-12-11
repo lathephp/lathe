@@ -19,13 +19,16 @@ export function CellTip({ text }: { text: string }) {
 
     const show = () => {
       const rect = cell.getBoundingClientRect();
-      setAt({ top: rect.bottom + 4, left: rect.left });
+      // The tip is 24rem wide at most, so it starts far enough left to end 8 px inside the window.
+      setAt({ top: rect.bottom + 4, left: Math.max(8, Math.min(rect.left, window.innerWidth - 8 - 384)) });
     };
     const hide = () => {
       setAt(null);
     };
     const escape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      // An open tip takes the Escape, so it does not also clear the ticked rows.
+      if (event.key === 'Escape' && document.getElementById(id)?.hidden === false) {
+        event.stopPropagation();
         hide();
       }
     };
@@ -55,7 +58,7 @@ export function CellTip({ text }: { text: string }) {
   return (
     <span ref={anchor} hidden>
       {createPortal(
-        <span role="tooltip" id={id} hidden={at === null} style={at ?? undefined} className="cn-tooltip-content fixed z-50 bg-foreground text-background">
+        <span role="tooltip" id={id} hidden={at === null} style={at ?? undefined} className="cn-tooltip-content fixed z-50 max-w-96 bg-foreground wrap-anywhere text-background">
           {text}
         </span>,
         document.body,

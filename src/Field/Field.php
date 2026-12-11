@@ -350,7 +350,10 @@ class Field implements JsonSerializable
             $cell['display'] = mb_substr($cell['display'], 0, $this->limit).'…';
         }
 
-        return is_scalar($tooltip) || $tooltip instanceof \Stringable ? [...$cell, 'tooltip' => (string) $tooltip] : $cell;
+        // An empty text, false or null gives no tooltip, so the cell draws no empty bubble.
+        $tooltip = is_scalar($tooltip) || $tooltip instanceof \Stringable ? (string) $tooltip : '';
+
+        return $tooltip === '' ? $cell : [...$cell, 'tooltip' => $tooltip];
     }
 
     /**
