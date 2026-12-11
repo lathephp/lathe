@@ -53,6 +53,7 @@ class DefinitionTunedResource extends Resource
             ->searchTermWords(4)
             ->filterRemoteThreshold(30)
             ->idListMax(200)
+            ->selectAllMatching(false)
             ->defaultGroup('status')
             ->softDeletes(false)
             ->globallySearchable()
@@ -119,6 +120,7 @@ it('fills every unset option from the config defaults', function () {
         'searchTermWords' => 8,
         'filterRemoteThreshold' => 100,
         'idListMax' => 1000,
+        'selectAllMatching' => true,
         'defaultGroup' => null,
     ]);
 });
@@ -166,6 +168,7 @@ it('sends each fluent setting in the options', function () {
         'searchTermWords' => 4,
         'filterRemoteThreshold' => 30,
         'idListMax' => 200,
+        'selectAllMatching' => false,
         'defaultGroup' => 'status',
     ]);
 });
