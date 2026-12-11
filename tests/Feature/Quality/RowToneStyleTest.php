@@ -30,3 +30,10 @@ it('tints a row through the property the table row reads', function (string $sty
 
     expect($app)->toMatch('/\[data-lathe-table\] tbody tr \{\s*@apply bg-\[var\(--lathe-row-tone,var\(--card\)\)\];/');
 })->with(['nova', 'vega', 'lyra', 'maia', 'mira', 'luma', 'rhea', 'sera']);
+
+// A related record's link holds the text colour with !important, so a muted row greys it too.
+it('greys the related record link of a muted row', function () {
+    $app = (string) file_get_contents(dirname(__DIR__, 3).'/resources/css/app.css');
+
+    expect($app)->toMatch('/\[data-lathe-table\] \.cn-row-tone-muted a\[data-related\] \{\s*@apply text-muted-foreground!;/');
+});

@@ -939,6 +939,11 @@
     @apply font-medium text-foreground!;
   }
 
+  /* A muted row greys its related record's name with the rest of its text. */
+  [data-lathe-table] .cn-row-tone-muted a[data-related] {
+    @apply text-muted-foreground!;
+  }
+
   [data-lathe-table] input[type="checkbox"] {
     @apply accent-primary;
   }
