@@ -1,6 +1,6 @@
 import { useForm, usePage } from '@inertiajs/react';
 import { __panel, useTranslation } from '@lathephp/core';
-import { Button, Checkbox } from '@lathephp/ui';
+import { Alert, AlertDescription, Button, Checkbox } from '@lathephp/ui';
 import type { SubmitEvent } from 'react';
 import { FieldError } from '../../components/FieldError';
 import { AuthLayout } from '../../layout/AuthLayout';
@@ -35,9 +35,9 @@ export default function Login({ username, status = null, errors }: LoginProps) {
     <Slot name="auth.login" username={username} errors={errors}>
       <AuthLayout title={__('Sign in')}>
         {status !== null && (
-          <p role="status" className="text-sm font-medium">
-            {status}
-          </p>
+          <Alert role="status">
+            <AlertDescription>{status}</AlertDescription>
+          </Alert>
         )}
             <form className="space-y-4" noValidate onSubmit={submit}>
               <div className="space-y-1.5">

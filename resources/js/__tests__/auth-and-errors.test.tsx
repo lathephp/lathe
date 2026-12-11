@@ -16,6 +16,12 @@ function renderLogin(errors: Record<string, string> = {}) {
 }
 
 describe('login', () => {
+  it('shows the status as the kit alert, still a polite status', () => {
+    renderPage('Auth/Login', { username: 'email', errors: {}, status: 'Your password has been reset.' }, { shared: signedOut, url: '/lathe/login' });
+
+    expect(screen.getByRole('status').getAttribute('data-slot')).toBe('alert');
+  });
+
   it('has the email, password and remember fields and a sign in button', () => {
     renderLogin();
 
@@ -219,7 +225,10 @@ describe('forgot password', () => {
     renderForgot({ status: 'We have emailed your password reset link.', errors: { email: 'The email field must be a valid email address.' } });
 
     expect(screen.getByRole('status').textContent).toBe('We have emailed your password reset link.');
-    expect(screen.getByLabelText('Email').getAttribute('aria-describedby')).toBe(screen.getByText('The email field must be a valid email address.').id);
+    expect(screen.getByRole('status').getAttribute('data-slot')).toBe('alert');
+    const message = screen.getByText('The email field must be a valid email address.');
+    expect(screen.getByLabelText('Email').getAttribute('aria-describedby')).toBe(message.id);
+    expect(message.getAttribute('data-slot')).toBe('field-error');
   });
 });
 
@@ -281,6 +290,7 @@ describe('verify email', () => {
     renderPage('Auth/VerifyEmail', { sent: true }, { shared: signedOut, url: '/lathe/email/verify' });
 
     expect(screen.getByRole('status').textContent).toBe('A new verification link has been sent to your email address.');
+    expect(screen.getByRole('status').getAttribute('data-slot')).toBe('alert');
   });
 });
 

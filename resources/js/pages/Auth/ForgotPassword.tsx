@@ -1,6 +1,6 @@
 import { useForm, usePage } from '@inertiajs/react';
 import { useTranslation } from '@lathephp/core';
-import { Button } from '@lathephp/ui';
+import { Alert, AlertDescription, Button } from '@lathephp/ui';
 import type { SubmitEvent } from 'react';
 import { FieldError } from '../../components/FieldError';
 import { AuthLayout } from '../../layout/AuthLayout';
@@ -26,9 +26,9 @@ export default function ForgotPassword({ status, errors }: ForgotPasswordProps) 
     <AuthLayout title={__('Forgot password')}>
       <p className="text-sm text-muted-foreground">{__('Enter your email address and we will email you a link to reset your password.')}</p>
       {status !== null && (
-        <p role="status" className="text-sm font-medium">
-          {status}
-        </p>
+        <Alert role="status">
+          <AlertDescription>{status}</AlertDescription>
+        </Alert>
       )}
       <form className="space-y-4" noValidate onSubmit={submit}>
         <div className="space-y-1.5">

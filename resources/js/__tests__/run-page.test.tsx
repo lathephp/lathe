@@ -38,6 +38,7 @@ describe('the run page', () => {
     renderPage('Runs/Show', { type: 'export', id: 4 });
 
     expect(await screen.findByText('Your export failed.')).toBeTruthy();
+    expect(screen.getByRole('alert').getAttribute('data-slot')).toBe('alert');
     expect(screen.getByText('Disk full')).toBeTruthy();
   });
 

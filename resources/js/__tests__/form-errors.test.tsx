@@ -85,6 +85,7 @@ describe('form error summary', () => {
     renderForm(fields());
 
     const alert = await save();
+    expect(alert.getAttribute('data-slot')).toBe('alert');
     const link = within(alert).getByRole('link', { name: 'Total' });
     fireEvent.click(link);
 
@@ -98,8 +99,8 @@ describe('form error summary', () => {
 
     const link = within(await save()).getByRole('link', { name: 'Total' });
 
-    expect(link.className).toContain('text-destructive-subtle-foreground');
     expect(link.className).not.toContain('text-primary');
+    expect(link.closest('[data-slot=alert]')?.className).toContain('cn-alert-variant-destructive');
   });
 
   it('clears a field error and its summary line as soon as the field changes', async () => {

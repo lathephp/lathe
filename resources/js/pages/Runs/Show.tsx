@@ -1,6 +1,6 @@
 import { Head } from '@inertiajs/react';
 import { formatNumber, request, toast, useLathe, useTranslation } from '@lathephp/core';
-import { Button, Card } from '@lathephp/ui';
+import { Alert, AlertDescription, AlertTitle, Button, Card } from '@lathephp/ui';
 import { useEffect, useState } from 'react';
 import { RUN_POLL_MS, type ExportStatus, type ImportStatus } from '../../actions/RunToasts';
 import { PageHeader } from '../../layout/PageHeader';
@@ -95,10 +95,10 @@ export default function Show({ type, id }: RunPageProps) {
               </p>
             )}
             {status.status === 'failed' && (
-              <div role="alert" className="space-y-1">
-                <p className="font-medium text-destructive">{type === 'export' ? __('Your export failed.') : __('Your import failed.')}</p>
-                {status.exception != null && <p className="text-muted-foreground">{status.exception}</p>}
-              </div>
+              <Alert variant="destructive">
+                <AlertTitle>{type === 'export' ? __('Your export failed.') : __('Your import failed.')}</AlertTitle>
+                {status.exception != null && <AlertDescription>{status.exception}</AlertDescription>}
+              </Alert>
             )}
             <div className="flex flex-wrap items-center gap-3">
               {exported?.download_url != null && (

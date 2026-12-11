@@ -1,6 +1,6 @@
 import { router, usePage } from '@inertiajs/react';
 import { useTranslation } from '@lathephp/core';
-import { Button } from '@lathephp/ui';
+import { Alert, AlertDescription, Button } from '@lathephp/ui';
 import { useState } from 'react';
 import { AuthLayout } from '../../layout/AuthLayout';
 import type { SharedProps } from '../../types';
@@ -20,9 +20,9 @@ export default function VerifyEmail({ sent }: VerifyEmailProps) {
         {__('Before you go on, please verify your email address by following the link we emailed to you.')}
       </p>
       {sent && (
-        <p role="status" className="text-sm font-medium">
-          {__('A new verification link has been sent to your email address.')}
-        </p>
+        <Alert role="status">
+          <AlertDescription>{__('A new verification link has been sent to your email address.')}</AlertDescription>
+        </Alert>
       )}
       <Button
         className="w-full"

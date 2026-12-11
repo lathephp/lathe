@@ -1,4 +1,5 @@
 import { useTranslation } from '@lathephp/core';
+import { Alert, AlertDescription, AlertTitle } from '@lathephp/ui';
 import { forwardRef } from 'react';
 
 /**
@@ -49,11 +50,11 @@ export const ErrorSummary = forwardRef<HTMLDivElement, { errors: Record<string, 
   const count = attributes.length;
 
   return (
-    <div ref={ref} role="alert" className="flex scroll-mt-20 gap-2.5 rounded-lg border border-destructive bg-destructive-subtle px-4 py-3.5 text-destructive-subtle-foreground">
-      <AlertIcon className="mt-px size-[18px] shrink-0" />
-      <div className="flex flex-col gap-1">
-        <p className="text-sm font-semibold">{count === 1 ? __('1 field needs a change before you can save') : __(':count fields need a change before you can save', { count })}</p>
-        <ul className="list-disc ps-[18px] text-[13px] leading-5">
+    <Alert ref={ref} variant="destructive" className="scroll-mt-20">
+      <AlertIcon className="size-4 shrink-0" />
+      <AlertTitle>{count === 1 ? __('1 field needs a change before you can save') : __(':count fields need a change before you can save', { count })}</AlertTitle>
+      <AlertDescription>
+        <ul className="list-disc ps-[18px]">
           {attributes.map((attribute) => {
             const id = `${idPrefix}-${attribute}`;
 
@@ -61,7 +62,6 @@ export const ErrorSummary = forwardRef<HTMLDivElement, { errors: Record<string, 
               <li key={attribute}>
                 <a
                   href={`#${id}`}
-                  className="text-destructive-subtle-foreground underline underline-offset-2"
                   onClick={(event) => {
                     event.preventDefault();
                     goToField(id);
@@ -74,7 +74,7 @@ export const ErrorSummary = forwardRef<HTMLDivElement, { errors: Record<string, 
             );
           })}
         </ul>
-      </div>
-    </div>
+      </AlertDescription>
+    </Alert>
   );
 });
