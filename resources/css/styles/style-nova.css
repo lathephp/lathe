@@ -1451,21 +1451,23 @@
   /* MARK: Row tones
      A list row's tone from the Resource's rowTone(): its subtle colour half mixed into the card,
      so a badge of the same tone still shows on it and the text keeps its contrast in light and
-     dark, and opaque, so the pinned cells cover what scrolls under them; muted greys the text. */
+     dark, and opaque, so the pinned cells cover what scrolls under them; muted greys the text.
+     The tint goes in --lathe-row-tone, which the table row's background reads: a background set
+     here, in the base layer, would lose to the row's own in the components layer. */
   .cn-row-tone-success {
-    @apply bg-[color-mix(in_oklab,var(--success-subtle)_50%,var(--card))];
+    @apply [--lathe-row-tone:color-mix(in_oklab,var(--success-subtle)_50%,var(--card))];
   }
 
   .cn-row-tone-warning {
-    @apply bg-[color-mix(in_oklab,var(--warning-subtle)_50%,var(--card))];
+    @apply [--lathe-row-tone:color-mix(in_oklab,var(--warning-subtle)_50%,var(--card))];
   }
 
   .cn-row-tone-danger {
-    @apply bg-[color-mix(in_oklab,var(--destructive-subtle)_50%,var(--card))];
+    @apply [--lathe-row-tone:color-mix(in_oklab,var(--destructive-subtle)_50%,var(--card))];
   }
 
   .cn-row-tone-info {
-    @apply bg-[color-mix(in_oklab,var(--info-subtle)_50%,var(--card))];
+    @apply [--lathe-row-tone:color-mix(in_oklab,var(--info-subtle)_50%,var(--card))];
   }
 
   .cn-row-tone-muted {

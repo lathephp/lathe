@@ -918,8 +918,9 @@
     @apply outline-2 -outline-offset-2 outline-ring;
   }
 
+  /* A row's tone from its style's cn-row-tone-* hands its tint over in --lathe-row-tone. */
   [data-lathe-table] tbody tr {
-    @apply bg-card;
+    @apply bg-[var(--lathe-row-tone,var(--card))];
   }
 
   /* The totals close the table on the muted ground, their figures in weight 600. */

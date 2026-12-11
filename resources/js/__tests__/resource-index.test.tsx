@@ -200,6 +200,13 @@ describe('orders table', () => {
     expect(bodyRows()[0]?.classList.contains('even:bg-muted/50')).toBe(false);
   });
 
+  it('leaves the stripe off a tinted row, so its tone shows on an even row', () => {
+    const toned = rows(4).map((row, index) => (index === 1 ? { ...row, tone: 'warning' } : index === 3 ? { ...row, tone: 'muted' } : row));
+    renderOrders({ rows: toned, tableStyle: { density: 'comfortable', striped: true } });
+
+    expect(bodyRows().map((element) => element.classList.contains('even:bg-muted/50'))).toEqual([true, false, true, true]);
+  });
+
   it('scrolls sideways inside its card and keeps the first column', () => {
     renderOrders();
 

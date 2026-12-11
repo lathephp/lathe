@@ -192,7 +192,10 @@ export function ResourceTable({ resource, table, state, loading, selection, sort
   // The keys of the groups folded shut.
   const [collapsed, setCollapsed] = useState<string[]>([]);
   // TableStyle tight forces the compact height whatever the panel density.
-  const bodyRow = rowClass(resource.definition.tableStyle === 'tight' ? 'compact' : tableStyle.density, tableStyle.striped);
+  const density = resource.definition.tableStyle === 'tight' ? 'compact' : tableStyle.density;
+  const bodyRow = rowClass(density, tableStyle.striped);
+  // A tinted row drops the stripe, a utility that would cover its tint on an even row.
+  const tintedRow = rowClass(density, false);
   const border = showColumnBorders && 'border-e border-border last:border-e-0';
   // A lens has no picker, nor the error page, which sends no allColumns.
   const picker = (table.allColumns ?? []).length > 0;
@@ -467,7 +470,7 @@ export function ResourceTable({ resource, table, state, loading, selection, sort
                       />
                     )}
                     {!folded && (
-                      <tr data-row={row.id} className={cn('group', bodyRow, tone && `cn-row-tone-${tone}`)}>
+                      <tr data-row={row.id} className={cn('group', tone === undefined || tone === 'muted' ? bodyRow : tintedRow, tone && `cn-row-tone-${tone}`)}>
                         <td tabIndex={stop(row, 0)} className={cn(checkboxColumn, border, cursorCell)}>
                           {/* eslint-disable-next-line lathe/no-raw-ui -- the table's selection boxes stay native, the shipped design of a row's tick */}
                           <input

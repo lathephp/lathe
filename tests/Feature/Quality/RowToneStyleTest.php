@@ -11,3 +11,22 @@ it('draws each row tone in the style', function (string $style) {
 
     expect($missing)->toBe([]);
 })->with(['nova', 'vega', 'lyra', 'maia', 'mira', 'luma', 'rhea', 'sera']);
+
+// A style is imported into the base layer, and app.css gives the table's body rows their card
+// ground in the components layer, which wins over any background a style sets. So a tint is
+// handed over in --lathe-row-tone, which the row's own background reads.
+it('tints a row through the property the table row reads', function (string $style) {
+    $root = dirname(__DIR__, 3);
+    $css = (string) file_get_contents("{$root}/resources/css/styles/style-{$style}.css");
+    $app = (string) file_get_contents("{$root}/resources/css/app.css");
+
+    preg_match_all('/\.cn-row-tone-(success|warning|danger|info) \{([^}]*)\}/', $css, $rules, PREG_SET_ORDER);
+
+    expect($rules)->toHaveCount(4);
+
+    foreach ($rules as [, $tone, $body]) {
+        expect($body)->toContain('--lathe-row-tone')->not->toMatch('/(^|\s)bg-|background/');
+    }
+
+    expect($app)->toMatch('/\[data-lathe-table\] tbody tr \{\s*@apply bg-\[var\(--lathe-row-tone,var\(--card\)\)\];/');
+})->with(['nova', 'vega', 'lyra', 'maia', 'mira', 'luma', 'rhea', 'sera']);
