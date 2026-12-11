@@ -120,7 +120,7 @@ export function IndexToolbar({ resource, lens, q, visit, polling, selection, cou
                 : __('All :count selected', { count: total })
               : __(':count selected', { count: selection.selected.size })}
           </span>
-          {!selection.all && more && (
+          {!selection.all && more && resource.definition.selectAllMatching !== false && (
             <Button variant="link" size="xs" className="px-0" onClick={selection.selectAllMatching}>
               {total === null ? __('Select all matching rows') : __('Select all :count', { count: total })}
             </Button>

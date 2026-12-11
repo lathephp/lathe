@@ -229,6 +229,8 @@ return $definition->model(\App\Models\Post::class)->perPage([25, 50, 100]);
 
 `paginationType()` takes `PaginationType::Links` (page numbers), `Simple` (previous and next) or `LoadMore`. To set the page size of a relation panel, call `perPageOptions()` on the relation field. See [Relationships](relationships.md).
 
+A list offers "Select all N" once the page is ticked. Call `selectAllMatching(false)` to remove it, and the `mod+shift+a` shortcut with it. The server then answers 422 to a bulk request that selects every matching row, so staff act on the rows they ticked.
+
 ### Default sort
 
 With no sort in the URL, a list shows its newest records first, by primary key. `defaultSort()` names the column and direction a list opens in instead:

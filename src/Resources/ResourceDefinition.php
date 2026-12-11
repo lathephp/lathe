@@ -102,6 +102,8 @@ class ResourceDefinition
 
     protected bool $borderless = false;
 
+    protected bool $selectAllMatching = true;
+
     protected ?string $defaultGroup = null;
 
     protected bool $groupMenu = true;
@@ -443,6 +445,20 @@ class ResourceDefinition
     public function idListMax(int $max): static
     {
         return $this->limit('limits.id_list_max', $max);
+    }
+
+    /**
+     * Whether the list offers "Select all N" and accepts a select-all-matching selection. Off, the
+     * server answers 422 to one, so a forged request cannot reach rows nobody ticked.
+     */
+    public function selectAllMatching(bool $offer = true): static
+    {
+        return $this->set(fn () => $this->selectAllMatching = $offer);
+    }
+
+    public function offersSelectAllMatching(): bool
+    {
+        return $this->selectAllMatching;
     }
 
     public function hasSeeCallback(): bool
@@ -827,6 +843,7 @@ class ResourceDefinition
             'searchTermWords' => $this->getSearchTermWords(),
             'filterRemoteThreshold' => $this->getFilterRemoteThreshold(),
             'idListMax' => $this->getIdListMax(),
+            'selectAllMatching' => $this->selectAllMatching,
             'defaultGroup' => $this->defaultGroup,
         ];
     }

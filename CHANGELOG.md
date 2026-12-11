@@ -6,6 +6,7 @@ All notable changes to Lathe are listed here. The format follows [Keep a Changel
 
 ### Added
 
+- `[api]` `selectAllMatching(false)` on the definition removes "Select all N" and the `mod+shift+a` shortcut from a list, and the server answers 422 to a select-all-matching selection on it. Customers hides it.
 - `[api]` `groupMenu(false)` on the definition hides the toolbar's Group menu; the default group and a `?group=` link still group the rows, and `?group=_none` still turns grouping off. The payload's `groups.available` is empty for such a Resource.
 - `[api]` `orderUsing(Closure $order)` on a group orders the groups itself: it gets the query and the direction and adds its own order, where a group sorted by its column's values. The rows inside each group keep the list's sort. Orders' Status groups read Pending, Paid, Shipped, Cancelled, and descending reverses them, where they read A to Z.
 - `[api]` `defaultSort(string $column, string $direction = 'asc')` on the definition names the order a list opens in when the URL and the saved tab name no sort; a sort the user picks replaces it, and the primary key still breaks ties. Orders opens newest Placed first, and Products by name, A to Z.

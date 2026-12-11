@@ -102,6 +102,8 @@ export interface ResourceDefinition {
   showColumnBorders: boolean;
   softDeletes: boolean;
   savedTabs: boolean;
+  /** False when the list never offers "Select all N" and the server refuses a select-all-matching selection; absent means offered. */
+  selectAllMatching?: boolean;
 }
 
 export interface RowGroup {

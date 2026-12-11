@@ -83,7 +83,7 @@ function IndexPage({ resource, table, state, count, error, lens, actions, widget
     () => {
       selection.selectAllMatching();
     },
-    selects,
+    selects && resource.definition.selectAllMatching !== false,
   );
 
   // Plugins hear about a filter change through the event bus.

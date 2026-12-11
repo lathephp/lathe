@@ -98,6 +98,10 @@ class LatheRequest extends Request
             throw $this->invalidSelection(Lathe::__('The selection mode must be ids or all.'));
         }
 
+        if ($mode === 'all' && ! $this->resourceOrFail()::make()->definition()->offersSelectAllMatching()) {
+            throw $this->invalidSelection(Lathe::__('This list cannot select every matching row.'));
+        }
+
         foreach (['q', 'tab', 'saved_tab', 'trashed', 'lens', 'via'] as $key) {
             if (isset($data[$key]) && ! is_string($data[$key])) {
                 throw $this->invalidSelection(Lathe::__('The selection must be an object.'));

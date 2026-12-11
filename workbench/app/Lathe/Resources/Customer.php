@@ -20,6 +20,7 @@ class Customer extends Resource
             ->subtitle('email')
             ->searchable(['name', LikeSearch::contains('email')])
             ->globallySearchable()
+            ->selectAllMatching(false)
             ->icon('Users');
     }
 

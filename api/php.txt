@@ -3560,6 +3560,7 @@ Lathe\Resources\ResourceDefinition::bool $frozen  [protected]
 Lathe\Resources\ResourceDefinition::bool $globallySearchable  [protected]
 Lathe\Resources\ResourceDefinition::bool $groupMenu  [protected]
 Lathe\Resources\ResourceDefinition::bool $savedTabs  [protected]
+Lathe\Resources\ResourceDefinition::bool $selectAllMatching  [protected]
 Lathe\Resources\ResourceDefinition::bool $showColumnBorders  [protected]
 Lathe\Resources\ResourceDefinition::bool $showPollingToggle  [protected]
 Lathe\Resources\ResourceDefinition::borderless(bool $borderless = true): static
@@ -3631,6 +3632,7 @@ Lathe\Resources\ResourceDefinition::model(string $model): static
 Lathe\Resources\ResourceDefinition::modelIsScoutSearchable(): bool
 Lathe\Resources\ResourceDefinition::modelKeepsUpdatedAt(): bool
 Lathe\Resources\ResourceDefinition::navigationLabel(?string $label): static
+Lathe\Resources\ResourceDefinition::offersSelectAllMatching(): bool
 Lathe\Resources\ResourceDefinition::options(): array
 Lathe\Resources\ResourceDefinition::paginationType(Lathe\Enums\PaginationType $type): static
 Lathe\Resources\ResourceDefinition::parent(string $parent, string $relationship): static
@@ -3645,6 +3647,7 @@ Lathe\Resources\ResourceDefinition::searchTermChars(int $chars): static
 Lathe\Resources\ResourceDefinition::searchTermWords(int $words): static
 Lathe\Resources\ResourceDefinition::searchable(array $columns): static
 Lathe\Resources\ResourceDefinition::seenBy(Illuminate\Http\Request $request): bool
+Lathe\Resources\ResourceDefinition::selectAllMatching(bool $offer = true): static
 Lathe\Resources\ResourceDefinition::set(Closure $change): static  [protected]
 Lathe\Resources\ResourceDefinition::shouldDisplayInNavigation(): bool
 Lathe\Resources\ResourceDefinition::shouldShowColumnBorders(): bool
