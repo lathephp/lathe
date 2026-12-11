@@ -1,6 +1,7 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { lazy, Suspense } from 'react';
 import { useShortcut, useTranslation } from '@lathephp/core';
+import { Alert, AlertDescription } from '@lathephp/ui';
 import { AfterDelay, skeletonBar } from '../../lib/instant';
 import { Card } from '../../components/ui/Card';
 import type { DetailProps } from '../../fields/types';
@@ -42,9 +43,9 @@ function DetailPage({ resource, record, actions, widgets = [] }: DetailPageProps
       <Head title={title} />
       <DetailHeader resource={resource} record={record} actions={actions} />
       {record.trashed ? (
-        <div role="status" data-lathe-banner className="rounded-md border border-warning bg-warning-subtle px-4 py-3 text-sm font-medium text-warning-subtle-foreground">
-          {__('Soft Deleted')}
-        </div>
+        <Alert variant="warning" role="status" data-lathe-banner>
+          <AlertDescription>{__('Soft Deleted')}</AlertDescription>
+        </Alert>
       ) : null}
       {widgets.length > 0 && (
         <Suspense fallback={<div aria-hidden="true" className="min-h-40" />}>

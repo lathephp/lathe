@@ -63,6 +63,8 @@ describe('the impersonation banner', () => {
 
     const banner = await screen.findByRole('status');
     expect(banner.textContent).toContain('You are currently impersonating Editor User.');
+    expect(banner.getAttribute('data-slot')).toBe('alert');
+    expect(banner.className).toContain('cn-alert-variant-warning');
 
     fireEvent.click(screen.getByRole('button', { name: 'Stop Impersonating' }));
 

@@ -60,6 +60,7 @@ describe('detail actions', () => {
     renderDetail(true, { restore: true, forceDelete: true, delete: true, update: true });
 
     expect(screen.getByRole('status').textContent).toBe('Soft Deleted');
+    expect(screen.getByRole('status').className).toContain('cn-alert-variant-warning');
     expect(screen.getAllByText('Hello World').length).toBeGreaterThan(0);
     expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull();
     expect(screen.queryByRole('link', { name: /Edit/ })).toBeNull();
