@@ -1,15 +1,15 @@
 import { ApiError, formatNumber, request, toast, useLathe, useTranslation } from '@lathephp/core';
 import { Button } from '@lathephp/ui';
-import { Check, File as FileIcon } from 'lucide-react';
+import { File as FileIcon } from 'lucide-react';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { Modal, ModalClose, ModalFooter, ModalHeader, ModalTitle } from '../components/Modal';
 import { FilePicker } from '../components/ui/FilePicker';
 import { Select } from '../components/ui/Select';
 import type { SelectionDescriptor } from '../index/useRowSelection';
-import { cn } from '../lib/cn';
 import { uploadImportFile } from './import/uploadImportFile';
 import { QUEUE_WORKER_HINT_MS } from './RunToasts';
 import { runAction } from './runAction';
+import { StepBar } from './StepBar';
 import type { ActionMeta, ActionRun } from './types';
 
 /** How often the dry run's status is read, as the progress toast does. */
@@ -238,32 +238,7 @@ export function ImportModal({ base, action, selection, onClose }: ImportModalPro
         <ModalHeader>
           <ModalTitle id={titleId}>{action.name}</ModalTitle>
         </ModalHeader>
-        {/* The number in each dot is CSS content, so a step reads as its name alone. */}
-        <ol aria-label={__('Steps')} className="flex items-center gap-3 max-md:flex-wrap max-md:gap-x-4 max-md:gap-y-2">
-          {steps.map((label, index) => (
-            <li
-              key={label}
-              aria-current={index === current ? 'step' : undefined}
-              className={cn(
-                "flex flex-1 items-center gap-2 text-[13px] font-medium whitespace-nowrap after:ms-1 after:h-px after:flex-1 after:bg-border after:content-[''] last:flex-none last:after:hidden max-md:flex-none max-md:after:hidden",
-                index <= current ? 'text-foreground' : 'text-muted-foreground',
-              )}
-            >
-              <span
-                data-step={index + 1}
-                className={cn(
-                  'inline-flex size-[22px] shrink-0 items-center justify-center rounded-full text-xs font-semibold',
-                  index < current && 'bg-success-subtle text-success-subtle-foreground',
-                  index === current && 'bg-primary text-primary-foreground before:content-[attr(data-step)]',
-                  index > current && 'border border-border before:content-[attr(data-step)]',
-                )}
-              >
-                {index < current && <Check aria-hidden="true" className="size-3" strokeWidth={3} />}
-              </span>
-              {label}
-            </li>
-          ))}
-        </ol>
+        <StepBar steps={steps} current={current} />
         {detected !== null && (
           <div className="flex items-center gap-2.5 rounded-lg border border-border px-3 py-2.5 text-sm">
             <FileIcon aria-hidden="true" className="size-[18px] shrink-0 text-muted-foreground" />
