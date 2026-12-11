@@ -13,7 +13,7 @@ class Revenue extends ValueWidget
 {
     public function calculate(LatheRequest $request): mixed
     {
-        return $this->sum($request, Order::class, 'total_cents', 'placed_at')
+        return $this->sum($request, $this->applyFilters($request, Order::query()), 'total_cents', 'placed_at')
             ->transform(fn (int|float $cents) => round($cents / 100, 2))
             ->dollars()
             ->format('.00');

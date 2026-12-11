@@ -93,6 +93,9 @@ abstract class Widget
 
     protected ?Resource $filterHost = null;
 
+    /** @var (Closure(Builder<Model>): Builder<Model>)|null */
+    protected ?Closure $listView = null;
+
     protected ?string $link = null;
 
     /** The internal key of a stored response: the model and column names its value came from. */
@@ -240,15 +243,36 @@ abstract class Widget
     }
 
     /**
+     * Bind the host Resource index's whole view, tab, search and filters. The Resource
+     * widget endpoint calls this; a lens card keeps following filters only.
+     *
+     * @internal
+     *
+     * @param  Closure(Builder<Model>): Builder<Model>  $view
+     */
+    public function withListView(Closure $view): static
+    {
+        $this->listView = $view;
+
+        return $this;
+    }
+
+    /**
      * The request's filters, the same filter[key] values the index reads, applied to a query
-     * over the host's model. A calculate() that should follow the index filters calls it. It
-     * changes nothing on a dashboard, where no filters are bound.
+     * over the host's model. On a Resource card it follows the whole list view, the active
+     * tab and the search as well, so a card agrees with the rows below it. A calculate()
+     * that should follow the index calls it. It changes nothing on a dashboard, where
+     * nothing is bound.
      *
      * @param  Builder<Model>  $query
      * @return Builder<Model>
      */
     public function applyFilters(LatheRequest $request, Builder $query): Builder
     {
+        if ($this->listView !== null) {
+            return ($this->listView)($query);
+        }
+
         $filters = $request->query('filter');
 
         if ($this->filterHost === null || $filters === null) {
@@ -614,7 +638,8 @@ abstract class Widget
     }
 
     /**
-     * The card, where it is mounted, the range, the user's zone, the filters and the user.
+     * The card, where it is mounted, the range, the user's zone, the filters, the tab, the
+     * search and the user.
      */
     protected function cacheKey(LatheRequest $request): string
     {
@@ -629,6 +654,8 @@ abstract class Widget
             $request->query('range'),
             app(Timezone::class)->forRequest($request),
             md5((string) json_encode($request->query('filter'))),
+            $request->query('tab'),
+            $request->query('q'),
             $this->cacheAcrossUsers ? null : $guard.':'.(is_scalar($id) ? $id : ''),
         ]));
     }

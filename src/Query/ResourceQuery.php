@@ -211,6 +211,21 @@ class ResourceQuery
     }
 
     /**
+     * The index's view of a query over the Resource's model: the active tab, then the
+     * search, then the filters, the order scoped() applies them in. A widget card on the
+     * index calls it through Widget::applyFilters().
+     *
+     * @internal
+     *
+     * @param  Builder<Model>  $query
+     * @return Builder<Model>
+     */
+    public function applyListView(Builder $query): Builder
+    {
+        return $this->applyFilters($this->applySearch($this->applyTab($query)));
+    }
+
+    /**
      * The pivot fields of the panel, empty unless the rows come through a pivot relation.
      *
      * @return list<Field>

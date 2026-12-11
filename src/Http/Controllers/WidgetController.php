@@ -94,7 +94,8 @@ class WidgetController
             'resource:'.$class::uriKey().':'.(is_string($resourceId) ? $resourceId : ''),
             fn (Widget $found) => $found
                 ->withResourceScope($class::newModel()::class, fn (Builder $query) => $class::widgetQuery($request, $query))
-                ->withFilters(collect($class::make()->availableFilters($request)), $class::make()),
+                ->withFilters(collect($class::make()->availableFilters($request)), $class::make())
+                ->withListView(fn (Builder $query) => (new ResourceQuery($class::make(), $request))->applyListView($query)),
         );
     }
 
