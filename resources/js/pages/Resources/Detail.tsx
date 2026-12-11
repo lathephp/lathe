@@ -7,7 +7,7 @@ import { Card } from '../../components/ui/Card';
 import type { DetailProps } from '../../fields/types';
 import type { ResourceDefinition } from '../../index/types';
 import { DetailHeader } from '../../records/DetailHeader';
-import { EditInPlace, editInPlace } from '../../records/editInPlace';
+import { editInPlace, useEditInPlace } from '../../records/editInPlace';
 import { RecordColumns } from '../../records/RecordColumns';
 import { PageHeader } from '../../layout/PageHeader';
 import type { SharedProps } from '../../types';
@@ -17,6 +17,8 @@ import type { WidgetDescriptor } from '../../widgets/types';
 const ResourcePlugins = lazy(() => import('../../records/ResourcePlugins').then((module) => ({ default: module.ResourcePlugins })));
 // The cards load only when the page lists one.
 const ResourceWidgets = lazy(() => import('../../widgets/ResourceWidgets').then((module) => ({ default: module.ResourceWidgets })));
+// The edit dialog or sheet loads on the first Edit of a Resource that edits in place.
+const EditSurface = lazy(() => import('../../records/EditSurface').then((module) => ({ default: module.EditSurface })));
 
 /** One record: its relations as tabs, its fields in a Details card and its related records in cards. */
 type DetailPageProps = DetailProps & { widgets?: WidgetDescriptor[] };
@@ -31,6 +33,8 @@ function DetailPage({ resource, record, actions, widgets = [] }: DetailPageProps
   const { __ } = useTranslation();
   const { basePath } = usePage<SharedProps>().props;
   const recordPath = `${basePath}/resources/${resource.uriKey}/${String(id)}`;
+  const editIn = (resource.definition as Pick<ResourceDefinition, 'editIn'> | undefined)?.editIn;
+  const [editing, closeEdit] = useEditInPlace(resource.uriKey, editIn);
 
   useShortcut(
     'e',
@@ -46,7 +50,11 @@ function DetailPage({ resource, record, actions, widgets = [] }: DetailPageProps
     <div className="space-y-6">
       <Head title={title} />
       <DetailHeader resource={resource} record={record} actions={actions} />
-      <EditInPlace uriKey={resource.uriKey} singularLabel={resource.singularLabel} editIn={(resource.definition as Pick<ResourceDefinition, 'editIn'> | undefined)?.editIn} />
+      {editing !== null && (
+        <Suspense fallback={null}>
+          <EditSurface uriKey={resource.uriKey} singularLabel={resource.singularLabel} id={editing.id} title={editing.title} sheet={editIn === 'sheet'} onClose={closeEdit} />
+        </Suspense>
+      )}
       {record.trashed ? (
         <Alert variant="warning" role="status" data-lathe-banner>
           <AlertDescription>{__('Soft Deleted')}</AlertDescription>

@@ -22,7 +22,7 @@ import { phone, usePreview } from '../../index/usePreview';
 import type { IndexSkeletonHint, SharedProps } from '../../types';
 import type { WidgetDescriptor } from '../../widgets/types';
 import { PageHeader } from '../../layout/PageHeader';
-import { EditInPlace } from '../../records/editInPlace';
+import { useEditInPlace } from '../../records/editInPlace';
 import { buttonClass } from '../../components/ui/Button';
 
 // The menus load after the rows, so the action code stays out of the index's first load.
@@ -30,6 +30,8 @@ const ActionBar = lazy(() => import('../../actions/ActionBar').then((module) => 
 const DeleteMenu = lazy(() => import('../../actions/DeleteMenu').then((module) => ({ default: module.DeleteMenu })));
 // The cards load only when the page lists one, so the grid stays out of the index's first load.
 const ResourceWidgets = lazy(() => import('../../widgets/ResourceWidgets').then((module) => ({ default: module.ResourceWidgets })));
+// The edit dialog or sheet loads on the first Edit of a Resource that edits in place.
+const EditSurface = lazy(() => import('../../records/EditSurface').then((module) => ({ default: module.EditSurface })));
 const { RenderHook } = __panel;
 
 // Back and Forward paint the rows the history entry kept, which an inline save, an undo or a
@@ -57,6 +59,7 @@ function IndexPage({ resource, table, state, count, error, lens, actions, widget
   const index = useIndexState({ perPage: resource.perPageOptions[0] ?? state.perPage });
   const filtered = index.state.q !== undefined || index.state.filter !== undefined;
   const { polling, showPollingToggle } = resource.definition;
+  const [editing, closeEdit] = useEditInPlace(resource.uriKey, resource.definition.editIn);
   const pollingChoice = usePollingChoice(resource.uriKey);
   const selection = useRowSelection();
   const more = useLoadMore(resource.uriKey, table, state);
@@ -281,7 +284,11 @@ function IndexPage({ resource, table, state, count, error, lens, actions, widget
         )}
         </div>
         {views?.overlays}
-        <EditInPlace uriKey={resource.uriKey} singularLabel={resource.singularLabel} editIn={resource.definition.editIn} />
+        {editing !== null && (
+          <Suspense fallback={null}>
+            <EditSurface uriKey={resource.uriKey} singularLabel={resource.singularLabel} id={editing.id} title={editing.title} sheet={resource.definition.editIn === 'sheet'} onClose={closeEdit} />
+          </Suspense>
+        )}
         </div>
       </div>
     );
