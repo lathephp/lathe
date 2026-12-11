@@ -42,6 +42,18 @@ describe('editIn modal on the list', () => {
     expect(within(dialog).getByLabelText('Name').closest('form')?.hasAttribute('data-lathe-form')).toBe(true);
   });
 
+  // The title outranks the form's headings in every style; a form of one section needs no heading under it.
+  it('heads with the record title at a heading size, over a one-section form with no section heading', async () => {
+    server();
+    renderList('modal');
+
+    const dialog = await openFromPencil();
+
+    expect(within(dialog).getByRole('heading', { name: 'Grace Hopper' }).className.split(' ')).toEqual(expect.arrayContaining(['text-lg', 'font-semibold']));
+    expect(within(dialog).queryByRole('heading', { name: 'Details' })).toBeNull();
+    expect(within(dialog).getByRole('region', { name: 'Details' })).toBeTruthy();
+  });
+
   it('saves with a PUT, then closes, toasts and reloads the list', async () => {
     const puts = server();
     renderList('modal');

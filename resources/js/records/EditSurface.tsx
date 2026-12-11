@@ -78,7 +78,8 @@ export function EditSurface({ uriKey, singularLabel, id, title, sheet, onClose }
   return createPortal(
     <Modal labelledBy={titleId} onClose={close} className={sheet ? sheetClass : dialogClass}>
       <div className="flex items-start gap-3 border-b border-border px-6 py-5">
-        <ModalTitle id={titleId} className="min-w-0 truncate">
+        {/* A heading size in every style, so the title outranks the form's section headings. */}
+        <ModalTitle id={titleId} className="min-w-0 truncate text-lg leading-7 font-semibold">
           {title}
         </ModalTitle>
         <Button variant="ghost" size="icon-sm" aria-label={__('Close')} className="ms-auto size-[30px] shrink-0 text-muted-foreground" onClick={close}>

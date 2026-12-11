@@ -47,10 +47,13 @@ export interface RecordLayoutProps {
 
 /** The panels, grids and tab groups of a detail page or a form. Below 768 px every grid is one column. */
 export function RecordLayout(props: RecordLayoutProps) {
+  // A sheet of one section heads with its own title, so the section's heading would repeat a level down.
+  const lone = props.bare === true && props.blocks.length === 1;
+
   return (
     <div className="space-y-6">
       {props.blocks.map((block, index) => (
-        <Block key={blockKey(block, index)} block={block} {...props} />
+        <Block key={blockKey(block, index)} block={block} {...props} lone={lone} />
       ))}
     </div>
   );
@@ -81,7 +84,7 @@ function hasError(tab: TabData, errorKeys: ReadonlySet<string> | undefined): boo
   return errorKeys !== undefined && tab.items.flatMap(fieldKeys).some((key) => errorKeys.has(key));
 }
 
-function Block({ block, ...props }: RecordLayoutProps & { block: LayoutBlock }) {
+function Block({ block, ...props }: RecordLayoutProps & { block: LayoutBlock; lone: boolean }) {
   if (block.type === 'panel') {
     return <Panel panel={block} {...props} />;
   }
@@ -115,7 +118,7 @@ function Block({ block, ...props }: RecordLayoutProps & { block: LayoutBlock }) 
   return detailField === undefined ? null : <SingularRelationPanel field={detailField} />;
 }
 
-function Panel({ panel, renderField, borderless, detail, bare }: RecordLayoutProps & { panel: PanelBlock }) {
+function Panel({ panel, renderField, borderless, detail, bare, lone }: RecordLayoutProps & { panel: PanelBlock; lone: boolean }) {
   const { __ } = useTranslation();
   const [open, setOpen] = useState(!panel.collapsed);
   const [all, setAll] = useState(false);
@@ -124,7 +127,7 @@ function Panel({ panel, renderField, borderless, detail, bare }: RecordLayoutPro
   const bodyId = `panel-${panel.attribute}`;
   const fieldsId = `${bodyId}-fields`;
   const Frame = bare === true ? 'div' : Card;
-  const heading = panel.hideHeading ? null : panel.collapsible ? (
+  const heading = panel.hideHeading || (lone && !panel.collapsible) ? null : panel.collapsible ? (
     <CollapsibleTrigger
       open={open}
       aria-controls={fieldsId}
