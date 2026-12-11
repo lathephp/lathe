@@ -1989,6 +1989,7 @@ Lathe\Field\OptionList::countries(): array  [static]
 Lathe\Field\OptionList::normalize(mixed $source, string $field): array  [static]
 Lathe\Field\OptionList::timezones(): array  [static]
 Lathe\Field\PasswordField::__construct(string $label = 'Password', Closure|string|null $attribute = 'password', ?Closure $resolver = NULL)
+Lathe\Field\PasswordField::revealable(bool $revealable = true): static
 Lathe\Field\PasswordField::string $component  [protected]
 Lathe\Field\PasswordLifecycle::persist(object $model, string $attribute, mixed $value): ?Closure
 Lathe\Field\PasswordLifecycle::present(mixed $raw, object $record, string $attribute): mixed
