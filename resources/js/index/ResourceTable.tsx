@@ -42,7 +42,7 @@ export function editsInline(column: Column, row: { abilities: Record<string, boo
   // A shipped order may only stay shipped, so its Status reads like any read-only cell.
   const fixed = options !== undefined && (options.length === 0 || (!Array.isArray(cell?.value) && options.every((option) => option.value === String(cell?.value))));
 
-  return column.inline === true && cell?.readOnly !== true && row.abilities.update === true && row.abilities.inlineEdit !== false && !fixed;
+  return column.inline === true && cell?.readOnly !== true && (column.inlineRecord === true || (row.abilities.update === true && row.abilities.inlineEdit !== false)) && !fixed;
 }
 
 export const rowHeights = { compact: 'h-8', comfortable: 'h-10', spacious: 'h-14' };
@@ -535,7 +535,7 @@ export function ResourceTable({ resource, table, state, loading, selection, sort
                               {cell !== undefined &&
                                 (inline ? (
                                   <InlineCell
-                                    uriKey={resource.uriKey}
+                                    uriKey={column.inlineRecord === true && lens != null ? `${resource.uriKey}/lenses/${lens.uriKey}` : resource.uriKey}
                                     rowId={row.id}
                                     column={column as unknown as FieldSchema}
                                     cell={cell}

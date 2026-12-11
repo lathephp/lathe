@@ -49,6 +49,11 @@ class Field implements JsonSerializable
 
     protected bool $inline = false;
 
+    /** The lens row's record an inline save of this field writes to, and that record's attribute. */
+    protected ?Closure $inlineRecord = null;
+
+    protected ?string $inlineRecordAttribute = null;
+
     /** Whether a successful inline save of this field reloads the list's rows, tab counts and summaries. */
     protected bool $refreshesTable = false;
 
@@ -289,6 +294,55 @@ class Field implements JsonSerializable
         $this->inline = $inline;
 
         return $this;
+    }
+
+    /**
+     * On a lens, save this inline cell to the record the closure returns for the row, such as
+     * fn (object $row) => Customer::find($row->customer_id), under that record's Resource. The
+     * attribute names the record's column and defaults to this field's attribute.
+     */
+    public function inlineRecord(Closure $record, ?string $attribute = null): static
+    {
+        $this->mutate();
+        $this->inlineRecord = $record;
+        $this->inlineRecordAttribute = $attribute;
+
+        return $this;
+    }
+
+    /**
+     * The record an inline save of this lens cell writes to, or null when the closure finds none.
+     *
+     * @internal
+     */
+    public function inlineRecordFor(Model $row): ?Model
+    {
+        $record = $this->inlineRecord === null ? null : ($this->inlineRecord)($row);
+
+        return $record instanceof Model ? $record : null;
+    }
+
+    /**
+     * Whether an inline save of this lens cell writes to a record of its own.
+     *
+     * @internal
+     */
+    public function savesToInlineRecord(): bool
+    {
+        return $this->inlineRecord !== null;
+    }
+
+    /**
+     * This field as its inlineRecord() record holds it: Customer validates and fills the customer's name.
+     *
+     * @internal
+     */
+    public function onInlineRecord(): static
+    {
+        $field = clone $this;
+        $field->attribute = $this->inlineRecordAttribute ?? $this->attribute;
+
+        return $field;
     }
 
     /**
@@ -1460,6 +1514,7 @@ class Field implements JsonSerializable
             'computed' => $this->isComputed(),
             'inline' => $this->isInlineEditable(Evaluator::currentRequest()),
             ...($this->refreshesTable ? ['refreshesTable' => true] : []),
+            ...($this->inlineRecord !== null ? ['inlineRecord' => true] : []),
             'visibleWhen' => $this->visibleWhen,
             'requiredWhen' => $this->requiredWhen,
             'readonlyWhen' => $this->readonlyWhen,

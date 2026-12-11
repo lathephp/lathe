@@ -144,6 +144,16 @@ A grouped lens keeps the Resource's [tabs](../organizing/layout.md#tabs): the vi
 
 Ticked rows and "Select all matching" name groups by the row key, so the ids of a ticked Customer totals row are customer ids. An action on them gets one model per group, holding only the select's columns (`customer_id`, `customer_name`, `orders_count` and `spent_cents` here) and no primary key. Its Action Events entry names no record. Export writes the lens's own fields as columns. Lathe reads a selection through a query over the lens's grouped query, chunked by the row key, so a large run reads each group once. Delete, force delete and restore answer 422 on a grouped lens, as a row key is no record's key.
 
+A grouped row is no record, so a lens field edits in place only with `inlineRecord()`, which names the record a save writes to:
+
+```php
+Field::text('Customer', 'customer_name')
+    ->inline()
+    ->inlineRecord(fn (Order $row) => Customer::find($row->customer_id), 'name'),
+```
+
+The closure gets the lens row and returns the record, or null. The second argument names that record's attribute and defaults to the field's own. Lathe reads the row again through the lens's query, with the list's tab, filters and search, and answers 404 when the lens no longer returns it or the closure returns null. The save then runs under the record's own Resource: its Edit query, its `update` and `inlineEdit` abilities, the lens field's rules, the Resource's hooks and its action event. The cell edits on every row, since the server decides. A row's first save sends no stale-edit token, so loading the lens reads no record per row; the reply carries the record's token, which the next save of that row checks.
+
 ## Search
 
 A lens can have its own search, which the filter bar uses. The `#[Search]` attribute lists the columns. It takes one array:

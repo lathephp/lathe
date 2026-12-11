@@ -9,6 +9,8 @@ use Lathe\Field\Field;
 use Lathe\Http\Requests\LatheRequest;
 use Lathe\Lenses\Lens;
 use Lathe\Summaries\Summary;
+use Workbench\App\Models\Customer;
+use Workbench\App\Models\Order;
 
 /**
  * One row per customer: how many orders they placed and what they spent, grouped by customer_id.
@@ -21,7 +23,7 @@ class CustomerTotals extends Lens
         $spent = Field::currency('Spent', 'spent_cents')->asMinorUnits()->sortable();
 
         return [
-            Field::text('Customer', 'customer_name'),
+            Field::text('Customer', 'customer_name')->rules('required', 'max:255')->inline()->inlineRecord(fn (Order $row) => Customer::find($row->customer_id), 'name'),
             Field::number('Orders', 'orders_count')->sortable(),
             $spent->summarize(
                 Summary::using(fn (Builder $query) => DB::query()->fromSub($query, 'totals')->sum('spent_cents'))

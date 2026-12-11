@@ -204,6 +204,8 @@ Field::text('Customer email', 'customer.email')
 
 The save goes to the customer, not the order. The user needs `update` and `inlineEdit` on the order and `update` on the customer, under the customer's Resource; otherwise the cell reads as plain text and a save answers 403. `{{resourceId}}` in the rules is the customer's id, the customer Resource's `beforeUpdate()` and `afterUpdate()` run, and the update event, its Action Events entry and the stale-edit check are the customer's. The order's `updated_at` does not change. A row with no customer answers 422. Other rows of the same customer show the new value after the next reload, so such a field usually calls `refreshesTable()`. Only one belongsTo step works: a field on a to-many relation (`items.quantity`) or a deeper path throws when `fields()` builds.
 
+On a lens, `inlineRecord(Closure $record, ?string $attribute = null)` saves a cell to the record the closure returns for the row, under that record's Resource, as on a [grouped lens](../querying/lenses.md#grouped-lenses) whose rows are no records.
+
 A field's attribute can also name one key of a JSON column with Laravel's arrow path. It reads and writes that key and keeps the column's other keys, inline and on the forms:
 
 ```php

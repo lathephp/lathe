@@ -13,6 +13,8 @@ export interface Column {
   sortKey: string;
   /** The cell saves in place (inline()). */
   inline?: boolean;
+  /** A lens cell that saves to its own record through the lens (inlineRecord()); the server authorizes it. */
+  inlineRecord?: boolean;
   textAlign?: 'left' | 'center' | 'right';
   wrapping?: boolean;
   /** Sent only when the user saved a column choice; missing means not pinned. */

@@ -1573,6 +1573,7 @@ Lathe\Field\Field::?Closure $displayCallback  [protected]
 Lathe\Field\Field::?Closure $fillCallback  [protected]
 Lathe\Field\Field::?Closure $filterCallback  [protected]
 Lathe\Field\Field::?Closure $helpCallback  [protected]
+Lathe\Field\Field::?Closure $inlineRecord  [protected]
 Lathe\Field\Field::?Closure $resolveCallback  [protected]
 Lathe\Field\Field::?Closure $resolver  [protected]
 Lathe\Field\Field::?Closure $seeCallback  [protected]
@@ -1584,6 +1585,7 @@ Lathe\Field\Field::?WeakMap $seen  [protected]
 Lathe\Field\Field::?array $filterOptions  [protected]
 Lathe\Field\Field::?array $optionsFrom  [protected]
 Lathe\Field\Field::?int $limit  [protected]
+Lathe\Field\Field::?string $inlineRecordAttribute  [protected]
 Lathe\Field\Field::?string $sortUriKey  [protected]
 Lathe\Field\Field::?string $validationAttribute  [protected]
 Lathe\Field\Field::Closure|array $nullValues  [protected]
@@ -1660,6 +1662,7 @@ Lathe\Field\Field::impliedRules(): array  [protected]
 Lathe\Field\Field::indexCell(Illuminate\Database\Eloquent\Model $model): array
 Lathe\Field\Field::indexWidth(int $pixels): static
 Lathe\Field\Field::inline(bool $inline = true): static
+Lathe\Field\Field::inlineRecord(Closure $record, ?string $attribute = NULL): static
 Lathe\Field\Field::inlineToast(Closure|string $toast): static
 Lathe\Field\Field::inlineToastFor(Lathe\Http\Requests\LatheRequest $request, Illuminate\Database\Eloquent\Model $model): ?string
 Lathe\Field\Field::int $filterScale  [protected]
@@ -2629,6 +2632,9 @@ Lathe\Http\Controllers\Resources\LensController::filters(Lathe\Http\Requests\Lat
 Lathe\Http\Controllers\Resources\LensController::index(Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization, Lathe\Http\Payloads\IndexPayload $payload): Illuminate\Http\JsonResponse
 Lathe\Http\Controllers\Resources\LensController::page(Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization, Lathe\Http\Payloads\IndexPayload $payload): Symfony\Component\HttpFoundation\Response
 Lathe\Http\Controllers\Resources\LensController::viewableLens(Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization): array  [protected]
+Lathe\Http\Controllers\Resources\LensInlineUpdateController::lensRow(Lathe\Http\Requests\LatheRequest $request, string $class, Lathe\Lenses\Lens $lens, string $row): ?Illuminate\Database\Eloquent\Model  [protected]
+Lathe\Http\Controllers\Resources\LensInlineUpdateController::update(Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization, Lathe\Http\Payloads\IndexPayload $payload, string $resource, string $lens, string $row, string $field): Illuminate\Http\JsonResponse
+Lathe\Http\Controllers\Resources\LensInlineUpdateController::viewableLens(Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization): array  [protected]
 Lathe\Http\Controllers\Resources\PeekController::peek(Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization, Lathe\Http\Payloads\RecordPayload $payload, string $resource, string $resourceId): Illuminate\Http\JsonResponse
 Lathe\Http\Controllers\Resources\PeekController::preview(Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization, Lathe\Http\Payloads\RecordPayload $payload, Lathe\Actions\ActionMenu $menu, string $resource, string $resourceId): Illuminate\Http\JsonResponse
 Lathe\Http\Controllers\Resources\PeekController::record(Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization, string $class, string $resourceId): Illuminate\Database\Eloquent\Model  [protected]
@@ -5016,6 +5022,7 @@ class Lathe\Http\Controllers\Resources\InlineUpdateController
 class Lathe\Http\Controllers\Resources\LayoutPreferenceController
 class Lathe\Http\Controllers\Resources\LensActionController
 class Lathe\Http\Controllers\Resources\LensController
+class Lathe\Http\Controllers\Resources\LensInlineUpdateController
 class Lathe\Http\Controllers\Resources\PeekController
 class Lathe\Http\Controllers\Resources\PreviewPreferenceController
 class Lathe\Http\Controllers\Resources\RecordController

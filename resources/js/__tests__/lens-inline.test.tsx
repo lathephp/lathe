@@ -46,6 +46,26 @@ function renderLens() {
 
 const reply = (fields: Record<string, unknown>, updatedAt: string) => new Response(JSON.stringify({ fields, updatedAt }), { status: 200 });
 
+// Orders' Customer totals: one grouped row per customer, keyed by customer_id, with no record abilities.
+function renderTotals() {
+  const orders = indexTable('orders');
+  const customer = { ...orders.columns[0], key: 'customer_name', attribute: 'customer_name', label: 'Customer', sortable: false, sortKey: 'customer_name', inline: true, inlineRecord: true };
+  const totals = { uriKey: 'customer-totals', name: 'Customer Totals', grouped: true as const };
+
+  return renderPage(
+    'Resources/Index',
+    {
+      resource: { uriKey: 'orders', label: 'Orders', singularLabel: 'Order', perPageOptions: [25], searchable: false, softDeletes: false, abilities: { create: false }, definition: { ...definition, clickAction: 'ignore' } },
+      table: { columns: [customer], titleColumn: 'customer_name', rowKey: 'customer_id', rows: [{ id: 7, title: 'Ada', cells: { customer_name: { value: 'Ada', display: 'Ada' } }, abilities: {}, updatedAt: null }], sortKeys: [] },
+      state: { page: 1, perPage: 25, hasMorePages: false },
+      count: { value: 1, exact: true, capped: false, estimated: false },
+      lens: totals,
+      lenses: [totals],
+    },
+    { url: '/lathe/resources/orders/lens/customer-totals' },
+  );
+}
+
 describe('inline edits on a lens', () => {
   it('keeps the first edit of a row when a second cell of it saves', async () => {
     vi.spyOn(globalThis, 'fetch')
@@ -110,5 +130,38 @@ describe('inline edits on a lens', () => {
     const header = panel().querySelector('header')?.textContent ?? '';
     expect(header).toContain('ORD-7');
     expect(header).toContain('Pending');
+  });
+});
+
+// After the preview test: its URL update merges into the last page Inertia rendered.
+describe('a lens cell saved to its own record', () => {
+  it("edits Customer on a grouped row and saves it through the lens's route", async () => {
+    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(reply({ customer_name: { value: 'Ada King', display: 'Ada King' } }, '2026-12-11T08:00:00.000Z'));
+    renderTotals();
+
+    await editCell('Customer');
+    const input = await screen.findByRole<HTMLInputElement>('textbox', { name: 'Customer' });
+    fireEvent.change(input, { target: { value: 'Ada King' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    await waitFor(() => {
+      expect(screen.queryByText('Saving…')).toBeNull();
+    });
+
+    expect(urlOf(fetch.mock.calls[0]?.[0] ?? '')).toBe('/lathe/api/resources/orders/lenses/customer-totals/7/field/customer_name');
+    expect(fetch.mock.calls[0]?.[1]?.method).toBe('PATCH');
+    expect(cellOf('Customer').textContent).toContain('Ada King');
+  });
+
+  it("keeps Pending Orders' Status saving through the order's own route", async () => {
+    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(reply({ status: { value: 'pending', display: 'Pending' } }, '2026-01-15T09:30:02.000Z'));
+    renderLens();
+
+    await editCell('Status');
+    await pick('Pending');
+    await waitFor(() => {
+      expect(screen.queryByText('Saving…')).toBeNull();
+    });
+
+    expect(urlOf(fetch.mock.calls[0]?.[0] ?? '')).toBe('/lathe/api/resources/orders/2/field/status');
   });
 });
