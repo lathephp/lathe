@@ -1,5 +1,4 @@
 import { useTranslation } from '@lathephp/core';
-import { CalendarIcon } from 'lucide-react';
 import { Suspense, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { DatePicker } from '../fields/date/lazy';
 import { Button } from '../components/ui/Button';
@@ -185,10 +184,10 @@ export function InlineEditor({ uriKey, rowId, column, cell, describedBy, invalid
         aria-label={column.label}
         aria-describedby={describedBy}
         aria-invalid={invalid || undefined}
-        className="w-full justify-between gap-2 font-normal aria-expanded:border-focus aria-expanded:bg-card aria-expanded:ring-1 aria-expanded:ring-focus"
+        className="w-full justify-start font-normal aria-expanded:border-focus aria-expanded:bg-card aria-expanded:ring-1 aria-expanded:ring-focus"
       >
+        {/* No calendar icon: a moment in a column sized to it at rest would not fit beside one. */}
         <span className="min-w-0 truncate">{stringValue(cell.value) === '' ? <span className="text-muted-foreground">{__('Pick a date')}</span> : <IndexField field={column} cell={cell} />}</span>
-        <CalendarIcon className="size-4 text-muted-foreground" aria-hidden />
       </Button>
     );
 
