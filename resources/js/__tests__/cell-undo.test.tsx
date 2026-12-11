@@ -151,6 +151,23 @@ describe('undoing cell edits', () => {
     expect(patches(fetch)).toHaveLength(2);
   });
 
+  it("shows the toast text the save sends back, with Undo, in place of the field's default", async () => {
+    const said = new Response(JSON.stringify({ field: 'status', fields: { status: { value: 'paid', display: 'Paid' } }, updatedAt: 't1', toast: 'ORD-00012 is now Paid' }), { status: 200 });
+    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(said).mockResolvedValueOnce(reply('pending', 't2'));
+    renderOrders();
+
+    await change('Paid');
+    const toast = __panel.toasts.get().find((shown) => shown.action !== undefined);
+    expect(toasts()).toEqual(['ORD-00012 is now Paid']);
+    expect(toast?.action?.label).toBe('Undo');
+    toast?.action?.onClick();
+
+    await waitFor(() => {
+      expect(cellOf('Status').textContent).toBe('Pending');
+    });
+    expect(patches(fetch)[1]).toEqual({ value: 'pending', _updated_at: 't1' });
+  });
+
   it('undoes nothing after an action runs, so the records it changed stay as it left them', async () => {
     const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(reply('paid', 't1'));
     renderOrders();

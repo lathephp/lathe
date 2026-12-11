@@ -179,6 +179,13 @@ A user needs both the `update` and the `inlineEdit` abilities on the record. The
 
 A save carries the list's search, filters, tab, page and group as its query, so a closure that reads `$request`, such as `displayUsing()`, `options()` or `canSee()`, sees the values the list drew the row with. The sent filters and tab never narrow which record the save finds.
 
+A save toasts ":field changed to :value." with an Undo button. `inlineToast(string|Closure $toast)` sets the text instead and keeps the Undo. A closure takes the saved record and the new value:
+
+```php
+Field::select('Status')->options($statuses)->inline()
+    ->inlineToast(fn (Order $record) => "{$record->number} is now {$statuses[$record->status]}");
+```
+
 ## Field types
 
 The factories below cover every built-in type. Each section lists the options that type adds.

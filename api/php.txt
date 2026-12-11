@@ -1586,6 +1586,7 @@ Lathe\Field\Field::Closure|bool $immutable  [protected]
 Lathe\Field\Field::Closure|bool $readonly  [protected]
 Lathe\Field\Field::Closure|bool $required  [protected]
 Lathe\Field\Field::Closure|bool|null $previewHide  [protected]
+Lathe\Field\Field::Closure|string|null $inlineToast  [protected]
 Lathe\Field\Field::Lathe\Field\FieldLifecycle $lifecycle  [protected]
 Lathe\Field\Field::__construct(string $label, Closure|string|null $attribute = NULL, ?Closure $resolver = NULL)
 Lathe\Field\Field::addDependency(array|string $attributes, Closure $callback, ?Lathe\Field\FieldContext $context): static  [protected]
@@ -1651,6 +1652,8 @@ Lathe\Field\Field::immutable(Closure|bool $immutable = true): static
 Lathe\Field\Field::impliedRules(): array  [protected]
 Lathe\Field\Field::indexWidth(int $pixels): static
 Lathe\Field\Field::inline(bool $inline = true): static
+Lathe\Field\Field::inlineToast(Closure|string $toast): static
+Lathe\Field\Field::inlineToastFor(Lathe\Http\Requests\LatheRequest $request, Illuminate\Database\Eloquent\Model $model): ?string
 Lathe\Field\Field::int $filterScale  [protected]
 Lathe\Field\Field::isComputed(): bool
 Lathe\Field\Field::isFilterable(): bool

@@ -49,6 +49,9 @@ class Field implements JsonSerializable
 
     protected bool $inline = false;
 
+    /** What an inline save of this field says in its toast, in place of ":field changed to :value." */
+    protected string|Closure|null $inlineToast = null;
+
     protected bool $filterable = false;
 
     protected int $filterScale = 1;
@@ -278,6 +281,32 @@ class Field implements JsonSerializable
         $this->inline = $inline;
 
         return $this;
+    }
+
+    /**
+     * The toast text of an inline save, in place of ":field changed to :value."; the toast keeps
+     * its Undo. A Closure reads the saved record and its new value.
+     */
+    public function inlineToast(string|Closure $toast): static
+    {
+        $this->mutate();
+        $this->inlineToast = $toast;
+
+        return $this;
+    }
+
+    /**
+     * The toast text of an inline save of this field on the saved record, or null for the default.
+     */
+    public function inlineToastFor(LatheRequest $request, Model $model): ?string
+    {
+        if (! $this->inlineToast instanceof Closure) {
+            return $this->inlineToast;
+        }
+
+        $text = $this->evaluate($this->inlineToast, ['request' => $request, 'record' => $model, 'value' => $this->resolve($model)]);
+
+        return is_scalar($text) || $text instanceof \Stringable ? (string) $text : null;
     }
 
     /**

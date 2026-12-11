@@ -63,6 +63,9 @@ class Order extends Resource
             ->showPollingToggle();
     }
 
+    /** An order's statuses, by value, with their labels. */
+    private const array STATUSES = ['pending' => 'Pending', 'paid' => 'Paid', 'shipped' => 'Shipped', 'cancelled' => 'Cancelled'];
+
     public function fields(LatheRequest $request): array
     {
         return [
@@ -123,10 +126,11 @@ class Order extends Resource
     protected function status(): SelectField
     {
         return Field::select('Status')
-            ->options(['pending' => 'Pending', 'paid' => 'Paid', 'shipped' => 'Shipped', 'cancelled' => 'Cancelled'])
+            ->options(self::STATUSES)
             ->badges(['pending' => 'warning', 'paid' => 'info', 'shipped' => 'success', 'cancelled' => 'neutral'])
             ->meter(except: ['cancelled'])
-            ->inline();
+            ->inline()
+            ->inlineToast(fn (OrderModel $record) => "{$record->number} is now ".(self::STATUSES[$record->status] ?? $record->status));
     }
 
     protected function total(): CurrencyField

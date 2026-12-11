@@ -70,10 +70,13 @@ class InlineUpdateController
         // The Resource's sidebar badge, such as a count of pending orders, shows the save at once.
         app(Navigation::class)->forgetBadge($request, '/'.trim(Lathe::path(), '/').'/resources/'.$class::uriKey());
 
+        $toast = $target->inlineToastFor($request, $model);
+
         return new JsonResponse([
             'field' => $target->key(),
             'fields' => FieldResolver::cells($model, $columns),
             'updatedAt' => TrafficCop::token($model),
+            ...($toast === null ? [] : ['toast' => $toast]),
         ]);
     }
 

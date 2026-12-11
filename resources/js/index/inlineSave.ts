@@ -8,6 +8,8 @@ import { lastToken, pushUndo, saved } from './undo';
 export interface InlineReply {
   fields: Record<string, Cell>;
   updatedAt?: string | null;
+  /** The field's own toast text for this save, from inlineToast(). */
+  toast?: string;
 }
 
 /** The record and the field a save patches. */
@@ -197,7 +199,7 @@ export async function commit(save: InlineSave, value: unknown, shownWhilePending
       const display = reply.fields[column.key]?.display ?? save.displayOf(value);
       const take = pushUndo(() => undo(save, before, restore, cell));
 
-      toast.success(__(':field changed to :value.', { field: column.label, value: display }), {
+      toast.success(reply.toast ?? __(':field changed to :value.', { field: column.label, value: display }), {
         action: { label: __('Undo'), onClick: take },
       });
     }
