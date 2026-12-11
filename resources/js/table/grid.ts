@@ -55,7 +55,45 @@ export function attachGrid(table: HTMLTableElement, select: { current: GridSelec
     return at?.cells[Math.min(column, at.cells.length - 1)];
   }
 
+  // The widths the columns had when an inline editor first opened, held while the same columns show
+  // at the same address and width: the editor, the saved value and a reload that takes the row off
+  // would each resize them in a table that sizes its columns from their content.
+  let hold: { headers: HTMLTableCellElement[]; widths: string[]; search: string; width: number } | null = null;
+
+  function holdWidths() {
+    const headers = Array.from(table.tHead?.rows[0]?.cells ?? []);
+
+    if (hold !== null || headers.length === 0) {
+      return;
+    }
+
+    const measured = headers.map((header) => header.getBoundingClientRect().width);
+    hold = { headers, widths: headers.map((header) => header.style.width), search: window.location.search, width: table.parentElement?.clientWidth ?? 0 };
+    headers.forEach((header, index) => {
+      header.style.width = `${String(measured[index])}px`;
+    });
+    table.style.tableLayout = 'fixed';
+  }
+
+  function releaseWidths() {
+    // A column's own width() goes back to the header that had it.
+    hold?.headers.forEach((header, index) => {
+      header.style.width = hold?.widths[index] ?? '';
+    });
+    table.style.tableLayout = '';
+    hold = null;
+  }
+
   function sync() {
+    if (hold !== null) {
+      const headers = table.tHead?.rows[0]?.cells;
+      const same = headers !== undefined && headers.length === hold.headers.length && hold.headers.every((header, index) => headers[index] === header);
+
+      if (!same || window.location.search !== hold.search || (table.parentElement?.clientWidth ?? 0) !== hold.width) {
+        releaseWidths();
+      }
+    }
+
     // A cell's own links and buttons, such as a related record's name or a header's sort, wait for the cursor too.
     // A group header keeps its fold button in the tab order, since the cursor passes over that row.
     for (const control of table.querySelectorAll<HTMLElement>(
@@ -272,6 +310,8 @@ export function attachGrid(table: HTMLTableElement, select: { current: GridSelec
 
   table.addEventListener('focusin', onFocusIn);
   document.addEventListener('focusin', onDocumentFocusIn);
+  // Every way into an editor, a key, a double-click or the chevron, sends lathe-edit to the cell.
+  table.addEventListener('lathe-edit', holdWidths, true);
   table.addEventListener('pointerdown', onPointerDown);
   table.addEventListener('click', onClick);
   table.addEventListener('keydown', onKeyDown);
@@ -284,6 +324,8 @@ export function attachGrid(table: HTMLTableElement, select: { current: GridSelec
     detach() {
       table.removeEventListener('focusin', onFocusIn);
       document.removeEventListener('focusin', onDocumentFocusIn);
+      table.removeEventListener('lathe-edit', holdWidths, true);
+      releaseWidths();
       table.removeEventListener('pointerdown', onPointerDown);
       table.removeEventListener('click', onClick);
       table.removeEventListener('keydown', onKeyDown);
