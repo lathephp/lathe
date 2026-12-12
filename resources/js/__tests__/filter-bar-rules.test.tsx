@@ -246,3 +246,38 @@ describe('a rule filter in the filter bar', () => {
     expect(rows[1]?.className).toContain('flex-wrap');
   });
 });
+
+describe('a rule filter in a saved view', () => {
+  it("draws the view's rules as the server's chip, and Remove leaves the view without them", async () => {
+    renderPage(
+      'Resources/Index',
+      {
+        ...products({ indications: { rules: 'Rules: Name contains lamp or (Price > $50.00 and Category is Office)' } }),
+        tabs: {
+          items: [],
+          active: null,
+          activeSaved: 7,
+          saved: [{ id: 7, name: 'Lamps or office', badgeType: null, showCount: false, stale: false, filters: { rules: lampsOrOffice }, q: null, sort: null }],
+        },
+      },
+      { url: '/lathe/resources/products?saved_tab=7' },
+    );
+
+    expect(within(bar()).getByText('Rules: Name contains lamp or (Price > $50.00 and Category is Office)')).toBeTruthy();
+
+    fireEvent.click(within(bar()).getByRole('button', { name: 'Remove Rules filter' }));
+    await vi.waitFor(() => {
+      expect(requests).toHaveLength(1);
+    });
+    expect(new URL(requests[0]?.url ?? '', 'http://localhost').searchParams.has('filter[rules]')).toBe(false);
+  });
+});
+
+describe('the rule chip text', () => {
+  it('writes a plain number with its group separator, as the server does', async () => {
+    const { rulesText } = await import('../index/ruleText');
+    const stock = { key: 'stock', label: 'Stock', type: 'number' as const, operators: ['gt'], options: null, currency: null };
+
+    expect(rulesText('Rules', { join: 'and', rules: [{ key: 'stock', op: 'gt', value: '1200' }] }, [stock], (key) => key)).toBe('Rules: Stock > 1,200');
+  });
+});

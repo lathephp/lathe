@@ -1,4 +1,4 @@
-import { formatCurrency, type Translator } from '@lathephp/core';
+import { formatCurrency, formatNumber, type Translator } from '@lathephp/core';
 import type { RuleConstraint } from './types';
 
 /** One rule as the URL holds it: value is a string, a [from, to] pair for between, absent for empty, true and false. */
@@ -64,8 +64,10 @@ function ruleText(rule: Rule, constraints: RuleConstraint[], __: Translator): st
   const constraint = constraints.find((candidate) => candidate.key === rule.key);
   const label = constraint?.label ?? rule.key;
   const shown = (value: string) =>
-    constraint?.type === 'number' && constraint.currency !== null
-      ? formatCurrency(value, constraint.currency)
+    constraint?.type === 'number'
+      ? constraint.currency !== null
+        ? formatCurrency(value, constraint.currency)
+        : formatNumber(value)
       : constraint?.type === 'select'
         ? (constraint.options?.find((option) => option.value === value)?.label ?? value)
         : value;
