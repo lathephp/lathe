@@ -218,6 +218,8 @@ jobs:
           cache: pnpm
       - run: composer install --no-interaction --prefer-dist
       - run: pnpm install --frozen-lockfile
+      # composer mutate first runs the whole suite, and some of its tests serve the built panel.
+      - run: pnpm build
       - run: composer lint
       - run: composer analyse
       - run: composer types

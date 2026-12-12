@@ -25,6 +25,17 @@ it('runs the required jobs on pull requests and pushes, not on the schedule', fu
     }
 });
 
+// Some tests serve the panel's built files from dist/, and no test builds into dist/ itself.
+it('builds the panel before each job that runs the PHP tests', function (string $job, string $tests) {
+    $steps = ciSteps($job);
+
+    expect($steps)->toContain('pnpm build')
+        ->and(strpos($steps, 'pnpm build'))->toBeLessThan(strpos($steps, $tests));
+})->with([
+    'php' => ['php', 'composer test'],
+    'quality' => ['quality', 'composer mutate'],
+]);
+
 it('runs the upstream and audit jobs only on the schedule', function () {
     expect(ciWorkflow()['jobs']['upstream']['if'])->toBe("github.event_name == 'schedule'")
         ->and(ciWorkflow()['jobs']['audit']['if'])->toBe("github.event_name == 'schedule'");
