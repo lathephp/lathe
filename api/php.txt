@@ -99,6 +99,7 @@ Lathe\Actions\Action::?string $icon  [protected]
 Lathe\Actions\Action::?string $name  [protected]
 Lathe\Actions\Action::?string $queue
 Lathe\Actions\Action::?string $size  [protected]
+Lathe\Actions\Action::?string $tone  [protected]
 Lathe\Actions\Action::?string $uriKey  [protected]
 Lathe\Actions\Action::Closure|string|null $confirmText  [protected]
 Lathe\Actions\Action::__construct()
@@ -140,6 +141,7 @@ Lathe\Actions\Action::fields(Lathe\Http\Requests\LatheRequest $request): array
 Lathe\Actions\Action::formDefaults(Closure $callback): static
 Lathe\Actions\Action::fullscreen(bool $fullscreen = true): static
 Lathe\Actions\Action::getGroup(): ?string
+Lathe\Actions\Action::getTone(): ?string
 Lathe\Actions\Action::getUriKey(): string
 Lathe\Actions\Action::group(string $group): static
 Lathe\Actions\Action::handle(Lathe\Actions\ActionFields $fields, Illuminate\Support\Collection $models): Lathe\Actions\ActionResult
@@ -191,6 +193,7 @@ Lathe\Actions\Action::steps(Lathe\Http\Requests\LatheRequest $request): array
 Lathe\Actions\Action::string $style  [protected]
 Lathe\Actions\Action::target(Closure|string $value): string  [protected static]
 Lathe\Actions\Action::then(callable $callback): static
+Lathe\Actions\Action::tone(string $tone): static
 Lathe\Actions\Action::uriKey(): string
 Lathe\Actions\Action::using(string $name, Closure $handler): static  [static]
 Lathe\Actions\Action::validateFields(Lathe\Http\Requests\LatheRequest $request): Lathe\Actions\ActionFields
