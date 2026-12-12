@@ -133,6 +133,8 @@ export interface RelationFieldSchema extends FieldSchema {
   collapsed: boolean;
   withCount: boolean;
   perPageOptions: number[] | null;
+  /** A save, attach or detach in the panel reloads the record page's own fields. */
+  refreshesRecord?: boolean;
 }
 
 export type LayoutBlock = PanelBlock | GridBlock | TabGroupBlock | RelationBlock;

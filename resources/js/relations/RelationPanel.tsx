@@ -130,7 +130,7 @@ function PanelBody({ parent, field, bodyId, onToggle, tab }: RelationPanelProps 
   const [attaching, setAttaching] = useState(false);
   const [editing, setEditing] = useState<RelationRow | null>(null);
   const [detaching, setDetaching] = useState<RelationRow | null>(null);
-  const actions = useRelationActions(parent.uriKey, parent.id, field.relationship);
+  const actions = useRelationActions(parent.uriKey, parent.id, field.relationship, field.refreshesRecord === true);
   const selection = useRowSelection();
   const grid = useRef<HTMLTableElement>(null);
   // Cells and tokens an inline save sent back, by related record, over the row the panel had loaded; a reload's newer row wins.

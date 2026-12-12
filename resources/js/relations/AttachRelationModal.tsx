@@ -81,7 +81,7 @@ export function AttachRelationModal({ parent, field, onClose }: AttachRelationMo
   const { __ } = useTranslation();
   const titleId = useId();
   const pickerId = useId();
-  const actions = useRelationActions(parent.uriKey, parent.id, field.relationship);
+  const actions = useRelationActions(parent.uriKey, parent.id, field.relationship, field.refreshesRecord === true);
   const pivot = usePivotFields(`${actions.base}/pivot-fields`);
   const fields = pivot.data?.fields ?? [];
   const [picked, setPicked] = useState<BelongsToValue | null>(null);

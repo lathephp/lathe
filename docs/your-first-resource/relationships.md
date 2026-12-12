@@ -304,6 +304,12 @@ Field::hasMany('Comments', 'comments', Comment::class)
 - `singularLabel()` and `pluralLabel()` replace the labels taken from the related Resource.
 - `perPageOptions()` sets the page size choices of the panel. The first is the default and each is 1 to 100.
 - `withCount()` adds a column with the number of related records to the index table. It counts all rows of a page in one query.
+- `refreshesRecord()` reloads the record page's own fields after a save, an attach or a detach in the panel, so a field that reads the relation shows its new value without a page reload. The other panels and the rest of the page stay as they are.
+
+```php
+Field::text('First tag', fn (Product $product) => $product->tags()->orderByPivot('position')->value('name'))->onlyOnDetail(),
+Field::morphToMany('Tags')->refreshesRecord(),
+```
 
 ## Pickers
 

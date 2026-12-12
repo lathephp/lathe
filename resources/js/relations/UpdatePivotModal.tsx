@@ -19,7 +19,7 @@ interface UpdatePivotModalProps {
 export function UpdatePivotModal({ parent, field, row, onClose }: UpdatePivotModalProps) {
   const { __ } = useTranslation();
   const titleId = useId();
-  const actions = useRelationActions(parent.uriKey, parent.id, field.relationship);
+  const actions = useRelationActions(parent.uriKey, parent.id, field.relationship, field.refreshesRecord === true);
   const pivot = usePivotFields(`${actions.base}/${String(row.related_id)}/pivot-fields${pivotQuery(row.pivot_id)}`);
   const fields = pivot.data?.fields ?? [];
   const [typed, setTyped] = useState<Record<string, unknown>>({});
