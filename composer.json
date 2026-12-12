@@ -69,11 +69,7 @@
             "dev-main": "1.0.x-dev"
         },
         "composer-exit-on-patch-failure": true,
-        "patches": {
-            "pestphp/pest-plugin-mutate": {
-                "Start a mutant whose covering tests overflow one argument": "patches/pest-plugin-mutate-long-filter.patch"
-            }
-        }
+        "patches-file": "patches/composer.patches.json"
     },
     "scripts": {
         "post-autoload-dump": [

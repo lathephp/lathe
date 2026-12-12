@@ -1,0 +1,7 @@
+{
+    "patches": {
+        "pestphp/pest-plugin-mutate": {
+            "Start a mutant whose covering tests overflow one argument": "patches/pest-plugin-mutate-long-filter.patch"
+        }
+    }
+}

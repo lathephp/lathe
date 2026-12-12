@@ -41,3 +41,15 @@ it('starts a mutant whose covering tests overflow one argument, naming their cla
         ->and((int) $length)->toBeLessThan(128 * 1024)
         ->and((int) $classes)->toBe(40);
 });
+
+// composer-patches applies a dependency's extra.patches in an app that patches anything itself,
+// and the patch file is not in the package, so the patch is declared where only this checkout reads it.
+it('declares the plugin patch in a patches file, which an app that installs Lathe never reads', function () {
+    $root = dirname(__DIR__, 3);
+    $extra = json_decode((string) file_get_contents("{$root}/composer.json"), true)['extra'];
+    $patches = json_decode((string) file_get_contents("{$root}/{$extra['patches-file']}"), true)['patches'];
+
+    expect($extra)->not->toHaveKey('patches')
+        ->and(array_keys($patches))->toBe(['pestphp/pest-plugin-mutate'])
+        ->and(array_map(fn (string $path) => "{$root}/{$path}", array_values($patches['pestphp/pest-plugin-mutate'])))->each->toBeFile();
+});
