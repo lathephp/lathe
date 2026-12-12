@@ -24,9 +24,16 @@ function setDetails(int $id, ?array $details): void
     ActionEvent::query()->delete();
 }
 
+/** The column's keys in name order: MySQL keeps a JSON object's keys in an order of its own. */
 function storedDetails(int $id): ?array
 {
-    return Customer::query()->findOrFail($id)->details;
+    $details = Customer::query()->findOrFail($id)->details;
+
+    if (is_array($details)) {
+        ksort($details);
+    }
+
+    return $details;
 }
 
 it('reads one key of a JSON column in the index cell', function () {
@@ -86,7 +93,8 @@ it('records the details change on the inline save event', function () {
     $row = ActionEvent::sole();
 
     expect($row->changes['details'])->toContain('GB123456')
-        ->and($row->original['details'])->toBe(['tier' => 'gold', 'vat' => 'GB1']);
+        // The row keeps the column as the database read it, in its own key order.
+        ->and($row->original['details'])->toEqual(['tier' => 'gold', 'vat' => 'GB1']);
 });
 
 it('keeps a key the form changed in the whole column when the key field is left as it was', function () {
