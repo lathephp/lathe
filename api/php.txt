@@ -3568,7 +3568,7 @@ Lathe\Query\SelectionResolver::bool $viaResolved  [protected]
 Lathe\Query\SelectionResolver::ensureNotEmpty(): void
 Lathe\Query\SelectionResolver::exceeds(int $max): bool
 Lathe\Query\SelectionResolver::groupedLens(): ?Lathe\Lenses\Lens
-Lathe\Query\SelectionResolver::indexQuery(): Lathe\Query\ResourceQuery  [protected]
+Lathe\Query\SelectionResolver::indexQuery(bool $sorted = false): Lathe\Query\ResourceQuery  [protected]
 Lathe\Query\SelectionResolver::keyColumn(): string  [protected]
 Lathe\Query\SelectionResolver::lazy(int $chunk = 200): Illuminate\Support\LazyCollection
 Lathe\Query\SelectionResolver::narrow(Illuminate\Database\Eloquent\Builder $query): Illuminate\Database\Eloquent\Builder  [protected]
