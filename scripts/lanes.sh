@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Starts Lathe's own database containers for the multi-driver test lanes.
 #   lanes.sh up [mysql|mariadb|pgsql] | down [mysql|mariadb|pgsql] | env <mysql|mariadb|pgsql>
-#   lanes.sh changed <mysql|mariadb|pgsql|octane|scaffold> | check
+#   lanes.sh changed <mysql|mariadb|pgsql|octane|scaffold> | check | fixtures
 # With no lane name, up and down act on all three. changed runs the test files that differ
 # from origin/main, committed, uncommitted or untracked, on that lane in a database of the run's own,
 # so a milestone meets every driver before CI.
@@ -11,6 +11,9 @@
 # the group's own tests differs: those decide what the generators write and how it is checked.
 # changed records a pass on a clean tree against its commit; check refuses a commit whose changed
 # test files have not passed on pgsql and mysql, and a milestone runs it before it lands.
+# fixtures lists the tests a workbench Resource change can turn red although the change touches
+# none of them: the index snapshot, which LATHE_WRITE_FIXTURES=1 writes again, and every Vitest
+# that builds its rows from that snapshot through indexTable(), itself or through a helper.
 # These containers are Lathe's. Never reuse another project's database container.
 set -uo pipefail
 
@@ -203,8 +206,24 @@ case ${1:-} in
         fi
         echo "the changed tests passed pgsql and mysql at $head"
         ;;
+    fixtures)
+        cd "$(dirname "$0")/.." || exit 1
+        resources=workbench/app/Lathe/Resources
+        if [[ -z $({ git diff --name-only origin/main -- "$resources"; git ls-files --others --exclude-standard -- "$resources"; }) ]]; then
+            echo "no workbench Resource differs from origin/main"
+            exit 0
+        fi
+        echo tests/Feature/Resources/IndexPayloadSnapshotTest.php
+        js=resources/js/__tests__
+        patterns=('indexTable\(')
+        while read -r helper; do
+            patterns+=("from '\./$(basename "${helper%.*}")'")
+        done < <(grep -rlE --include='*.ts' --include='*.tsx' --exclude='*.test.*' --exclude=support.tsx 'indexTable\(' "$js")
+        grep -rlE --include='*.test.ts' --include='*.test.tsx' "$(IFS='|'; echo "${patterns[*]}")" "$js" | sort
+        exit 0
+        ;;
     *)
-        echo "usage: lanes.sh up [mysql|mariadb|pgsql] | down [mysql|mariadb|pgsql] | env <mysql|mariadb|pgsql> | changed <mysql|mariadb|pgsql|octane|scaffold> | check" >&2
+        echo "usage: lanes.sh up [mysql|mariadb|pgsql] | down [mysql|mariadb|pgsql] | env <mysql|mariadb|pgsql> | changed <mysql|mariadb|pgsql|octane|scaffold> | check | fixtures" >&2
         exit 2
         ;;
 esac

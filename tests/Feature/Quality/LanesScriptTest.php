@@ -144,3 +144,36 @@ it('refuses a head whose changed tests have not passed pgsql and mysql', functio
 
     File::deleteDirectory($repo);
 });
+
+it('lists the fixture-backed tests when a workbench Resource differs from origin/main', function () {
+    $repo = lanesRepo();
+    $tests = "{$repo}/resources/js/__tests__";
+    File::ensureDirectoryExists("{$repo}/workbench/app/Lathe/Resources");
+    File::ensureDirectoryExists($tests);
+    File::put("{$repo}/workbench/app/Lathe/Resources/Orders.php", "<?php\n");
+    File::put("{$tests}/support.tsx", "export function indexTable(uriKey) { return uriKey }\n");
+    File::put("{$tests}/edit-support.ts", "import { indexTable } from './support';\nexport const table = () => indexTable('customers');\n");
+    File::put("{$tests}/cells.test.tsx", "const table = indexTable('orders');\n");
+    File::put("{$tests}/edit.test.tsx", "import { table } from './edit-support';\n");
+    File::put("{$tests}/menu.test.tsx", "import { renderPage } from './support';\n");
+    Process::path($repo)->run('git add -A && git commit -qm "Add the fixtures" && git update-ref refs/remotes/origin/main HEAD')->throw();
+    $run = fn () => Process::path($repo)->run(['bash', 'scripts/lanes.sh', 'fixtures']);
+
+    $quiet = $run();
+    File::put("{$repo}/workbench/app.php", "<?php // changed\n");
+    $elsewhere = $run();
+    File::put("{$repo}/workbench/app/Lathe/Resources/Orders.php", "<?php // changed\n");
+    $resource = $run();
+
+    expect($quiet->exitCode())->toBe(0, $quiet->errorOutput())
+        ->and($quiet->output())->toContain('no workbench Resource differs from origin/main')
+        ->and($elsewhere->output())->toContain('no workbench Resource differs from origin/main')
+        ->and($resource->exitCode())->toBe(0, $resource->errorOutput())
+        ->and(explode("\n", trim($resource->output())))->toBe([
+            'tests/Feature/Resources/IndexPayloadSnapshotTest.php',
+            'resources/js/__tests__/cells.test.tsx',
+            'resources/js/__tests__/edit.test.tsx',
+        ]);
+
+    File::deleteDirectory($repo);
+});
