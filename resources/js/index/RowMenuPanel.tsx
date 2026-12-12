@@ -221,6 +221,7 @@ export function RowMenuPanel({ uriKey, row, actionsPath, label, fromKeyboard }: 
             <DropdownMenuItem
               key={action.uriKey}
               variant={action.destructive ? 'destructive' : 'default'}
+              data-lathe-action-tone={action.destructive ? undefined : (action.tone ?? undefined)}
               onClick={() => {
                 inline.run(action);
               }}

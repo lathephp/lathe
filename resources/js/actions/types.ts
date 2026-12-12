@@ -5,6 +5,8 @@ export interface ActionMeta {
   uriKey: string;
   name: string;
   icon: string | null;
+  /** The text colour of its menu entries; a destructive action stays red. */
+  tone?: 'success' | 'info' | 'warning' | 'danger' | 'neutral' | null;
   description: string | null;
   group: string | null;
   destructive: boolean;

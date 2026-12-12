@@ -122,6 +122,18 @@ describe('the actions menu', () => {
     expect(within(menu).getAllByRole('menuitem').map((item) => item.getAttribute('data-slot'))).toEqual(Array.from({ length: 5 }, () => 'dropdown-menu-item'));
   });
 
+  // A destructive action stays red whatever tone it names.
+  it('marks a toned entry with its tone and keeps a destructive one destructive', async () => {
+    renderOrders([meta('mark-paid', 'Mark paid', { tone: 'success' }), meta('cancel-order', 'Cancel Order', { destructive: true, tone: 'success' })], rows(2, ['mark-paid', 'cancel-order']));
+    tick(1, 2);
+    const menu = await openMenu();
+    const item = (name: string) => within(menu).getByRole('menuitem', { name });
+
+    expect(item('Mark paid').getAttribute('data-lathe-action-tone')).toBe('success');
+    expect(item('Cancel Order').getAttribute('data-variant')).toBe('destructive');
+    expect(item('Cancel Order').hasAttribute('data-lathe-action-tone')).toBe(false);
+  });
+
   it('moves down from the first item with ArrowDown and to the last with End', async () => {
     renderOrders();
     tick(1, 2, 3);

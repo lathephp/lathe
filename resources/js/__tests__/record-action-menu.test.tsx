@@ -49,6 +49,28 @@ describe('the detail action menu', () => {
   });
 });
 
+describe('the detail action menu in tones', () => {
+  it('marks a toned entry with its tone and keeps a destructive one destructive', async () => {
+    renderPage('Resources/Detail', {
+      resource: { uriKey: 'orders', label: 'Orders', singularLabel: 'Order', abilities: { create: false } },
+      record: { id: 12, title: 'ORD-12', subtitle: '', avatar: null, fields: [], layout: [], abilities: { view: true }, trashed: false },
+      breadcrumbs: [],
+      actions: {
+        actions: [meta('reship', 'Reship', { tone: 'warning', authorizedToRun: true }), meta('cancel-order', 'Cancel Order', { destructive: true, tone: 'warning', authorizedToRun: true })],
+        pivotActions: [],
+        counts: {},
+      },
+    });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Actions' }));
+    const menu = screen.getByRole('menu', { name: 'Actions' });
+
+    expect(within(menu).getByRole('menuitem', { name: 'Reship' }).getAttribute('data-lathe-action-tone')).toBe('warning');
+    expect(within(menu).getByRole('menuitem', { name: 'Cancel Order' }).getAttribute('data-variant')).toBe('destructive');
+    expect(within(menu).getByRole('menuitem', { name: 'Cancel Order' }).hasAttribute('data-lathe-action-tone')).toBe(false);
+  });
+});
+
 describe('the detail action menu beside the sidebar', () => {
   // jsdom does no layout: at 768 px with the sidebar open the menu reached 14 px under the sidebar,
   // which covered its edge, so the menu must stack above the sidebar.

@@ -8,11 +8,11 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function meta(uriKey: string, name: string): ActionMeta {
+function meta(uriKey: string, name: string, extra: Partial<ActionMeta> = {}): ActionMeta {
   return {
     uriKey, name, icon: null, description: null, group: null, destructive: false, standalone: false, sole: false, pinned: false,
     withoutConfirmation: true, confirmText: null, confirmButtonText: 'Run Action', cancelButtonText: 'Cancel', size: '2xl', style: 'window',
-    asBlob: false, showOnIndex: true, showOnDetail: true, showOnTableRow: true,
+    asBlob: false, showOnIndex: true, showOnDetail: true, showOnTableRow: true, ...extra,
   };
 }
 
@@ -56,4 +56,28 @@ describe('a row menu\'s inline actions', () => {
     expect(within(menu).getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['View', 'Release order']);
   });
 
+  it('marks a toned entry with its tone and keeps a destructive one destructive', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      json({ actions: [meta('reship', 'Reship', { tone: 'warning' }), meta('void-order', 'Void order', { destructive: true, tone: 'warning' })], pivotActions: [], counts: {} }),
+    );
+    const table = indexTable('orders');
+    const first = table.rows[0] as (typeof table.rows)[number];
+    renderPage(
+      'Resources/Index',
+      {
+        resource: {
+          uriKey: 'orders', label: 'Orders', singularLabel: 'Order', perPageOptions: [25], searchable: false, softDeletes: false, abilities: { create: false },
+          definition: { debounce: 0.5, paginationType: 'links', clickAction: 'detail', polling: null, showPollingToggle: false, tableStyle: 'default', showColumnBorders: false, softDeletes: false },
+        },
+        table: { ...table, sortKeys: [], rows: [{ ...first, title: 'ORD-7', abilities: { view: true }, actions: ['reship', 'void-order'] }] },
+        state: { page: 1, perPage: 25, hasMorePages: false, sort: '' },
+      },
+      { url: '/lathe/resources/orders' },
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Actions for ORD-7' }));
+
+    expect((await screen.findByRole('menuitem', { name: 'Reship' })).getAttribute('data-lathe-action-tone')).toBe('warning');
+    expect(screen.getByRole('menuitem', { name: 'Void order' }).getAttribute('data-variant')).toBe('destructive');
+    expect(screen.getByRole('menuitem', { name: 'Void order' }).hasAttribute('data-lathe-action-tone')).toBe(false);
+  });
 });

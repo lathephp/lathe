@@ -42,6 +42,7 @@ export function RecordActionMenu({ uriKey, id, actions }: { uriKey: string; id: 
             <DropdownMenuItem
               key={action.uriKey}
               variant={action.destructive ? 'destructive' : 'default'}
+              data-lathe-action-tone={action.destructive ? undefined : (action.tone ?? undefined)}
               disabled={action.authorizedToRun === false}
               onClick={() => {
                 runner.start(action, recordSelection(id), 1);

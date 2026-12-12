@@ -991,6 +991,34 @@
     @apply text-muted-foreground;
   }
 
+  /* An action's tone() hands its menu entry's colour over in --lathe-action-tone. The styles'
+     menu item paints itself and every child in the accent text on focus from the base layer, so
+     this rule paints both, resting and highlighted. A description's own muted class still wins. */
+  [data-lathe-action-tone="success"] {
+    --lathe-action-tone: var(--success);
+  }
+
+  [data-lathe-action-tone="info"] {
+    --lathe-action-tone: var(--info);
+  }
+
+  [data-lathe-action-tone="warning"] {
+    --lathe-action-tone: var(--warning);
+  }
+
+  [data-lathe-action-tone="danger"] {
+    --lathe-action-tone: var(--destructive);
+  }
+
+  [data-lathe-action-tone="neutral"] {
+    --lathe-action-tone: var(--muted-foreground);
+  }
+
+  [data-lathe-action-tone],
+  [data-lathe-action-tone] * {
+    @apply text-[var(--lathe-action-tone)];
+  }
+
   [data-lathe-table] td[data-lathe-cell-bold] {
     @apply font-semibold;
   }

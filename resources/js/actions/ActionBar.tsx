@@ -124,6 +124,7 @@ export function ActionBar({ uriKey, lens, list, selection, rows, total, state }:
               <DropdownMenuItem
                 key={action.uriKey}
                 variant={action.destructive ? 'destructive' : 'default'}
+                data-lathe-action-tone={action.destructive ? undefined : (action.tone ?? undefined)}
                 disabled={!enabled(action)}
                 className="items-start gap-2"
                 onClick={() => {
