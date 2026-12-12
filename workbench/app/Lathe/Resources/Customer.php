@@ -41,6 +41,7 @@ class Customer extends Resource
             Field::text('Company name')->hideFromIndex()->visibleWhen($company)->requiredWhen($company),
             Field::keyValue('Details'),
             Field::text('VAT number', 'details->vat')->rules('max:20')->nullable()->inline(),
+            Field::date('Since', 'details->since')->nullable()->sortable()->inline(),
             Field::hasMany('Orders')->withCount(),
         ];
     }

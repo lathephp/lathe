@@ -7,6 +7,7 @@ All notable changes to Lathe are listed here. The format follows [Keep a Changel
 ### Added
 
 - [api] `Field::hiddenByDefault()` starts an index column unticked in the Columns picker: a user with no saved choice gets the list without it, `allColumns` marks it `hiddenByDefault: true`, and the picker's Reset to default leaves it unticked. A saved choice wins, and a column the saved order lacks joins its end hidden. Export still writes it. Orders gains Created, hidden by default.
+- [api] A date field may name one key of a JSON column, as `details->since`, with no date cast on the model: it reads and saves the day as a `Y-m-d` string, inline or on a form, keeps the column's other keys, and sorts by it. Customers lists, edits and sorts Since.
 
 ## [1.0.0-beta.18] - Unreleased
 

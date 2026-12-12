@@ -3,6 +3,7 @@
 namespace Lathe\Field;
 
 use Closure;
+use DateTimeImmutable;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Model;
 use Lathe\Field\Contracts\FilterableField;
@@ -101,6 +102,13 @@ class DateField extends Field implements FilterableField
 
         $raw = $this->resolveCallback === null ? $this->lifecycle->extract($record, $attribute ?? $this->attribute) : null;
 
+        // A JSON key has no cast to vouch for it, so only a stored Y-m-d string reads as a day.
+        if ($this->resolveCallback === null && $this->isJsonPath()) {
+            $day = is_string($raw) ? DateTimeImmutable::createFromFormat('!'.static::FORMAT, $raw) : false;
+
+            return $day !== false && $day->format(static::FORMAT) === $raw ? $raw : null;
+        }
+
         return $raw instanceof DateTimeInterface ? $raw->format(static::FORMAT) : parent::resolve($record, $attribute);
     }
 
@@ -141,13 +149,21 @@ class DateField extends Field implements FilterableField
      */
     protected function assertCast(object $record): void
     {
-        if (! $record instanceof Model) {
+        if (! $record instanceof Model || $this->isJsonPath()) {
             return;
         }
 
         if (! self::castsToDay($record, $this->attribute)) {
             throw new LogicException("The date field [{$this->attribute}] needs a date cast on ".$record::class.'.');
         }
+    }
+
+    /**
+     * Whether the attribute is one key of a JSON column (details->since), which has no cast of its own.
+     */
+    protected function isJsonPath(): bool
+    {
+        return str_contains($this->attribute, '->');
     }
 
     /**

@@ -218,6 +218,12 @@ A field's attribute can also name one key of a JSON column with Laravel's arrow 
 Field::text('VAT number', 'details->vat')->rules('max:20')->nullable()->inline();
 ```
 
+A date field takes such a path with no cast on the model. It stores the day as a `Y-m-d` string, reads back only a stored value in that form, and sorts by it on SQLite, PostgreSQL and MySQL, since such strings sort as text in day order:
+
+```php
+Field::date('Since', 'details->since')->nullable()->sortable()->inline();
+```
+
 A user needs both the `update` and the `inlineEdit` abilities on the record. The server runs the field's rules before it saves. A field that is hidden or read-only for that record answers 403.
 
 A save carries the list's search, filters, tab, page and group as its query, so a closure that reads `$request`, such as `displayUsing()`, `options()` or `canSee()`, sees the values the list drew the row with. The sent filters and tab never narrow which record the save finds.
