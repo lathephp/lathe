@@ -1809,7 +1809,8 @@
                     },
                     "orders": {
                         "value": 1,
-                        "display": "1"
+                        "display": "1",
+                        "url": "/lathe/resources/orders?filter[customer]=2"
                     }
                 },
                 "abilities": {
@@ -1852,7 +1853,8 @@
                     },
                     "orders": {
                         "value": 1,
-                        "display": "1"
+                        "display": "1",
+                        "url": "/lathe/resources/orders?filter[customer]=1"
                     }
                 },
                 "abilities": {

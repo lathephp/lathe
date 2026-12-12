@@ -196,6 +196,15 @@ Field::currency('Total', 'total_cents')
 
 On a UI-Avatar field, `bold()` with a boolean still draws the initials bold.
 
+`linkTo()` links a list table cell to the URL its closure gives from the record. A relative path visits it in the same tab; `openInNewTab()` opens it in a new tab with no opener. A closure that returns null, or a URL that is not relative, http or https (such as `javascript:`), leaves the cell as text. A phone card, which is a link itself, shows the cell as text:
+
+```php
+Field::hasMany('Orders')->withCount()
+    ->linkTo(fn (Customer $customer) => "/lathe/resources/orders?filter[customer]={$customer->id}");
+
+Field::text('Website')->linkTo(fn (Customer $customer) => $customer->website)->openInNewTab();
+```
+
 ## Inline editing on the index
 
 `inline()` turns a cell into an input, so a user changes a value without opening the form.

@@ -73,6 +73,12 @@ class Field implements JsonSerializable
     /** Whether a list cell's text is bold, or a Closure that says so from the record. */
     protected bool|Closure $cellBold = false;
 
+    /** The Closure that gives a list cell's link from the record. */
+    protected ?Closure $linkTo = null;
+
+    /** Whether a list cell's link opens in a new tab. */
+    protected bool $openInNewTab = false;
+
     protected string|Closure|null $tooltip = null;
 
     protected ?int $limit = null;
@@ -433,6 +439,29 @@ class Field implements JsonSerializable
     }
 
     /**
+     * Link a list cell to the URL the Closure gives from the record: relative, http or https.
+     * Null, or a URL of any other scheme, leaves the cell as text.
+     */
+    public function linkTo(Closure $url): static
+    {
+        $this->mutate();
+        $this->linkTo = $url;
+
+        return $this;
+    }
+
+    /**
+     * Open a list cell's link in a new tab.
+     */
+    public function openInNewTab(bool $newTab = true): static
+    {
+        $this->mutate();
+        $this->openInNewTab = $newTab;
+
+        return $this;
+    }
+
+    /**
      * Cuts a list table cell's text after this many characters with "…"; the tooltip shows it whole.
      * The record's page and its forms show the whole text.
      */
@@ -444,9 +473,9 @@ class Field implements JsonSerializable
     }
 
     /**
-     * The cell of one record on a list: cell(), with the limit it is cut at, its tooltip, tone and weight.
+     * The cell of one record on a list: cell(), with the limit it is cut at, its tooltip, tone, weight and link.
      *
-     * @return array{value: mixed, display: string, limit?: int, tooltip?: string, tone?: string, bold?: true}
+     * @return array{value: mixed, display: string, limit?: int, tooltip?: string, tone?: string, bold?: true, url?: string, newTab?: true}
      */
     public function indexCell(Model $model): array
     {
@@ -464,12 +493,32 @@ class Field implements JsonSerializable
         $tone = $this->toneOf($model);
         $bold = $this->cellBold instanceof Closure ? $this->evaluate($this->cellBold, ['record' => $model, 'value' => $cell['value']], [$model]) : $this->cellBold;
 
+        $url = $this->linkTo === null ? null : self::safeUrl($this->evaluate($this->linkTo, ['record' => $model, 'value' => $cell['value']], [$model]));
+
         return [
             ...$cell,
             ...($tooltip === '' ? [] : ['tooltip' => $tooltip]),
             ...($tone === null ? [] : ['tone' => $tone]),
             ...($bold === true ? ['bold' => true] : []),
+            ...($url === null ? [] : ['url' => $url, ...($this->openInNewTab ? ['newTab' => true] : [])]),
         ];
+    }
+
+    /**
+     * A URL the browser may follow, relative, http or https, else null. Browsers drop tabs and
+     * line breaks inside a URL, so "java\tscript:" would run; control characters are refused.
+     */
+    private static function safeUrl(mixed $url): ?string
+    {
+        if (! is_string($url) || $url === '' || preg_match('/[\x00-\x1F\x7F]/', $url) === 1) {
+            return null;
+        }
+
+        if (preg_match('/^\s*([a-z][a-z0-9+.\-]*):/i', $url, $match) === 1 && ! in_array(strtolower($match[1]), ['http', 'https'], true)) {
+            return null;
+        }
+
+        return $url;
     }
 
     /**

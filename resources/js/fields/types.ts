@@ -52,6 +52,10 @@ export interface Cell {
   tone?: string;
   /** Sent as true when the field's bold() holds for this record. */
   bold?: true;
+  /** The field's linkTo() for this record: relative, http or https. */
+  url?: string;
+  /** Sent as true when the link opens in a new tab (openInNewTab()). */
+  newTab?: true;
   /** The stale token of the record this cell writes to, when that is not the row's (a dotted field). */
   updatedAt?: string;
   /** The server marks a cell it will not let this list edit. */

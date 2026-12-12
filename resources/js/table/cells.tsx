@@ -1,4 +1,5 @@
-import { Suspense } from 'react';
+import { Link } from '@inertiajs/react';
+import { Suspense, type ReactNode } from 'react';
 import { IndexField } from '../fields/registry';
 import type { Cell, FieldSchema } from '../fields/types';
 import { lazyNamed } from '../lib/lazy';
@@ -7,6 +8,21 @@ export type { Cell } from '../fields/types';
 
 // A row needs no tooltip to draw, so it loads with the first cell that has one.
 const CellTip = lazyNamed(() => import('./CellTip').then((module) => module.CellTip));
+
+const linkClass = 'text-primary hover:underline';
+
+/** A cell's link from the field's linkTo(): a visit in the same tab, or a new tab with no opener. */
+function CellLink({ url, newTab, children }: { url: string; newTab: boolean; children: ReactNode }) {
+  return newTab ? (
+    <a href={url} target="_blank" rel="noopener noreferrer" className={linkClass}>
+      {children}
+    </a>
+  ) : (
+    <Link href={url} className={linkClass}>
+      {children}
+    </Link>
+  );
+}
 
 /**
  * Render a cell through the index registry, with the column's whole schema. A wrapping
@@ -26,12 +42,22 @@ export function TableCell({ column, cell: sent, whole = false }: { column: { com
     </Suspense>
   );
 
+  // A phone card is a link itself, so a cell on it draws no link of its own.
+  const body =
+    cell.url === undefined || whole ? (
+      <IndexField field={field} cell={cell} />
+    ) : (
+      <CellLink url={cell.url} newTab={cell.newTab === true}>
+        <IndexField field={field} cell={cell} />
+      </CellLink>
+    );
+
   // One line needs no element of its own: the cell's td truncates, and a page of 100 rows of
   // 20 columns would mount 2,000 more elements on every render (budget B5).
   if (!wrapping) {
     return (
       <>
-        <IndexField field={field} cell={cell} />
+        {body}
         {tip}
       </>
     );
@@ -39,7 +65,7 @@ export function TableCell({ column, cell: sent, whole = false }: { column: { com
 
   return (
     <div data-wrapping="true" className="line-clamp-5 whitespace-normal">
-      <IndexField field={field} cell={cell} />
+      {body}
       {tip}
     </div>
   );

@@ -1602,6 +1602,7 @@ Lathe\Field\Field::?Closure $fillCallback  [protected]
 Lathe\Field\Field::?Closure $filterCallback  [protected]
 Lathe\Field\Field::?Closure $helpCallback  [protected]
 Lathe\Field\Field::?Closure $inlineRecord  [protected]
+Lathe\Field\Field::?Closure $linkTo  [protected]
 Lathe\Field\Field::?Closure $resolveCallback  [protected]
 Lathe\Field\Field::?Closure $resolver  [protected]
 Lathe\Field\Field::?Closure $seeCallback  [protected]
@@ -1647,6 +1648,7 @@ Lathe\Field\Field::bool $filterable  [protected]
 Lathe\Field\Field::bool $frozen  [protected]
 Lathe\Field\Field::bool $hiddenByDefault  [protected]
 Lathe\Field\Field::bool $inline  [protected]
+Lathe\Field\Field::bool $openInNewTab  [protected]
 Lathe\Field\Field::bool $refreshesTable  [protected]
 Lathe\Field\Field::bool $sortable  [protected]
 Lathe\Field\Field::borderless(bool $borderless = true): static
@@ -1721,6 +1723,7 @@ Lathe\Field\Field::key(): string
 Lathe\Field\Field::label(): string
 Lathe\Field\Field::lifecycle(): Lathe\Field\FieldLifecycle
 Lathe\Field\Field::limit(int $characters): static
+Lathe\Field\Field::linkTo(Closure $url): static
 Lathe\Field\Field::make(string $label, Closure|string|null $attribute = NULL, ?Closure $resolver = NULL): static  [static]
 Lathe\Field\Field::makeFieldFilter(): Lathe\Filters\Filter
 Lathe\Field\Field::messages(array $messages): static
@@ -1734,6 +1737,7 @@ Lathe\Field\Field::onlyOnDetail(): static
 Lathe\Field\Field::onlyOnForms(): static
 Lathe\Field\Field::onlyOnIndex(): static
 Lathe\Field\Field::onlyOnPreview(): static
+Lathe\Field\Field::openInNewTab(bool $newTab = true): static
 Lathe\Field\Field::option(string $name, mixed $value): static  [protected]
 Lathe\Field\Field::optionsFrom(string $attribute, Closure|array $source): static
 Lathe\Field\Field::patchDependent(Lathe\Field\FieldPatch $patch, array $values): void
