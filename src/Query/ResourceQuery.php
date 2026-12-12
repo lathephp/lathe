@@ -1131,7 +1131,9 @@ class ResourceQuery
         }
 
         $model = $query->getModel();
-        $plan = $this->sortPlan($model);
+        // Read from the query being sorted: a lens's query() sorts it before scoped() is built.
+        $aliases = $this->groupedRowKey() === null ? $this->selectAliases($query) : [];
+        $plan = $this->sortPlan($model, $aliases);
         [$joined, $columns] = $this->applyGroupOrder($query);
 
         foreach ($plan as $step) {
@@ -1166,8 +1168,6 @@ class ResourceQuery
         // Under GROUP BY only the row key names one row; the model's key is not in the select.
         $columns += [$this->groupedRowKey() ?? $model->getQualifiedKeyName() => $last];
 
-        $aliases = $this->groupedRowKey() === null ? $this->selectAliases() : [];
-
         foreach ($columns as $column => $direction) {
             // PostgreSQL ranks NULL above every value; a record with no lines sums to NULL, and
             // ranks lowest on MySQL and SQLite, so it ranks lowest here too.
@@ -1196,11 +1196,12 @@ class ResourceQuery
      * The names the scoped query selects with `as`, such as the aggregates withSum() and
      * withCount() add.
      *
+     * @param  Builder<Model>  $builder
      * @return list<string>
      */
-    private function selectAliases(): array
+    private function selectAliases(Builder $builder): array
     {
-        $query = $this->scoped()->getQuery();
+        $query = $builder->getQuery();
         $aliases = [];
 
         foreach ($query->columns ?? [] as $column) {
@@ -1305,11 +1306,12 @@ class ResourceQuery
      */
     public function sortKeys(): array
     {
-        $model = $this->scoped()->getModel();
+        $scoped = $this->scoped();
+        $aliases = $this->selectAliases($scoped);
 
         return array_values(array_filter(
             array_keys($this->sortableFields()),
-            fn (string $key) => $this->sortTarget($model, $key) !== null,
+            fn (string $key) => $this->sortTarget($scoped->getModel(), $key, $aliases) !== null,
         ));
     }
 
@@ -1395,14 +1397,15 @@ class ResourceQuery
     /**
      * Each token's qualified column and, for a belongsTo field, the relation to join.
      *
+     * @param  list<string>  $aliases  the names the sorted query selects with `as`
      * @return list<array{column: string, direction: 'asc'|'desc', relation: BelongsTo<Model, Model>|null}>
      */
-    private function sortPlan(Model $model): array
+    private function sortPlan(Model $model, array $aliases): array
     {
         $plan = [];
 
         foreach ($this->sortTokens() as $token) {
-            $target = $this->sortTarget($model, $token['key']);
+            $target = $this->sortTarget($model, $token['key'], $aliases);
 
             if ($target === null) {
                 throw ValidationException::withMessages(['sort' => 'sort is invalid']);
@@ -1415,9 +1418,10 @@ class ResourceQuery
     }
 
     /**
+     * @param  list<string>  $aliases  the names the sorted query selects with `as`
      * @return array{column: string, relation: BelongsTo<Model, Model>|null}|null
      */
-    private function sortTarget(Model $model, string $key): ?array
+    private function sortTarget(Model $model, string $key, array $aliases): ?array
     {
         if (! isset($this->sortableFields()[$key])) {
             return null;
@@ -1428,7 +1432,7 @@ class ResourceQuery
         }
 
         // An aggregate the index query adds (withSum, withCount) is no column of the table, so it stays bare.
-        if ($this->groupedRowKey() === null && in_array($key, $this->selectAliases(), true)) {
+        if ($this->groupedRowKey() === null && in_array($key, $aliases, true)) {
             return ['column' => $key, 'relation' => null];
         }
 
