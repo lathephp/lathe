@@ -46,7 +46,9 @@ export function TagsForm({ field, value, onChange, id, describedBy, invalid, dis
   };
 
   return (
-    <div className="space-y-2">
+    // The chips share the input's row, so the first tag, which a click on Run can add on blur,
+    // adds no height and leaves the footer under the pointer.
+    <div className="flex flex-wrap items-center gap-1">
       {tags.length > 0 && (
         <ul className="flex flex-wrap gap-1">
           {tags.map((tag) => (
@@ -93,7 +95,7 @@ export function TagsForm({ field, value, onChange, id, describedBy, invalid, dis
             setDraft('');
           }
         }}
-        className="w-full"
+        className="min-w-32 flex-1"
       />
     </div>
   );

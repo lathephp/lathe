@@ -113,6 +113,18 @@ describe('tags field', () => {
     expect(input().value).toBe('');
   });
 
+  // A first tag added on blur, as a click on Run blurs the input, must not push the footer
+  // down under the pointer: the chips share the input's row, so the first one adds no height.
+  it('draws the chips in the input\'s own wrapping row, not a row above it', () => {
+    render(<Harness field={schema()} onChange={vi.fn()} />);
+
+    type('late');
+
+    const row = input().parentElement as HTMLElement;
+    expect(row.className).toContain('flex-wrap');
+    expect(row.contains(screen.getByRole('listitem'))).toBe(true);
+  });
+
   it('removes the last tag on Backspace in the empty input', () => {
     const onChange = vi.fn();
     render(<Harness field={schema()} onChange={onChange} initial={['red', 'blue']} />);
