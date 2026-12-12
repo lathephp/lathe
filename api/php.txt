@@ -2508,13 +2508,16 @@ Lathe\Filters\RuleFilter::apply(Lathe\Http\Requests\LatheRequest $request, Illum
 Lathe\Filters\RuleFilter::component(): string
 Lathe\Filters\RuleFilter::constraints(Lathe\Http\Requests\LatheRequest $request): array
 Lathe\Filters\RuleFilter::definition(Lathe\Http\Requests\LatheRequest $request, int $threshold): array
-Lathe\Filters\RuleFilter::group(array $group, array $constraints, int $count): array  [protected]
+Lathe\Filters\RuleFilter::group(array $group, array $constraints, int $count, bool $nested): array  [protected]
+Lathe\Filters\RuleFilter::indicate(mixed $value): ?string
 Lathe\Filters\RuleFilter::isRemote(Lathe\Http\Requests\LatheRequest $request, int $threshold): bool
 Lathe\Filters\RuleFilter::key(): string
 Lathe\Filters\RuleFilter::keyed(Lathe\Http\Requests\LatheRequest $request): array  [protected]
 Lathe\Filters\RuleFilter::name(): string
 Lathe\Filters\RuleFilter::normalize(Lathe\Http\Requests\LatheRequest $request, mixed $value, bool $remote): string
 Lathe\Filters\RuleFilter::rule(array $rule, array $constraints): array  [protected]
+Lathe\Filters\RuleFilter::where(Illuminate\Database\Eloquent\Builder $query, array $group, array $constraints): void  [protected]
+Lathe\Filters\RuleFilter::words(array $group, array $constraints): string  [protected]
 Lathe\Filters\Rules\Constraint::?string $currency  [protected]
 Lathe\Filters\Rules\Constraint::OPERATORS
 Lathe\Filters\Rules\Constraint::__construct(string $type, string $label, string $column)  [protected]
@@ -2524,14 +2527,11 @@ Lathe\Filters\Rules\Constraint::asMinorUnits(): Lathe\Filters\Rules\Constraint
 Lathe\Filters\Rules\Constraint::boolean(string $label, ?string $column = NULL): Lathe\Filters\Rules\Constraint  [static]
 Lathe\Filters\Rules\Constraint::check(string $operator, mixed $value): array
 Lathe\Filters\Rules\Constraint::currency(string $code): Lathe\Filters\Rules\Constraint
-Lathe\Filters\Rules\Constraint::currencyCode(): ?string
 Lathe\Filters\Rules\Constraint::date(string $label, ?string $column = NULL): Lathe\Filters\Rules\Constraint  [static]
 Lathe\Filters\Rules\Constraint::int $scale  [protected]
 Lathe\Filters\Rules\Constraint::key(): string
-Lathe\Filters\Rules\Constraint::label(): string
 Lathe\Filters\Rules\Constraint::number(string $label, ?string $column = NULL): Lathe\Filters\Rules\Constraint  [static]
 Lathe\Filters\Rules\Constraint::operators(): array
-Lathe\Filters\Rules\Constraint::optionList(): array
 Lathe\Filters\Rules\Constraint::options(array $options): Lathe\Filters\Rules\Constraint
 Lathe\Filters\Rules\Constraint::select(string $label, ?string $column = NULL): Lathe\Filters\Rules\Constraint  [static]
 Lathe\Filters\Rules\Constraint::single(mixed $value): ?string  [protected]
@@ -2540,8 +2540,8 @@ Lathe\Filters\Rules\Constraint::string $label  [protected]
 Lathe\Filters\Rules\Constraint::string $type  [protected]
 Lathe\Filters\Rules\Constraint::text(string $label, ?string $column = NULL): Lathe\Filters\Rules\Constraint  [static]
 Lathe\Filters\Rules\Constraint::toArray(): array
-Lathe\Filters\Rules\Constraint::type(): string
 Lathe\Filters\Rules\Constraint::where(Illuminate\Database\Eloquent\Builder $query, string $column, string $operator, array|string|null $value): void  [protected]
+Lathe\Filters\Rules\Constraint::words(string $operator, array|string|null $value): string
 Lathe\Groups\Group::?Closure $description  [protected]
 Lathe\Groups\Group::?Closure $order  [protected]
 Lathe\Groups\Group::?Closure $title  [protected]

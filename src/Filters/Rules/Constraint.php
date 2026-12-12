@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 use Lathe\Search\LikeExpression;
 use LogicException;
+use NumberFormatter;
 
 /**
  * One column a RuleFilter's rules may name, with the operators its type takes. A column written
@@ -101,29 +102,6 @@ class Constraint
         return $this->column;
     }
 
-    public function label(): string
-    {
-        return $this->label;
-    }
-
-    public function type(): string
-    {
-        return $this->type;
-    }
-
-    public function currencyCode(): ?string
-    {
-        return $this->currency;
-    }
-
-    /**
-     * @return array<string, string> label => value
-     */
-    public function optionList(): array
-    {
-        return $this->options;
-    }
-
     /**
      * @return list<string>
      */
@@ -147,6 +125,44 @@ class Constraint
                 : null,
             'currency' => $this->currency,
         ];
+    }
+
+    /**
+     * The rule in the chip's words, as "Price > $50.00" or "Released before 2026-01-01".
+     *
+     * @param  string|list<string>|null  $value
+     */
+    public function words(string $operator, string|array|null $value): string
+    {
+        $shown = fn (string $side) => match ($this->type) {
+            'number' => $this->currency !== null
+                ? (string) (new NumberFormatter(app()->getLocale(), NumberFormatter::CURRENCY))->formatCurrency((float) $side, $this->currency)
+                : (string) (new NumberFormatter(app()->getLocale(), NumberFormatter::DECIMAL))->format((float) $side),
+            'select' => (string) (array_search($side, $this->options, true) ?: $side),
+            default => $side,
+        };
+
+        if (is_array($value)) {
+            return "{$this->label} {$shown($value[0])} – {$shown($value[1])}";
+        }
+
+        $word = match ($operator) {
+            'contains' => 'contains',
+            'not_contains' => 'does not contain',
+            'starts_with' => 'starts with',
+            'ends_with' => 'ends with',
+            'empty' => 'is empty',
+            'is_not' => 'is not',
+            'true' => 'is true',
+            'false' => 'is false',
+            'before' => 'before',
+            'after' => 'after',
+            'gt' => '>',
+            'lt' => '<',
+            default => $this->type === 'number' ? '=' : 'is',
+        };
+
+        return $value === null ? "{$this->label} {$word}" : "{$this->label} {$word} {$shown($value)}";
     }
 
     /**

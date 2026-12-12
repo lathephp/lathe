@@ -191,3 +191,96 @@ it('lists the rules filter with its constraints', function () {
             'currency' => 'USD',
         ]);
 });
+
+it('joins rules with OR around a group joined with AND, over a belongsTo column', function () {
+    $office = Category::forceCreate(['name' => 'Office']);
+    $rules = ['join' => 'or', 'rules' => [
+        rule('name', 'contains', 'lamp'),
+        ['join' => 'and', 'rules' => [rule('price_cents', 'gt', '50'), rule('category.name', 'is', 'office')]],
+    ]];
+    $inLighting = ruleNames($rules);
+    Product::query()->whereKey($this->products['Desk chair'])->update(['category_id' => $office->id]);
+
+    expect($inLighting)->toBe(['Desk lamp', 'Floor Lamp'])
+        ->and(ruleNames($rules))->toBe(['Desk chair', 'Desk lamp', 'Floor Lamp'])
+        ->and(ruleNames(['join' => 'and', 'rules' => [rule('category.name', 'not_contains', 'light')]]))->toBe(['Desk chair'])
+        ->and(ruleNames(['join' => 'and', 'rules' => [rule('category.name', 'empty')]]))->toBe([]);
+});
+
+it('keeps an OR inside the query it narrows', function () {
+    $filter = new ProductRules;
+    $request = app(LatheRequest::class);
+    $value = $filter->normalize($request, json_encode(['join' => 'or', 'rules' => [rule('name', 'contains', 'chair'), rule('name', 'contains', 'lamp')]]), false);
+    $scoped = Product::query()->where('price_cents', '<', 5000);
+
+    expect($filter->apply($request, $scoped, $value)->orderBy('name')->pluck('name')->all())->toBe(['Floor Lamp'])
+        ->and(ruleNames(['join' => 'or', 'rules' => [rule('name', 'contains', 'chair'), rule('name', 'contains', 'lamp')]]))->toBe(['Desk chair', 'Desk lamp', 'Floor Lamp']);
+});
+
+it('keeps an OR inside another filter of the list', function () {
+    $rows = test()->getJson('/lathe/api/resources/products?sort=name&filter[price-tier]=budget&filter[rules]='.urlencode(json_encode(['join' => 'or', 'rules' => [rule('name', 'contains', 'chair'), rule('name', 'contains', 'lamp')]])))
+        ->assertOk()
+        ->json('table.rows');
+
+    expect(array_column($rows, 'title'))->toBe(['Floor Lamp']);
+});
+
+it('answers 422 for a group it does not take', function (array $rules) {
+    $this->getJson('/lathe/api/resources/products?filter[rules]='.urlencode(json_encode($rules)))
+        ->assertUnprocessable()
+        ->assertJsonPath('errors.filter.0', 'The rules filter value is not valid.');
+})->with([
+    'a group in a group' => [['join' => 'and', 'rules' => [['join' => 'or', 'rules' => [['join' => 'and', 'rules' => [rule('name', 'is', 'x')]]]]]]],
+    'an empty group' => [['join' => 'and', 'rules' => [['join' => 'or', 'rules' => []]]]],
+    'a group with no join' => [['join' => 'and', 'rules' => [['rules' => [rule('name', 'is', 'x')]]]]],
+    'twenty-one rules counting a group' => [['join' => 'and', 'rules' => [...array_fill(0, 19, rule('name', 'contains', 'a')), ['join' => 'or', 'rules' => [rule('name', 'contains', 'a'), rule('name', 'contains', 'b')]]]]],
+]);
+
+it('writes the chip from the rules', function () {
+    $rules = ['join' => 'or', 'rules' => [
+        rule('name', 'contains', 'lamp'),
+        ['join' => 'and', 'rules' => [rule('price_cents', 'gt', '50'), rule('category.name', 'is', 'Office')]],
+    ]];
+
+    $this->getJson('/lathe/api/resources/products?filter[rules]='.urlencode(json_encode($rules)))
+        ->assertOk()
+        ->assertJsonPath('filters.indications.rules', 'Rules: Name contains lamp or (Price > $50.00 and Category is Office)');
+});
+
+it('words each operator in the chip', function (array $rule, string $text) {
+    $filter = new class extends RuleFilter
+    {
+        public function constraints(LatheRequest $request): array
+        {
+            return [
+                Constraint::text('Name'),
+                Constraint::number('Price', 'price_cents')->currency('USD')->asMinorUnits(),
+                Constraint::number('Stock'),
+                Constraint::date('Released', 'released_on'),
+                Constraint::select('Status')->options(['Paid' => 'paid']),
+                Constraint::boolean('Featured'),
+            ];
+        }
+    };
+    $value = $filter->normalize(app(LatheRequest::class), json_encode(['join' => 'and', 'rules' => [$rule]]), false);
+
+    expect($filter->indicate($value))->toBe("Rules: {$text}");
+})->with([
+    [rule('name', 'not_contains', 'lamp'), 'Name does not contain lamp'],
+    [rule('name', 'starts_with', 'A'), 'Name starts with A'],
+    [rule('name', 'ends_with', 'z'), 'Name ends with z'],
+    [rule('name', 'is', 'Desk'), 'Name is Desk'],
+    [rule('name', 'empty'), 'Name is empty'],
+    [rule('price_cents', 'is', '40'), 'Price = $40.00'],
+    [rule('price_cents', 'lt', '40.5'), 'Price < $40.50'],
+    [rule('price_cents', 'between', ['10', '50']), 'Price $10.00 – $50.00'],
+    [rule('stock', 'gt', '1200'), 'Stock > 1,200'],
+    [rule('released_on', 'before', '2026-01-01'), 'Released before 2026-01-01'],
+    [rule('released_on', 'after', '2026-01-01'), 'Released after 2026-01-01'],
+    [rule('released_on', 'is', '2026-01-01'), 'Released is 2026-01-01'],
+    [rule('released_on', 'between', ['2026-01-01', '2026-03-31']), 'Released 2026-01-01 – 2026-03-31'],
+    [rule('status', 'is', 'paid'), 'Status is Paid'],
+    [rule('status', 'is_not', 'paid'), 'Status is not Paid'],
+    [rule('featured', 'true'), 'Featured is true'],
+    [rule('featured', 'false'), 'Featured is false'],
+]);
