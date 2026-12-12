@@ -48,7 +48,7 @@ class ActionFieldValidator
                 continue;
             }
 
-            $rules = [...$rules, ...$field->getRules(FieldContext::Create, $request, $record)];
+            $rules = [...$rules, ...$field->getRules(FieldContext::Create, $request, $field->buildsFromRecord() ? $record : null)];
             $messages = [...$messages, ...$field->getMessages()];
             $attributes = [...$attributes, ...$field->getValidationAttributes()];
             $keys[] = $field->attribute();

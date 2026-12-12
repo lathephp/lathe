@@ -67,13 +67,8 @@ class ProcessExport implements ShouldQueue
         $action->write($this->export, $request, $resource, Selection::fromArray($this->selection), new ActionFields($this->fields), $this->type, $this->context->timezone, $this->chunkSize);
 
         $export = $this->export->refresh();
-        $message = $action->completionMessage($export);
 
-        if ($message !== null) {
-            $export->rememberMessage($message);
-        }
-
-        $this->notify(new ExportReady($export, $message));
+        $this->notify(new ExportReady($export, $action->completionMessage($export)));
     }
 
     /**

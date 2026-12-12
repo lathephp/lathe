@@ -90,6 +90,21 @@ class SelectionResolver
     }
 
     /**
+     * The one record the selection names, by its id or as the only row a select-all matches;
+     * null for several rows or a grouped lens, whose row is a group, not a record.
+     */
+    public function soleRecord(): ?Model
+    {
+        if ($this->groupedLens() !== null || $this->exceeds(1)) {
+            return null;
+        }
+
+        $record = $this->lazy(1)->first();
+
+        return $record instanceof Model ? $record : null;
+    }
+
+    /**
      * The rows in chunks of $chunk by key, or by a grouped lens's row key, so a set of any size
      * is never loaded whole.
      *

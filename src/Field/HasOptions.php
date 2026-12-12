@@ -175,6 +175,11 @@ trait HasOptions
         return $class === null ? [] : ['record' => new $class];
     }
 
+    public function buildsFromRecord(): bool
+    {
+        return $this->hasRecordOptions();
+    }
+
     /**
      * Whether the options come from a Closure that takes the record, so each record has its own.
      */

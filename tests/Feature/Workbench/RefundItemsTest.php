@@ -72,3 +72,17 @@ it('refuses a fourth note on an order of three items and refunds its own items',
         ->assertOk()
         ->assertJsonPath('result.message', 'ORD-77700001: 2 items refunded.');
 });
+
+it('checks a select-all run that matches one order against that order, as a run by its id', function () {
+    $order = orderOfThree();
+    $foreign = OrderItem::where('order_id', '!=', $order->id)->firstOrFail();
+    $all = fn (array $fields) => ['action' => 'refund-items', 'selection' => ['mode' => 'all', 'q' => $order->number], 'fields' => $fields];
+    $own = (string) $order->items()->orderBy('id')->value('id');
+
+    $this->postJson('/lathe/api/resources/orders/action', $all(['items' => [(string) $foreign->id], 'notes' => []]))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('items.0');
+    $this->postJson('/lathe/api/resources/orders/action', $all(['items' => [$own], 'notes' => ['a', 'b', 'c', 'd']]))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('notes');
+});

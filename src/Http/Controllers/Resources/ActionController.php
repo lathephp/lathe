@@ -90,7 +90,7 @@ class ActionController
                 $patch = new FieldPatch($field);
                 $field->patchDependent($patch, $values);
 
-                return [...$field->schema(FieldContext::Create, $request, $record), ...$patch->jsonSerialize(), 'value' => $values[$field->attribute()]];
+                return [...$field->schema(FieldContext::Create, $request, $field->buildsFromRecord() ? $record : null), ...$patch->jsonSerialize(), 'value' => $values[$field->attribute()]];
             })->all()),
             ...($steps === [] ? [] : ['steps' => $steps]),
             'confirmText' => is_numeric($count) ? $found->confirmTextFor((int) $count, $title) : $metadata['confirmText'],

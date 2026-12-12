@@ -52,6 +52,15 @@ class ExplodingFields extends Action
     }
 }
 
+/** A form with a date-time field named like an order column, which no record should fill. */
+class ScheduleOrder extends Action
+{
+    public function fields(LatheRequest $request): array
+    {
+        return [Field::dateTime('Placed at', 'placed_at')->default('2026-03-04 05:06:00'), Field::dateTime('Ship at', 'ship_at')->default('2026-03-05 07:08:00')];
+    }
+}
+
 beforeEach(function () {
     $this->artisan('migrate')->assertSuccessful();
     $this->seed(DemoSeeder::class);
@@ -108,6 +117,15 @@ it('lists Tag order pinned in the info tone, and leaves out a pinned action a re
 
     expect($orders->firstWhere('uriKey', 'tag-order'))->toMatchArray(['pinned' => true, 'tone' => 'info'])
         ->and(array_map(fn (array $action) => [$action['uriKey'], $action['pinned'], $action['authorizedToRun']], $refused))->toBe([['flag', true, false]]);
+});
+
+it('draws a one-record form\'s fields as a form with no record does, unless a field builds from the record', function () {
+    MenuOrders::$declared = [new ScheduleOrder];
+
+    $plain = $this->getJson('/lathe/api/resources/menu-orders/actions/schedule-order/form?count=1')->assertOk()->json('fields');
+    $one = $this->getJson('/lathe/api/resources/menu-orders/actions/schedule-order/form?count=1&resourceId=1')->assertOk()->json('fields');
+
+    expect($one)->toBe($plain);
 });
 
 it('lists an action without resolving its fields', function () {

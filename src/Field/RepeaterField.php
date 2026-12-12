@@ -683,6 +683,11 @@ class RepeaterField extends Field
         return $rules;
     }
 
+    public function buildsFromRecord(): bool
+    {
+        return $this->maxCallback !== null;
+    }
+
     protected function maxRows(?Model $model = null): int
     {
         $max = $this->maxCallback !== null && $model !== null ? $this->evaluate($this->maxCallback, ['record' => $model]) : $this->options['max'];

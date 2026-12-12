@@ -149,6 +149,20 @@ it('ends a queued export of Orders with the completedMessage in the bell and the
         && $notification->toArray()['actions'][0]['text'] === 'Download');
 });
 
+it('holds the completedMessage before the export reads as finished, so no poll finds it finished with no message', function () {
+    startQueuedExport($this);
+    $seen = [];
+    Export::updated(function (Export $updated) use (&$seen) {
+        if ($updated->completed_at !== null && $updated->wasChanged('completed_at')) {
+            $seen[] = $updated->toStatusArray()['message'];
+        }
+    });
+
+    workPushedExport();
+
+    expect($seen)->toBe(['Exported 501 orders. 0 failed.']);
+});
+
 it('counts a row whose format throws as failed in the queued message, and still finishes', function () {
     RunExportDeclared::$actions = [ExportAction::make()
         ->withFormat(fn (Order $order) => $order->id === 450 ? throw new RuntimeException('Order 450 broke.') : ['Ref' => $order->number])

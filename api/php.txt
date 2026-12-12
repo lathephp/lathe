@@ -1664,6 +1664,7 @@ Lathe\Field\Field::bool $openInNewTab  [protected]
 Lathe\Field\Field::bool $refreshesTable  [protected]
 Lathe\Field\Field::bool $sortable  [protected]
 Lathe\Field\Field::borderless(bool $borderless = true): static
+Lathe\Field\Field::buildsFromRecord(): bool
 Lathe\Field\Field::canSee(Closure $callback): static
 Lathe\Field\Field::canSeeWhen(string $ability, mixed $arguments = array ( )): static
 Lathe\Field\Field::cell(Illuminate\Database\Eloquent\Model $model): array
@@ -1906,6 +1907,7 @@ Lathe\Field\HasOptions::?Lathe\Field\RemoteOptions $remoteOptions  [protected]
 Lathe\Field\HasOptions::Closure|array|string $optionSource  [protected]
 Lathe\Field\HasOptions::Closure|bool $searchable  [protected]
 Lathe\Field\HasOptions::bool $displayUsingLabels  [protected]
+Lathe\Field\HasOptions::buildsFromRecord(): bool
 Lathe\Field\HasOptions::cell(Illuminate\Database\Eloquent\Model $model): array
 Lathe\Field\HasOptions::displayUsingLabels(bool $show = true): static
 Lathe\Field\HasOptions::hasRecordOptions(): bool
@@ -2254,6 +2256,7 @@ Lathe\Field\RepeaterField::asJson(): static
 Lathe\Field\RepeaterField::beforeFill(Closure $callback): static
 Lathe\Field\RepeaterField::beforeSave(Closure $callback): static
 Lathe\Field\RepeaterField::block(mixed $type): ?Lathe\Field\Repeater\Repeatable  [protected]
+Lathe\Field\RepeaterField::buildsFromRecord(): bool
 Lathe\Field\RepeaterField::cloneable(bool $cloneable = true): static
 Lathe\Field\RepeaterField::collapsed(bool $collapsed = true): static
 Lathe\Field\RepeaterField::collapsible(bool $collapsible = true): static
@@ -3530,6 +3533,7 @@ Lathe\Query\SelectionResolver::narrowGroups(Illuminate\Database\Eloquent\Builder
 Lathe\Query\SelectionResolver::pivotVia(): ?Lathe\Query\PivotVia
 Lathe\Query\SelectionResolver::query(): Illuminate\Database\Eloquent\Builder
 Lathe\Query\SelectionResolver::selectionLens(): ?Lathe\Lenses\Lens  [protected]
+Lathe\Query\SelectionResolver::soleRecord(): ?Illuminate\Database\Eloquent\Model
 Lathe\Resources\Concerns\HasMeta::array $meta  [protected]
 Lathe\Resources\Concerns\HasMeta::meta(): array
 Lathe\Resources\Concerns\HasMeta::withMeta(array $meta): static

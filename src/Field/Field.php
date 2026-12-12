@@ -270,6 +270,15 @@ class Field implements JsonSerializable
         return $this->component;
     }
 
+    /**
+     * Whether an action form run on one record builds this field from it, as record options
+     * do. Any other field is drawn and checked as on a form with no record.
+     */
+    public function buildsFromRecord(): bool
+    {
+        return false;
+    }
+
     public function isComputed(): bool
     {
         return $this->computed !== null;

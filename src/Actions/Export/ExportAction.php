@@ -300,6 +300,11 @@ class ExportAction extends Action
             $writer->delete();
         }
 
+        // Kept before the export reads as finished, so a status poll never finds it finished with no message.
+        if ($this->messageCallback !== null) {
+            $export->rememberMessage(($this->messageCallback)($written, $processed - $written));
+        }
+
         $export->update(['processed_rows' => $processed, 'successful_rows' => $written, 'completed_at' => now()]);
     }
 
