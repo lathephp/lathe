@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Starts Lathe's own database containers for the multi-driver test lanes.
 #   lanes.sh up [mysql|mariadb|pgsql] | down [mysql|mariadb|pgsql] | env <mysql|mariadb|pgsql>
-#   lanes.sh changed <mysql|mariadb|pgsql|octane|scaffold>
+#   lanes.sh changed <mysql|mariadb|pgsql|octane|scaffold> | check
 # With no lane name, up and down act on all three. changed runs the test files that differ
 # from origin/main, committed, uncommitted or untracked, on that lane in a database of the run's own,
 # so a milestone meets every driver before CI.
@@ -9,6 +9,8 @@
 # changed scaffold runs the scaffold group, which composer test leaves out, when a stub, a console
 # command, an ESLint config or rule, the packages the rendered stubs type-check against, or one of
 # the group's own tests differs: those decide what the generators write and how it is checked.
+# changed records a pass on a clean tree against its commit; check refuses a commit whose changed
+# test files have not passed on pgsql and mysql, and a milestone runs it before it lands.
 # These containers are Lathe's. Never reuse another project's database container.
 set -uo pipefail
 
@@ -99,6 +101,11 @@ own() {
     esac
 }
 
+# Prints the test files that differ from origin/main, committed, uncommitted or untracked.
+changed_tests() {
+    { git diff --name-only --diff-filter=d origin/main -- 'tests/*Test.php'; git ls-files --others --exclude-standard -- 'tests/*Test.php'; } | sort -u
+}
+
 # Prints the lanes the second argument picks, or all of them.
 selected() {
     local lane
@@ -157,7 +164,7 @@ case ${1:-} in
             fi
             exec bash scripts/octane-lane.sh
         fi
-        mapfile -t files < <({ git diff --name-only --diff-filter=d origin/main -- 'tests/*Test.php'; git ls-files --others --exclude-standard -- 'tests/*Test.php'; } | sort -u)
+        mapfile -t files < <(changed_tests)
         if ((${#files[@]} == 0)); then
             echo "no test file differs from origin/main"
             exit 0
@@ -169,9 +176,35 @@ case ${1:-} in
         own "$2" "create database $DB_DATABASE" || exit 1
         trap 'own "$2" "drop database if exists $DB_DATABASE"' EXIT
         php vendor/bin/pest --exclude-group=benchmark --exclude-group=scaffold "${files[@]}"
+        status=$?
+        if ((status == 0)) && [[ -z $(git status --porcelain) ]]; then
+            echo "$(git rev-parse HEAD) $2" >> "$(git rev-parse --git-path lathe-lanes-passed)"
+        fi
+        exit $status
+        ;;
+    check)
+        cd "$(dirname "$0")/.." || exit 1
+        if [[ -z $(changed_tests) ]]; then
+            echo "no test file differs from origin/main"
+            exit 0
+        fi
+        if [[ -n $(git status --porcelain) ]]; then
+            echo "the tree has changes: commit them, then run lanes.sh changed pgsql and mysql" >&2
+            exit 1
+        fi
+        head=$(git rev-parse HEAD)
+        missing=
+        for lane in pgsql mysql; do
+            grep -qx "$head $lane" "$(git rev-parse --git-path lathe-lanes-passed)" 2>/dev/null || missing+=" changed $lane"
+        done
+        if [[ -n $missing ]]; then
+            echo "the changed tests have not passed at $head: run bash scripts/lanes.sh$missing" >&2
+            exit 1
+        fi
+        echo "the changed tests passed pgsql and mysql at $head"
         ;;
     *)
-        echo "usage: lanes.sh up [mysql|mariadb|pgsql] | down [mysql|mariadb|pgsql] | env <mysql|mariadb|pgsql> | changed <mysql|mariadb|pgsql|octane|scaffold>" >&2
+        echo "usage: lanes.sh up [mysql|mariadb|pgsql] | down [mysql|mariadb|pgsql] | env <mysql|mariadb|pgsql> | changed <mysql|mariadb|pgsql|octane|scaffold> | check" >&2
         exit 2
         ;;
 esac

@@ -103,3 +103,44 @@ it('runs the scaffold group when a stub, console, or ESLint file differs from or
 
     File::deleteDirectory($repo);
 });
+
+it('refuses a head whose changed tests have not passed pgsql and mysql', function () {
+    $repo = lanesRepo();
+    File::ensureDirectoryExists("{$repo}/bin");
+    File::ensureDirectoryExists("{$repo}/tests");
+    File::put("{$repo}/bin/podman", "#!/usr/bin/env bash\n");
+    File::put("{$repo}/bin/php", "#!/usr/bin/env bash\nexit \${PEST_EXIT:-0}\n");
+    chmod("{$repo}/bin/podman", 0755);
+    chmod("{$repo}/bin/php", 0755);
+    File::put("{$repo}/.gitignore", "bin/\n");
+    $lanes = fn (string ...$args) => Process::path($repo)->env(['PATH' => "{$repo}/bin:".getenv('PATH')])->run(['bash', 'scripts/lanes.sh', ...$args]);
+    $commit = fn (string $message) => Process::path($repo)->run('git add -A && git commit -qm '.escapeshellarg($message))->throw();
+
+    $commit('Ignore the stand-ins');
+    $noTests = $lanes('check');
+    File::put("{$repo}/tests/ProbeTest.php", "<?php\n");
+    $commit('Add a test');
+    $neither = $lanes('check');
+    Process::path($repo)->env(['PATH' => "{$repo}/bin:".getenv('PATH'), 'PEST_EXIT' => '1'])->run(['bash', 'scripts/lanes.sh', 'changed', 'mysql']);
+    $lanes('changed', 'pgsql');
+    $redMysql = $lanes('check');
+    $lanes('changed', 'mysql');
+    $both = $lanes('check');
+    File::put("{$repo}/tests/ProbeTest.php", "<?php // changed\n");
+    $dirty = $lanes('check');
+    $commit('Change the test');
+    $moved = $lanes('check');
+
+    expect($noTests->exitCode())->toBe(0, $noTests->errorOutput())
+        ->and($neither->exitCode())->toBe(1)
+        ->and($neither->errorOutput())->toContain('changed pgsql')
+        ->and($neither->errorOutput())->toContain('changed mysql')
+        ->and($redMysql->exitCode())->toBe(1)
+        ->and($redMysql->errorOutput())->toContain('changed mysql')
+        ->and($redMysql->errorOutput())->not->toContain('changed pgsql')
+        ->and($both->exitCode())->toBe(0, $both->errorOutput())
+        ->and($dirty->exitCode())->toBe(1)
+        ->and($moved->exitCode())->toBe(1);
+
+    File::deleteDirectory($repo);
+});
