@@ -110,6 +110,7 @@ Lathe\Actions\Action::authorizedToSee(Lathe\Http\Requests\LatheRequest $request)
 Lathe\Actions\Action::bool $asBlob  [protected]
 Lathe\Actions\Action::bool $confirmable  [protected]
 Lathe\Actions\Action::bool $destructive
+Lathe\Actions\Action::bool $hideWhenRefused  [protected]
 Lathe\Actions\Action::bool $pinned  [protected]
 Lathe\Actions\Action::bool $recordsActionEvents  [protected]
 Lathe\Actions\Action::bool $requiresPassword  [protected]
@@ -147,6 +148,8 @@ Lathe\Actions\Action::handleResult(Lathe\Actions\ActionFields $fields, array $re
 Lathe\Actions\Action::handleUsing(Closure $callback): static
 Lathe\Actions\Action::hasFileField(Lathe\Http\Requests\LatheRequest $request): bool
 Lathe\Actions\Action::hasRunCallback(): bool
+Lathe\Actions\Action::hideWhenRefused(bool $hide = true): static
+Lathe\Actions\Action::hidesWhenRefused(): bool
 Lathe\Actions\Action::icon(string $icon): static
 Lathe\Actions\Action::int $chunkCount
 Lathe\Actions\Action::isConfirmable(): bool
@@ -220,7 +223,7 @@ Lathe\Actions\ActionDispatcher::runQueuedStandalone(Lathe\Http\Requests\LatheReq
 Lathe\Actions\ActionDispatcher::runStandalone(Lathe\Http\Requests\LatheRequest $request, Lathe\Actions\Action $action, string $class): array  [protected]
 Lathe\Actions\ActionDispatcher::runStandaloneHandler(Lathe\Actions\Action $action, string $class, Lathe\Actions\ActionFields $fields, ?string $batchId): Lathe\Actions\ActionResult  [protected]
 Lathe\Actions\ActionDispatcher::shouldQueue(Lathe\Actions\Action $action, Lathe\Query\SelectionResolver $resolver, int $max): bool  [protected]
-Lathe\Actions\ActionFieldValidator::validate(Lathe\Http\Requests\LatheRequest $request, Lathe\Actions\Action $action, ?array $only = NULL): Lathe\Actions\ActionFields
+Lathe\Actions\ActionFieldValidator::validate(Lathe\Http\Requests\LatheRequest $request, Lathe\Actions\Action $action, ?array $only = NULL, ?Illuminate\Database\Eloquent\Model $record = NULL): Lathe\Actions\ActionFields
 Lathe\Actions\ActionMenu::Lathe\Auth\ResourceAuthorization $authorization  [protected]
 Lathe\Actions\ActionMenu::Lathe\Http\Requests\LatheRequest $request  [protected]
 Lathe\Actions\ActionMenu::__construct(Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization)
@@ -275,13 +278,16 @@ Lathe\Actions\Export\Export::casts(): array  [protected]
 Lathe\Actions\Export\Export::downloadName(): string
 Lathe\Actions\Export\Export::downloadUrl(): string
 Lathe\Actions\Export\Export::markFailed(Throwable $e): void
+Lathe\Actions\Export\Export::messageKey(): string  [protected]
 Lathe\Actions\Export\Export::ownedBy(string|int|null $userId): bool
 Lathe\Actions\Export\Export::prunable(): Illuminate\Database\Eloquent\Builder
 Lathe\Actions\Export\Export::pruning(): void  [protected]
+Lathe\Actions\Export\Export::rememberMessage(string $message): void
 Lathe\Actions\Export\Export::status(): string
 Lathe\Actions\Export\Export::toStatusArray(): array
 Lathe\Actions\Export\ExportAction::?Closure $fieldsCallback  [protected]
 Lathe\Actions\Export\ExportAction::?Closure $formatCallback  [protected]
+Lathe\Actions\Export\ExportAction::?Closure $messageCallback  [protected]
 Lathe\Actions\Export\ExportAction::?Closure $queryCallback  [protected]
 Lathe\Actions\Export\ExportAction::?int $chunkSize
 Lathe\Actions\Export\ExportAction::Closure|string|null $filenameDefault  [protected]
@@ -292,6 +298,8 @@ Lathe\Actions\Export\ExportAction::bool $confirmable  [protected]
 Lathe\Actions\Export\ExportAction::bool $recordsActionEvents  [protected]
 Lathe\Actions\Export\ExportAction::cell(mixed $value, string $timezone): string  [protected]
 Lathe\Actions\Export\ExportAction::chunkSize(): int  [protected]
+Lathe\Actions\Export\ExportAction::completedMessage(Closure $message): static
+Lathe\Actions\Export\ExportAction::completionMessage(Lathe\Actions\Export\Export $export): ?string
 Lathe\Actions\Export\ExportAction::countRows(Illuminate\Database\Eloquent\Builder $query): int  [protected]
 Lathe\Actions\Export\ExportAction::displayed(Illuminate\Database\Eloquent\Model $model, array $columns, string $timezone): array  [protected]
 Lathe\Actions\Export\ExportAction::fields(Lathe\Http\Requests\LatheRequest $request): array
@@ -309,7 +317,7 @@ Lathe\Actions\Export\ExportAction::withFormat(Closure $callback): static
 Lathe\Actions\Export\ExportAction::withQuery(Closure $callback): static
 Lathe\Actions\Export\ExportAction::withTypeSelector(Closure|string|null $default = NULL): static
 Lathe\Actions\Export\ExportAction::write(Lathe\Actions\Export\Export $export, Lathe\Http\Requests\LatheRequest $request, Lathe\Resources\Resource $resource, Lathe\Query\Selection $selection, Lathe\Actions\ActionFields $fields, string $type, string $timezone, int $chunk): void
-Lathe\Actions\Export\ExportReady::__construct(Lathe\Actions\Export\Export $export)
+Lathe\Actions\Export\ExportReady::__construct(Lathe\Actions\Export\Export $export, ?string $message = NULL)
 Lathe\Actions\Export\ExportWriter::OpenSpout\Writer\WriterInterface $writer  [protected]
 Lathe\Actions\Export\ExportWriter::__construct(string $type)
 Lathe\Actions\Export\ExportWriter::addRow(array $values): void
@@ -1436,6 +1444,7 @@ Lathe\Field\Concerns\ChoiceFactories::booleanGroup(string $name, ?string $attrib
 Lathe\Field\Concerns\ChoiceFactories::country(?string $name = NULL): Lathe\Field\SelectField  [static]
 Lathe\Field\Concerns\ChoiceFactories::multiSelect(string $name, ?string $attribute = NULL): Lathe\Field\MultiSelectField  [static]
 Lathe\Field\Concerns\ChoiceFactories::select(string $name, Closure|string|null $attribute = NULL): Lathe\Field\SelectField  [static]
+Lathe\Field\Concerns\ChoiceFactories::tags(string $name, ?string $attribute = NULL): Lathe\Field\TagsField  [static]
 Lathe\Field\Concerns\ChoiceFactories::timezone(?string $name = NULL): Lathe\Field\SelectField  [static]
 Lathe\Field\Concerns\DateFactories::date(string $label, ?string $attribute = NULL): Lathe\Field\DateField  [static]
 Lathe\Field\Concerns\DateFactories::dateTime(string $label, ?string $attribute = NULL): Lathe\Field\DateTimeField  [static]
@@ -2230,6 +2239,7 @@ Lathe\Field\RemoteOptions::string $column
 Lathe\Field\RepeaterField::?Closure $beforeFill  [protected]
 Lathe\Field\RepeaterField::?Closure $beforeSave  [protected]
 Lathe\Field\RepeaterField::?Closure $labelCallback  [protected]
+Lathe\Field\RepeaterField::?Closure $maxCallback  [protected]
 Lathe\Field\RepeaterField::?string $distinct  [protected]
 Lathe\Field\RepeaterField::__construct(string $label, Closure|string|null $attribute = NULL, ?Closure $resolver = NULL)
 Lathe\Field\RepeaterField::addButtonText(string $text): static
@@ -2260,8 +2270,8 @@ Lathe\Field\RepeaterField::impliedRules(): array  [protected]
 Lathe\Field\RepeaterField::int $defaultRows  [protected]
 Lathe\Field\RepeaterField::itemNumbers(bool $show = true): static
 Lathe\Field\RepeaterField::jsonSerialize(): array
-Lathe\Field\RepeaterField::max(int $rows): static
-Lathe\Field\RepeaterField::maxRows(): int  [protected]
+Lathe\Field\RepeaterField::max(Closure|int $rows): static
+Lathe\Field\RepeaterField::maxRows(?Illuminate\Database\Eloquent\Model $model = NULL): int  [protected]
 Lathe\Field\RepeaterField::min(int $rows): static
 Lathe\Field\RepeaterField::mode(string $mode, array $fields): static  [protected]
 Lathe\Field\RepeaterField::repeatables(array $blocks): static
@@ -2331,6 +2341,12 @@ Lathe\Field\StatusField::failedWhen(mixed $values): static
 Lathe\Field\StatusField::loadingWhen(mixed $values): static
 Lathe\Field\StatusField::string $component  [protected]
 Lathe\Field\StatusField::typeFor(mixed $value): string  [protected]
+Lathe\Field\TagsField::__construct(string $label, Closure|string|null $attribute = NULL, ?Closure $resolver = NULL)
+Lathe\Field\TagsField::clean(mixed $value): array  [static]
+Lathe\Field\TagsField::getRules(Lathe\Field\FieldContext $context, ?Lathe\Http\Requests\LatheRequest $request = NULL, ?Illuminate\Database\Eloquent\Model $model = NULL): array
+Lathe\Field\TagsField::impliedRules(): array  [protected]
+Lathe\Field\TagsField::separator(string $separator): static
+Lathe\Field\TagsField::string $component  [protected]
 Lathe\Field\TextField::Closure|array $suggestions  [protected]
 Lathe\Field\TextField::SUGGESTION_LIMIT
 Lathe\Field\TextField::__construct(string $label, Closure|string|null $attribute = NULL, ?Closure $resolver = NULL)
@@ -5033,6 +5049,7 @@ class Lathe\Field\SlugField
 class Lathe\Field\SparklineField
 class Lathe\Field\StackField
 class Lathe\Field\StatusField
+class Lathe\Field\TagsField
 class Lathe\Field\TextField
 class Lathe\Field\TextareaField
 class Lathe\Field\TiptapField
