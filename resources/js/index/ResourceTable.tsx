@@ -340,6 +340,9 @@ export function ResourceTable({ resource, table, state, loading, selection, sort
       'px-3 whitespace-nowrap',
       index === 0 ? 'max-w-[min(20rem,40cqi)] max-md:wrap-anywhere max-md:whitespace-normal max-md:[&_.truncate]:whitespace-normal' : 'max-w-80',
       alignClass(column),
+      // From the first inline edit the columns keep their widths, so a date column holds a date's
+      // width (and the inline chevron) even while its cells are empty, or a first pick is cut.
+      column.component === 'date-field' && 'min-w-[calc(12ch+2.75rem)]',
       pins[index]?.className,
       border,
       cursorCell,
