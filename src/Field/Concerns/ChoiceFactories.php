@@ -8,10 +8,11 @@ use Lathe\Field\BooleanGroupField;
 use Lathe\Field\MultiSelectField;
 use Lathe\Field\OptionList;
 use Lathe\Field\SelectField;
+use Lathe\Field\TagsField;
 use Lathe\Lathe;
 
 /**
- * The factories of the boolean, select, booleanGroup, multiSelect, country and timezone fields.
+ * The factories of the boolean, select, booleanGroup, multiSelect, tags, country and timezone fields.
  */
 trait ChoiceFactories
 {
@@ -33,6 +34,11 @@ trait ChoiceFactories
     public static function multiSelect(string $name, ?string $attribute = null): MultiSelectField
     {
         return new MultiSelectField($name, $attribute);
+    }
+
+    public static function tags(string $name, ?string $attribute = null): TagsField
+    {
+        return new TagsField($name, $attribute);
     }
 
     /**

@@ -1,0 +1,128 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { useState } from 'react';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { FormField, IndexField } from '../fields/registry';
+import { TagsForm } from '../fields/tags/lazy';
+import type { FieldSchema } from '../fields/types';
+
+function schema(overrides: Partial<FieldSchema> = {}): FieldSchema {
+  return {
+    key: 'tags',
+    attribute: 'tags',
+    label: 'Tags',
+    component: 'tags-field',
+    sortable: false,
+    computed: false,
+    nullable: false,
+    stacked: false,
+    fullWidth: false,
+    columnSpan: null,
+    indexWidth: null,
+    borderless: false,
+    compact: false,
+    textAlign: 'left',
+    placeholder: null,
+    help: null,
+    helpWidth: null,
+    wrapping: false,
+    section: null,
+    autocomplete: null,
+    meta: {},
+    ...overrides,
+  };
+}
+
+function Harness({ field, onChange, initial = [] }: { field: FieldSchema; onChange: (value: unknown) => void; initial?: unknown }) {
+  const [value, setValue] = useState<unknown>(initial);
+
+  return (
+    <form>
+      <label htmlFor="field-tags">Tags</label>
+      <FormField
+        field={{ ...field, value }}
+        value={value}
+        onChange={(next) => {
+          onChange(next);
+          setValue(next);
+        }}
+        id="field-tags"
+        describedBy={undefined}
+        invalid={false}
+        disabled={false}
+      />
+    </form>
+  );
+}
+
+function input(): HTMLInputElement {
+  return screen.getByRole<HTMLInputElement>('textbox', { name: 'Tags' });
+}
+
+function type(text: string): boolean {
+  fireEvent.change(input(), { target: { value: text } });
+
+  return fireEvent.keyDown(input(), { key: 'Enter' });
+}
+
+function chips(): string[] {
+  return screen.queryAllByRole('listitem').map((item) => item.textContent);
+}
+
+beforeAll(async () => {
+  await TagsForm.preload();
+});
+
+describe('tags field', () => {
+  it('adds each typed tag on Enter, as a chip and into the value, without submitting', () => {
+    const onChange = vi.fn();
+    render(<Harness field={schema()} onChange={onChange} />);
+
+    // keyDown answers false once the handler has prevented the default, the form's submit.
+    expect(type('late')).toBe(false);
+    expect(type('call customer')).toBe(false);
+
+    expect(chips()).toEqual(['late', 'call customer']);
+    expect(onChange).toHaveBeenLastCalledWith(['late', 'call customer']);
+    expect(input().value).toBe('');
+    expect(screen.getByRole('button', { name: 'Remove call customer' })).toBeDefined();
+  });
+
+  it('splits a paste or typed text on commas and on the field separator, and keeps a repeated tag once', () => {
+    const onChange = vi.fn();
+    render(<Harness field={schema({ separator: '|' })} onChange={onChange} />);
+
+    fireEvent.paste(input(), { clipboardData: { getData: () => 'a, b|c' } });
+    type('a');
+    fireEvent.change(input(), { target: { value: 'd,e' } });
+
+    expect(chips()).toEqual(['a', 'b', 'c', 'd']);
+    expect(onChange).toHaveBeenLastCalledWith(['a', 'b', 'c', 'd']);
+    expect(input().value).toBe('e');
+  });
+
+  it('removes the last tag on Backspace in the empty input', () => {
+    const onChange = vi.fn();
+    render(<Harness field={schema()} onChange={onChange} initial={['red', 'blue']} />);
+
+    fireEvent.keyDown(input(), { key: 'Backspace' });
+
+    expect(chips()).toEqual(['red']);
+    expect(onChange).toHaveBeenLastCalledWith(['red']);
+  });
+
+  it('removes a tag with its chip button', () => {
+    const onChange = vi.fn();
+    render(<Harness field={schema()} onChange={onChange} initial={['red', 'blue']} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remove red' }));
+
+    expect(onChange).toHaveBeenLastCalledWith(['blue']);
+  });
+
+  it('draws the tags of a cell', () => {
+    render(<IndexField field={schema()} cell={{ value: ['red', 'blue'], display: '' }} />);
+
+    expect(screen.getByText('red')).toBeDefined();
+    expect(screen.getByText('blue')).toBeDefined();
+  });
+});

@@ -340,6 +340,17 @@ Field::select('Status')->options(['pending', 'paid', 'shipped', 'cancelled'])->m
 
 A select can depend on another field. See [Dependent fields](#dependent-fields).
 
+### Tags
+
+```php
+Field::tags('Tags');
+Field::tags('Labels', 'details->labels')->separator(',');
+```
+
+A tags field takes free typed values, with no list of options. The form draws each tag as a chip with a remove button. Enter adds the typed text and does not submit the form, a comma or a pasted list adds one tag per part, and Backspace in the empty input removes the last tag. Each tag is trimmed, an empty one is dropped, and a tag typed twice is kept once, in the order typed.
+
+The field stores a JSON list, so the column needs an `array` cast or a JSON path. With `separator(',')` it stores one string, the tags joined by the separator with no spaces, such as `red,blue`, and reads the string back as tags. The form then splits typed text on the separator too. The list and detail pages show the tags as chips.
+
 ### Badge and status
 
 ```php
