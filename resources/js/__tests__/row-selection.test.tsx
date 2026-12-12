@@ -119,7 +119,7 @@ describe('the selection descriptor', () => {
       result.current.toggle(5);
     });
 
-    expect(result.current.descriptor({ q: 'ada' })).toEqual({
+    expect(result.current.descriptor({ q: 'ada', sort: '-total_cents,name' })).toEqual({
       mode: 'ids',
       ids: [3, 5],
       exclusions: [],
@@ -130,6 +130,7 @@ describe('the selection descriptor', () => {
       trashed: null,
       lens: null,
       via: null,
+      sort: '-total_cents,name',
     });
   });
 
@@ -145,7 +146,7 @@ describe('the selection descriptor', () => {
 
     expect(result.current.isSelected(7)).toBe(false);
     expect(result.current.isSelected(8)).toBe(true);
-    expect(result.current.descriptor({ tab: 'pending', filter: { status: 'pending' }, trashed: 'with' }, 'big-spenders')).toEqual({
+    expect(result.current.descriptor({ sort: 'name', tab: 'pending', filter: { status: 'pending' }, trashed: 'with' }, 'big-spenders')).toEqual({
       mode: 'all',
       ids: [],
       exclusions: [7],
@@ -156,6 +157,7 @@ describe('the selection descriptor', () => {
       trashed: 'with',
       lens: 'big-spenders',
       via: null,
+      sort: 'name',
     });
   });
 });

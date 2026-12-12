@@ -16,6 +16,8 @@ export interface SelectionDescriptor {
   trashed: string | null;
   lens: string | null;
   via: string | null;
+  /** The list's ?sort= token string; an export writes its rows in this order. */
+  sort?: string | null;
 }
 
 /**
@@ -104,6 +106,7 @@ export function useRowSelection() {
       trashed: state.trashed ?? null,
       lens,
       via,
+      sort: state.sort ?? null,
     };
   }
 
