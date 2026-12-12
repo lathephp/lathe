@@ -228,6 +228,53 @@ class CustomerProfile extends FormFilter
 
 Choosing the filter in the filter bar opens its form, and Apply adds one chip. Each input goes in the URL under its attribute, as `filter[customer-profile][country]=US&filter[customer-profile][type]=company`. Each input is checked by its own field's rules, so a select takes only its options. An input the form does not have, a value that is not one string, or a filter value that is not a set of inputs answers 422. A saved view stores the inputs and restores them.
 
+## Rule filters
+
+A rule filter lets a person build the filter: each rule names a column, an operator and a value, and the rules join with AND or OR. Extend `Lathe\Filters\RuleFilter` and return the columns a rule may name from `constraints()`:
+
+```php
+use Lathe\Filters\RuleFilter;
+use Lathe\Filters\Rules\Constraint;
+
+class ProductRules extends RuleFilter
+{
+    public function constraints(LatheRequest $request): array
+    {
+        return [
+            Constraint::text('Name'),
+            Constraint::text('SKU', 'sku'),
+            Constraint::number('Price', 'price_cents')->currency('USD')->asMinorUnits(),
+            Constraint::date('Released', 'released_on'),
+            Constraint::text('Category', 'category.name'),
+        ];
+    }
+}
+```
+
+`Constraint::text()`, `number()`, `date()`, `select()` and `boolean()` take a label and a column, which is the label in snake case when you leave it out. A column written `relation.column` reads that column of a belongsTo relation, as `category.name` does. A select takes `options([label => value])`. A number takes `currency('USD')` to show its values as money, and `asMinorUnits()` when the column holds cents: a value typed as 4.50 is compared as 450. There is no `apply()` to write.
+
+Each type takes its own operators, which a rule names by id:
+
+| Type | Operators (id) |
+| --- | --- |
+| Text | contains (`contains`), does not contain (`not_contains`), is (`is`), starts with (`starts_with`), ends with (`ends_with`), is empty (`empty`) |
+| Number | is (`is`), greater than (`gt`), less than (`lt`), between (`between`), is empty (`empty`) |
+| Date | is (`is`), before (`before`), after (`after`), between (`between`), is empty (`empty`) |
+| Select | is (`is`), is not (`is_not`), is empty (`empty`) |
+| Boolean | is true (`true`), is false (`false`) |
+
+Text compares ignore case on every database. A rule that negates, which is does not contain, is not and is empty, keeps the rows with no value, and on a relation the rows with no related record. Between takes two values, and both ends are included, for a number as for a date.
+
+Rules join with AND or OR, with one level of groups, so `Name contains lamp or (Price > $50.00 and Category is Office)` is one filter. One value holds at most 20 rules, `RuleFilter::MAX_RULES`. The filter's `name()` is "Rules" and its `key()` is "rules" unless you override them.
+
+The URL holds the rules as one JSON string, as `filter[rules]={"join":"or","rules":[{"key":"name","op":"contains","value":"lamp"},{"join":"and","rules":[{"key":"price_cents","op":"gt","value":"50"},{"key":"category.name","op":"is","value":"Office"}]}]}`. A key, operator or value outside the declared constraints, a group inside a group, or more than 20 rules answers 422. A saved view stores the string and restores it.
+
+The chip reads the rules, as "Rules: Name contains lamp or (Price > $50.00 and Category is Office)". Override `indicate()` to word it yourself.
+
+The definition carries `component: 'rule-filter'`, `constraints` (each with `key`, `label`, `type`, `operators`, `options` and `currency`) and `maxRules`. Choosing the filter in the filter bar opens a rule builder with Apply, whose code loads as a chunk of its own, and typed text cannot set it. Products gains Rules over Name, SKU, Price, Released and Category.
+
+Rules on to-many relations, and typing rules into the filter bar, are not part of this round.
+
 ## Chip text
 
 `indicate()` writes a filter's whole chip, its name included. It gets the value `apply()` gets. Return null to keep the chip the filter bar writes from the filter's name and options:
