@@ -60,7 +60,7 @@ class SelectionResolver
      */
     public function sortedQuery(): Builder
     {
-        return $this->narrow($this->indexQuery()->sorted());
+        return $this->narrow($this->indexQuery(sorted: true)->sorted());
     }
 
     /**
@@ -142,9 +142,11 @@ class SelectionResolver
 
     /**
      * The index read of the selection's state, built from a copy of the request that holds
-     * only that state, so the URL of the action never narrows it.
+     * only that state, so the URL of the action never narrows it. Only a sorted read carries
+     * the sort: a lens's query() may order itself through withOrdering(), and the id paging of
+     * bulk actions would then skip and repeat rows.
      */
-    protected function indexQuery(): ResourceQuery
+    protected function indexQuery(bool $sorted = false): ResourceQuery
     {
         $state = array_filter([
             'q' => $this->selection->q,
@@ -152,7 +154,7 @@ class SelectionResolver
             'tab' => $this->selection->tab,
             'saved_tab' => $this->selection->savedTab,
             'trashed' => $this->selection->trashed,
-            'sort' => $this->selection->sort,
+            'sort' => $sorted ? $this->selection->sort : null,
         ], fn (mixed $value) => $value !== null && $value !== '' && $value !== []);
 
         $query = new ResourceQuery($this->resource, $this->request->duplicate($state), QueryContext::Index);
