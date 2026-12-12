@@ -126,6 +126,7 @@ it('serializes an action with no modifiers to the default metadata', function ()
         'standalone' => false,
         'sole' => false,
         'pinned' => false,
+        'hideWhenRefused' => false,
         'withoutConfirmation' => true,
         'confirmText' => null,
         'confirmButtonText' => 'Mark Shipped',

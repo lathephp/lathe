@@ -32,11 +32,21 @@ class ActionMenu
     public function build(string $class, string $display, ?Model $model = null): array
     {
         $actions = $this->visible($class)->forDisplay($display)->menuOrder();
+        $allowed = [];
+
+        if ($model !== null) {
+            foreach ($actions as $action) {
+                $allowed[spl_object_id($action)] = $this->authorizedToRun($class, $action, $model);
+            }
+
+            // A record that refuses a hideWhenRefused() action leaves it out of its menu.
+            $actions = $actions->reject(fn (Action $action) => $action->hidesWhenRefused() && ! $allowed[spl_object_id($action)]);
+        }
 
         return [
             'actions' => array_map(fn (Action $action) => [
                 ...$action->jsonSerialize(),
-                ...($model !== null ? ['authorizedToRun' => $this->authorizedToRun($class, $action, $model)] : []),
+                ...($model !== null ? ['authorizedToRun' => $allowed[spl_object_id($action)]] : []),
             ], array_values($actions->all())),
             'pivotActions' => $this->pivotActions($class),
             'counts' => $actions->counts(),

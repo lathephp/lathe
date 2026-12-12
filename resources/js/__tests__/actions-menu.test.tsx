@@ -251,6 +251,25 @@ describe('the actions menu', () => {
     expect(within(menu).getByRole('menuitem', { name: 'Cancel Order' }).getAttribute('aria-disabled')).toBe('true');
   });
 
+  it('enables a hideWhenRefused action while one ticked row may run it, and disables it when none may', async () => {
+    const reship = meta('reship', 'Reship', { hideWhenRefused: true });
+    renderOrders([reship], [...rows(1, ['reship']), ...rows(2, []).slice(1)]);
+    tick(1, 2);
+    let menu = await openMenu();
+
+    expect(within(menu).getByRole('menuitem', { name: 'Reship' }).getAttribute('aria-disabled')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Actions' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('menu', { name: 'Actions' })).toBeNull();
+    });
+    tick(1, 2);
+    tick(2);
+    menu = await openMenu();
+
+    expect(within(menu).getByRole('menuitem', { name: 'Reship' }).getAttribute('aria-disabled')).toBe('true');
+  });
+
   it('closes on Escape pressed on its button and keeps the focus there', async () => {
     renderOrders();
     await openMenu();

@@ -102,6 +102,8 @@ class Action implements JsonSerializable
     /** @var (Closure(Model): bool)|null */
     protected ?Closure $runWhenCallback = null;
 
+    protected bool $hideWhenRefused = false;
+
     protected ?Closure $handleCallback = null;
 
     protected ?Closure $thenCallback = null;
@@ -413,6 +415,22 @@ class Action implements JsonSerializable
         $this->runWhenCallback = $callback;
 
         return $this;
+    }
+
+    /**
+     * A record that may not run the action leaves it out of that record's menus, where it would
+     * show disabled. The list's Actions menu keeps it for ticked rows, and a run still refuses the row.
+     */
+    public function hideWhenRefused(bool $hide = true): static
+    {
+        $this->hideWhenRefused = $hide;
+
+        return $this;
+    }
+
+    public function hidesWhenRefused(): bool
+    {
+        return $this->hideWhenRefused;
     }
 
     public function hasRunCallback(): bool
@@ -802,6 +820,7 @@ class Action implements JsonSerializable
             'standalone' => $this->isStandalone(),
             'sole' => $this->isSole(),
             'pinned' => $this->isPinned(),
+            'hideWhenRefused' => $this->hideWhenRefused,
             // A class that declares fields or steps gets the modal even when it is not confirmable:
             // run without it, the fields would get no values.
             'withoutConfirmation' => ! $this->isConfirmable() && ! $declaresFields,

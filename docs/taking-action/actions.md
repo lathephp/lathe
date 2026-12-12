@@ -453,6 +453,12 @@ To decide per row, use `canRunWhen()`. It receives the model and decides alone. 
 (new ActivateUser)->canRunWhen(fn ($user) => $user->status === 'pending')
 ```
 
+`hideWhenRefused()` leaves the action out of a row's menu and the record page's Actions menu when that record may not run it, where it would show disabled. The list's Actions menu still offers it for ticked rows: it is enabled while one of them may run it, and runs on those alone. Called by its endpoint on a refused record, it still answers 403:
+
+```php
+(new Reship)->canRunWhen(fn ($order) => $order->status === 'shipped')->hideWhenRefused()
+```
+
 Without either callback, Lathe asks the model's policy for `runAction`. A destructive action also asks for `runDestructiveAction`.
 
 ```php

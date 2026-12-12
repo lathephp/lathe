@@ -21,6 +21,8 @@ export interface ActionMeta {
   showOnIndex: boolean;
   showOnDetail: boolean;
   showOnTableRow: boolean;
+  /** A record that may not run it leaves it out of its menus; ticked rows run it where they may. */
+  hideWhenRefused?: boolean;
   /** Set when the list was asked for one record (detail, table-row). */
   authorizedToRun?: boolean;
 }

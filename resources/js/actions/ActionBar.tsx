@@ -64,8 +64,11 @@ export function ActionBar({ uriKey, lens, list, selection, rows, total, state }:
       return false;
     }
 
-    // A row flag the server sent says whether the user may run the action on that row.
-    return tickedRows.every((row) => row.actions === undefined || row.actions.includes(action.uriKey));
+    // A row flag the server sent says whether the user may run the action on that row. An action
+    // hidden where refused runs on the rows that allow it, so one such row is enough.
+    const allows = (row: (typeof tickedRows)[number]) => row.actions === undefined || row.actions.includes(action.uriKey);
+
+    return action.hideWhenRefused === true ? tickedRows.some(allows) : tickedRows.every(allows);
   }
 
   function choose(action: ActionMeta) {
