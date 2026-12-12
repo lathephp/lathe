@@ -29,7 +29,8 @@ function customers(editIn?: string, clickAction?: string, inline = true) {
 
   return {
     resource: { uriKey: 'customers', label: 'Customers', singularLabel: 'Customer', perPageOptions: [25], abilities: { create: true }, definition: definition(editIn, clickAction) },
-    table,
+    // The snapshot holds the columns and rows; the server sends the sortable keys beside them.
+    table: { ...table, sortKeys: [] },
     state: { page: 1, perPage: 25, hasMorePages: false },
   };
 }
