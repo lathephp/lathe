@@ -40,7 +40,7 @@ class RelationIndexPayload
      *
      * @param  class-string<\Lathe\Resources\Resource>  $class  The related Resource.
      * @param  Relation<Model, Model, mixed>  $relation
-     * @return array{columns: list<Field>, sortKeys: list<string>, rows: list<array<string, mixed>>, count: array{value: int, exact: bool, capped: bool, estimated: bool}|null, page: int, perPage: int, perPageOptions: non-empty-list<int>, hasMore: bool, searchable: bool, pivotActions: list<array<string, mixed>>}
+     * @return array{columns: list<Field|array<string, mixed>>, sortKeys: list<string>, rows: list<array<string, mixed>>, count: array{value: int, exact: bool, capped: bool, estimated: bool}|null, page: int, perPage: int, perPageOptions: non-empty-list<int>, hasMore: bool, searchable: bool, pivotActions: list<array<string, mixed>>}
      */
     public function build(string $class, Model $parent, RelationField $field, Relation $relation): array
     {
@@ -74,7 +74,8 @@ class RelationIndexPayload
         );
 
         return [
-            'columns' => [...$columns, ...$pivotFields],
+            // A pivot column says so: its inline cell saves through the pivot route, not the related record.
+            'columns' => [...$columns, ...array_map(fn (Field $pivot) => [...$pivot->jsonSerialize(), 'pivot' => true], $pivotFields)],
             'sortKeys' => $query->sortKeys(),
             'rows' => array_values($rows->map(fn (Model $model) => [
                 'id' => $model->getAttribute($rowKey),

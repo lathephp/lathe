@@ -11,7 +11,8 @@ export interface RelationRow extends Row {
 
 /** The reply of GET resources/{resource}/{id}/{relationship}. */
 export interface RelationIndex {
-  columns: Column[];
+  /** A pivot field's column says `pivot`; its inline cell saves through the pivot route. */
+  columns: (Column & { pivot?: boolean })[];
   sortKeys: string[];
   rows: RelationRow[];
   count: Count | null;

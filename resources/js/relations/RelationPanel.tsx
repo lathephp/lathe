@@ -4,9 +4,11 @@ import { Button, Card } from '@lathephp/ui';
 import { ChevronDown, Plus } from 'lucide-react';
 import { lazy, Suspense, useEffect, useId, useRef, useState, type MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
+import { stringValue } from '../fields/registry';
 import type { FieldSchema, RelationFieldSchema } from '../fields/types';
 import { EmptyState } from '../index/EmptyState';
 import { InlineCell } from '../index/InlineCell';
+import type { InlineReply } from '../index/inlineSave';
 import { type BarHost, FilterBar } from '../index/FilterBar';
 import { filterVisits } from '../index/FilterChips';
 import { countText } from '../index/countText';
@@ -218,6 +220,15 @@ function PanelBody({ parent, field, bodyId, onToggle, tab }: RelationPanelProps 
     }
   }
 
+  // A pivot cell saves through the Edit pivot dialog's route, which refetches the rows. The number
+  // editor hands over its text; the pivot row takes a number, and an emptied one as null.
+  async function savePivot(row: RelationRow, column: FieldSchema, value: unknown): Promise<InlineReply> {
+    const sent = column.component === 'number-field' && typeof value === 'string' ? (value === '' ? null : Number(value)) : value;
+    await actions.updatePivot(row.related_id, row.pivot_id, { [column.attribute]: sent });
+
+    return { fields: { [column.key]: { value: sent, display: stringValue(sent) } } };
+  }
+
   const create = (
     <Link
       href={createHref}
@@ -362,8 +373,8 @@ function PanelBody({ parent, field, bodyId, onToggle, tab }: RelationPanelProps 
                       const kept = saved[String(row.related_id)];
                       const fresh = kept?.over === row ? kept : undefined;
                       const cell = (fresh?.cells ?? row.cells)[column.key];
-                      // A cell edits in place against the related record.
-                      const inline = editsInline(column, row, cell);
+                      // A cell edits in place against the related record; a pivot cell against its pivot row, as the Edit pivot dialog does.
+                      const inline = column.pivot === true ? canEditPivot && editsInline(column, { abilities: { update: true } }, cell) : editsInline(column, row, cell);
                       const opens = index === 0 && !inline;
 
                       return (
@@ -397,6 +408,7 @@ function PanelBody({ parent, field, bodyId, onToggle, tab }: RelationPanelProps 
                                     [String(row.related_id)]: { over: row, cells: { ...row.cells, ...cells }, updatedAt: updatedAt === undefined ? (current[String(row.related_id)]?.updatedAt ?? row.updatedAt) : updatedAt },
                                   }));
                                 }}
+                                put={column.pivot === true ? (value) => savePivot(row, column as unknown as FieldSchema, value) : undefined}
                               />
                             ) : (
                               <TableCell column={column} cell={cell} />

@@ -197,6 +197,15 @@ public function roles(): BelongsToMany
 
 The attach modal shows these fields next to the picker. A row's pivot form edits them later. Lathe validates them under the key `pivot.assigned_at`.
 
+Call `inline()` on a pivot field to edit it in its cell on the panel, as on a list:
+
+```php
+Field::morphToMany('Tags')
+    ->pivotFields([Field::number('Position')->min(0)->max(1000)->required()->inline()]),
+```
+
+Enter saves the value through the same route as the row's pivot form. The user needs the `attach{Relation}` ability, here `attachTags`, and the field's rules run as they do in the form. A user without that ability sees the value as plain text. Undo puts the previous value back. A save sends only that field, so the row's other pivot values stay as they were.
+
 ### Pivot actions
 
 `pivotActions()` adds actions that run on selected pivot rows:

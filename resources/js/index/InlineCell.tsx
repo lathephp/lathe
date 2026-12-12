@@ -24,6 +24,8 @@ interface InlineCellProps {
   token: string | null | undefined;
   /** The fresh cells of the whole row and its new token, after a save or a conflict. */
   onRow: (fields: Record<string, Cell>, updatedAt: string | null | undefined, tone?: Row['tone']) => void;
+  /** Saves the value somewhere other than the record's field, as a relation table's pivot cell does. */
+  put?: InlineSave['put'];
 }
 
 interface Option {
@@ -36,7 +38,7 @@ interface Option {
  * edit (Enter, F2 or a double-click): a boolean flips at once, any other opens its control.
  * One request at a time; a refused value shows its message on the cell and the old value comes back.
  */
-export function InlineCell({ uriKey, rowId, column, cell, token, onRow }: InlineCellProps) {
+export function InlineCell({ uriKey, rowId, column, cell, token, onRow, put }: InlineCellProps) {
   const { __ } = useTranslation();
   const { apiPath } = useLathe();
   const errorId = useId();
@@ -64,7 +66,7 @@ export function InlineCell({ uriKey, rowId, column, cell, token, onRow }: Inline
 
   // The save code loads with the editor; the cell shows the pending value meanwhile.
   function save(): InlineSave {
-    return { apiPath, uriKey, rowId, column, cell, __, displayOf, onRow: latest, setPending, setError, setDraft, setEditing, setConflict };
+    return { apiPath, uriKey, rowId, column, cell, __, displayOf, onRow: latest, setPending, setError, setDraft, setEditing, setConflict, put };
   }
 
   function undo(before: unknown, extra: Record<string, unknown>) {

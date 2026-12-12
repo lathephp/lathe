@@ -82,11 +82,15 @@ class RelationAttachController
 
         $this->authorizeIds($request, $authorization, $class, $parent, 'attach'.Str::studly($relationship), [$key]);
 
-        $fields = $this->writablePivotFields($request, $field, $related);
+        // A pivot field the request leaves out keeps its stored value, so its rules do not run: an
+        // inline cell sends one field. The dialog sends them all, and each is still validated.
+        $fields = array_values(array_filter(
+            $this->writablePivotFields($request, $field, $related),
+            fn (Field $pivot) => $request->has('pivot.'.$pivot->attribute()),
+        ));
         $this->validatePivot($request, $fields, FieldContext::Update);
 
-        // A pivot field the request leaves out keeps its stored value.
-        $changes = array_filter($this->pivotValues($request, $fields), fn (string $attribute) => $request->has('pivot.'.$attribute), ARRAY_FILTER_USE_KEY);
+        $changes = $this->pivotValues($request, $fields);
         $original = array_intersect_key($row, $changes);
 
         $parent->getConnection()->transaction(function () use ($parent, $class, $relationship, $relation, $key, $original, $changes) {

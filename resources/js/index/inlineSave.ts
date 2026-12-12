@@ -83,6 +83,8 @@ export interface InlineSave {
   setDraft: (cell: Cell | null) => void;
   setEditing: (editing: boolean) => void;
   setConflict: (conflict: { value: unknown; extra: Record<string, unknown>; undoing: boolean }) => void;
+  /** Saves the value somewhere other than the record's field, as a relation table's pivot cell does. */
+  put?: (value: unknown) => Promise<InlineReply>;
 }
 
 // Each record's inline saves, from any list, lens or relation table of the page, go one after
@@ -153,7 +155,7 @@ function send(save: InlineSave, value: unknown, extra: Record<string, unknown>, 
   const turn = async () => {
     try {
       const token = moved(key, updatedAt);
-      const reply = await patchField({ apiPath: save.apiPath, uriKey: save.uriKey, rowId: save.rowId, key: save.column.key }, value, token, extra);
+      const reply = save.put !== undefined ? await save.put(value) : await patchField({ apiPath: save.apiPath, uriKey: save.uriKey, rowId: save.rowId, key: save.column.key }, value, token, extra);
 
       // A cell with its own token moves that token, and the reply's top-level one stays the row's.
       const next = save.cell.updatedAt === undefined ? reply?.updatedAt : reply?.fields[save.column.key]?.updatedAt;
