@@ -245,11 +245,7 @@ class Constraint
     {
         $like = fn (string $pattern) => $query->whereRaw(new LikeExpression($column), [$pattern]);
         $escaped = is_string($value) ? addcslashes($value, '%_\\') : '';
-        $number = function (string $side): int|float {
-            $scaled = (float) $side * $this->scale;
-
-            return floor($scaled) === $scaled ? (int) $scaled : $scaled;
-        };
+        $number = fn (string $side) => (int) $this->scaled($side);
         $date = $this->type === 'date';
 
         match (true) {
@@ -283,6 +279,33 @@ class Constraint
     }
 
     /**
+     * A number as its column holds it, worked out on the digits so no float rounds it: null when it
+     * has more decimal places than the column's units allow, or lies outside the signed 32-bit range.
+     */
+    protected function scaled(string $value): ?int
+    {
+        $places = $this->scale === 100 ? 2 : 0;
+
+        if (preg_match('/^(-?)(\d+)(?:\.(\d+))?$/', $value, $parts) !== 1) {
+            return null;
+        }
+
+        $fraction = rtrim($parts[3] ?? '', '0');
+
+        if (strlen($fraction) > $places) {
+            return null;
+        }
+
+        $digits = ltrim($parts[2].str_pad($fraction, $places, '0'), '0');
+
+        if (strlen($digits) > 10 || (strlen($digits) === 10 && strcmp($digits, '2147483647') > 0)) {
+            return null;
+        }
+
+        return (int) ($parts[1].($digits === '' ? '0' : $digits));
+    }
+
+    /**
      * One value as the URL keeps it, or null when the type refuses it.
      */
     protected function single(mixed $value): ?string
@@ -296,7 +319,7 @@ class Constraint
         }
 
         return match ($this->type) {
-            'number' => preg_match('/^-?\d+(\.\d+)?$/', $value) === 1 ? $value : null,
+            'number' => $this->scaled($value) !== null ? $value : null,
             'date' => preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $parts) === 1 && checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1]) ? $value : null,
             'select' => in_array($value, $this->options, true) ? $value : null,
             default => $value,

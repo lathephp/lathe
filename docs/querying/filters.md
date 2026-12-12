@@ -251,7 +251,7 @@ class ProductRules extends RuleFilter
 }
 ```
 
-`Constraint::text()`, `number()`, `date()`, `select()` and `boolean()` take a label and a column, which is the label in snake case when you leave it out. A column written `relation.column` reads that column of a belongsTo relation, as `category.name` does. A select takes `options([label => value])`. A number takes `currency('USD')` to show its values as money, and `asMinorUnits()` when the column holds cents: a value typed as 4.50 is compared as 450. There is no `apply()` to write.
+`Constraint::text()`, `number()`, `date()`, `select()` and `boolean()` take a label and a column, which is the label in snake case when you leave it out. A column written `relation.column` reads that column of a belongsTo relation, as `category.name` does. A select takes `options([label => value])`. A number takes `currency('USD')` to show its values as money, and `asMinorUnits()` when the column holds cents: a value typed as 4.50 is compared as 450. A number takes whole numbers, or with `asMinorUnits()` at most two decimal places, and a value past the 32-bit integer range answers 422. There is no `apply()` to write.
 
 Each type takes its own operators, which a rule names by id:
 

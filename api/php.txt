@@ -2533,6 +2533,7 @@ Lathe\Filters\Rules\Constraint::key(): string
 Lathe\Filters\Rules\Constraint::number(string $label, ?string $column = NULL): Lathe\Filters\Rules\Constraint  [static]
 Lathe\Filters\Rules\Constraint::operators(): array
 Lathe\Filters\Rules\Constraint::options(array $options): Lathe\Filters\Rules\Constraint
+Lathe\Filters\Rules\Constraint::scaled(string $value): ?int  [protected]
 Lathe\Filters\Rules\Constraint::select(string $label, ?string $column = NULL): Lathe\Filters\Rules\Constraint  [static]
 Lathe\Filters\Rules\Constraint::single(mixed $value): ?string  [protected]
 Lathe\Filters\Rules\Constraint::string $column  [protected]

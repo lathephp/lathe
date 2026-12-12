@@ -319,3 +319,28 @@ it('exports only the rows the rules list', function () {
 
     expect($names)->toBe(['Desk lamp', 'Floor Lamp']);
 });
+
+it('answers 422 for a number its column cannot hold', function (string $value) {
+    $this->getJson('/lathe/api/resources/products?filter[rules]='.urlencode(json_encode(['join' => 'and', 'rules' => [rule('price_cents', 'gt', $value)]])))
+        ->assertUnprocessable()
+        ->assertJsonPath('errors.filter.0', 'The rules filter value is not valid.');
+})->with([
+    'a third decimal place' => ['19.999'],
+    'past the integer range once scaled' => ['30000000'],
+    'past every integer' => ['100000000000000000'],
+    'below the integer range once scaled' => ['-30000000'],
+]);
+
+it('takes only whole numbers on a number in the units its column holds', function () {
+    $filter = new class extends RuleFilter
+    {
+        public function constraints(LatheRequest $request): array
+        {
+            return [Constraint::number('Stock')];
+        }
+    };
+    $request = app(LatheRequest::class);
+
+    expect($filter->normalize($request, json_encode(['join' => 'and', 'rules' => [rule('stock', 'gt', '2147483647')]]), false))->toContain('2147483647');
+    $filter->normalize($request, json_encode(['join' => 'and', 'rules' => [rule('stock', 'gt', '2.5')]]), false);
+})->throws(ValidationException::class);
