@@ -75,6 +75,7 @@ abstract class RelationField extends Field implements PrimesForPage
             'collapsed' => false,
             'perPageOptions' => null,
             'withCount' => false,
+            'refreshesRecord' => false,
         ];
     }
 
@@ -576,6 +577,15 @@ abstract class RelationField extends Field implements PrimesForPage
         $this->option('collapsed', $collapsed);
 
         return $collapsed ? $this->collapsible() : $this;
+    }
+
+    /**
+     * Reload the record page's own fields after a save, attach or detach in this panel, so a
+     * field that reads the relation shows its new value.
+     */
+    public function refreshesRecord(bool $refreshes = true): static
+    {
+        return $this->option('refreshesRecord', $refreshes);
     }
 
     /**

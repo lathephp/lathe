@@ -2197,6 +2197,7 @@ Lathe\Field\Relations\RelationField::pluralLabel(string $label): static
 Lathe\Field\Relations\RelationField::pointsBackAt(Illuminate\Database\Eloquent\Model $parent, string $relationship): bool
 Lathe\Field\Relations\RelationField::pointsBackThrough(Illuminate\Database\Eloquent\Model $model, Illuminate\Database\Eloquent\Relations\Relation $relation, string $relationship): bool
 Lathe\Field\Relations\RelationField::primeForPage(Illuminate\Support\Collection $records): void
+Lathe\Field\Relations\RelationField::refreshesRecord(bool $refreshes = true): static
 Lathe\Field\Relations\RelationField::relatableQuery(Closure $callback): static
 Lathe\Field\Relations\RelationField::relatedIdsRule(Lathe\Http\Requests\LatheRequest $request, string $owner, ?Illuminate\Database\Eloquent\Model $model): Lathe\Rules\RelatedIds  [protected]
 Lathe\Field\Relations\RelationField::relatedRecord(Illuminate\Database\Eloquent\Model $record): ?Illuminate\Database\Eloquent\Model  [protected]

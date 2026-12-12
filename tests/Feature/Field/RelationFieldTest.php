@@ -237,3 +237,9 @@ it('freezes like any field', function () {
 it('is a RelationField', function () {
     expect(Field::belongsTo('Customer'))->toBeInstanceOf(RelationField::class);
 });
+
+it('tells the panel to reload the record after a save there only when asked', function () {
+    expect(Field::morphToMany('Tags')->jsonSerialize()['refreshesRecord'])->toBeFalse()
+        ->and(Field::morphToMany('Tags')->refreshesRecord()->jsonSerialize()['refreshesRecord'])->toBeTrue()
+        ->and(Field::hasMany('Items')->refreshesRecord()->refreshesRecord(false)->jsonSerialize()['refreshesRecord'])->toBeFalse();
+});
