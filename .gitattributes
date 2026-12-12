@@ -13,6 +13,7 @@
 /phpstan.neon export-ignore
 /phpunit.xml export-ignore
 /pint.json export-ignore
+/patches export-ignore
 /plugins export-ignore
 /pnpm-lock.yaml export-ignore
 /pnpm-workspace.yaml export-ignore

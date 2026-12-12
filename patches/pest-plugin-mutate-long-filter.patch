@@ -1,0 +1,23 @@
+--- a/src/MutationTest.php
++++ b/src/MutationTest.php
+@@ -87,12 +87,19 @@
+         // remove coverage arguments from the original arguments
+         $filteredArguments = array_filter($originalArguments, fn (string $argument): bool => ! str_starts_with($argument, '--coverage'));
+ 
++        // A line that many tests cover names them in one argument past Linux's 128 KB limit for
++        // one argument, and the mutant's process cannot start; its tests' classes run them all.
++        $filter = implode('|', $filters);
++        if (strlen($filter) > 100000) {
++            $filter = implode('|', array_unique(array_map(fn (string $test): string => explode('::', $test, 2)[0].'::', $filters)));
++        }
++
+         // TODO: filter arguments to remove unnecessary stuff (Teamcity, Coverage, etc.)
+         $process = new Process(
+             command: [
+                 ...$filteredArguments,
+                 '--bail',
+-                '--filter="'.implode('|', $filters).'"',
++                '--filter="'.$filter.'"',
+             ],
+             env: $envs,
+             timeout: $this->calculateTimeout(),
