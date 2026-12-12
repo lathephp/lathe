@@ -47,6 +47,12 @@ Field::text('Reference')->onlyOnForms();
 | `showOnPreview()` | `hideFromPreview()` | `onlyOnPreview()` |
 | `showWhenPeeking()` | `hideWhenPeeking()` | |
 
+`hiddenByDefault()` keeps a column on the index but starts it unticked in the Columns picker, so a busy list opens narrow and each user can still show it. Export still writes it. Once a user saves their own columns, their choice wins; a column added later with `hiddenByDefault()` joins their list unticked. The index's first column, the row's title, always shows.
+
+```php
+Field::dateTime('Created', 'created_at')->sortable()->hiddenByDefault();
+```
+
 `canSee()` hides a field from users who fail a check, and `canSeeWhen()` does the same with a policy ability:
 
 ```php

@@ -48,7 +48,7 @@ function row(id: number) {
 interface Table {
   columns?: ReturnType<typeof column>[];
   columnChoice?: { order: string[]; hidden: string[]; pinned: string[] } | null;
-  allColumns?: { key: string; label: string }[];
+  allColumns?: { key: string; label: string; hiddenByDefault?: boolean }[];
 }
 
 function renderOrders(table: Table = {}) {
@@ -240,6 +240,27 @@ describe('column picker', () => {
     });
     expect(calls(fetch)).toEqual([{ url: '/lathe/api/resources/orders/columns', method: 'DELETE', body: undefined }]);
     expect(within(picker).getByRole('checkbox', { name: 'Customer' }).getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('starts a column hidden by default unticked, ticks it into the saved choice, and resets it unticked', async () => {
+    const { reload, fetch } = saving();
+    const withCreated = [...allColumns, { key: 'created_at', label: 'Created', hiddenByDefault: true }];
+    renderOrders({ allColumns: withCreated });
+
+    const picker = openPicker();
+    expect(within(picker).getByRole('checkbox', { name: 'Created' }).getAttribute('aria-checked')).toBe('false');
+    fireEvent.click(within(picker).getByRole('checkbox', { name: 'Created' }));
+
+    await waitFor(() => {
+      expect(reload).toHaveBeenCalledTimes(1);
+    });
+    fireEvent.click(within(picker).getByRole('button', { name: 'Reset to default' }));
+
+    await waitFor(() => {
+      expect(reload).toHaveBeenCalledTimes(2);
+    });
+    expect(calls(fetch)[0]).toEqual({ url: '/lathe/api/resources/orders/columns', method: 'PUT', body: { order: [...keys, 'created_at'], hidden: [], pinned: [] } });
+    expect(within(picker).getByRole('checkbox', { name: 'Created' }).getAttribute('aria-checked')).toBe('false');
   });
 
   it('moves a column down with Alt+ArrowDown on its grip and says so', async () => {

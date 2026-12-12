@@ -1639,6 +1639,7 @@ Lathe\Field\Field::authorizedToSee(Lathe\Http\Requests\LatheRequest $request): b
 Lathe\Field\Field::autocomplete(array|string|bool $tokens): static
 Lathe\Field\Field::bool $filterable  [protected]
 Lathe\Field\Field::bool $frozen  [protected]
+Lathe\Field\Field::bool $hiddenByDefault  [protected]
 Lathe\Field\Field::bool $inline  [protected]
 Lathe\Field\Field::bool $refreshesTable  [protected]
 Lathe\Field\Field::bool $sortable  [protected]
@@ -1676,6 +1677,7 @@ Lathe\Field\Field::hasRule(array $rules, string $rule): bool  [protected static]
 Lathe\Field\Field::help(Closure|string $help): static
 Lathe\Field\Field::helpText(mixed $value): string  [protected static]
 Lathe\Field\Field::helpWidth(string|int $width): static
+Lathe\Field\Field::hiddenByDefault(bool $hidden = true): static
 Lathe\Field\Field::hideFromDetail(Closure|bool $hide = true): static
 Lathe\Field\Field::hideFromIndex(Closure|bool $hide = true): static
 Lathe\Field\Field::hideFromPreview(Closure|bool $hide = true): static
@@ -1695,6 +1697,7 @@ Lathe\Field\Field::int $filterScale  [protected]
 Lathe\Field\Field::isComputed(): bool
 Lathe\Field\Field::isFilterable(): bool
 Lathe\Field\Field::isFrozen(): bool
+Lathe\Field\Field::isHiddenByDefault(): bool
 Lathe\Field\Field::isHiddenFromPreview(?Lathe\Http\Requests\LatheRequest $request = NULL, mixed $model = NULL): bool
 Lathe\Field\Field::isImmutable(?Lathe\Http\Requests\LatheRequest $request = NULL, mixed $model = NULL): bool
 Lathe\Field\Field::isInlineEditable(?Lathe\Http\Requests\LatheRequest $request = NULL): bool
@@ -2796,6 +2799,7 @@ Lathe\Http\Payloads\IndexPayload::checkRowKeys(string $class, string $rowKey, Il
 Lathe\Http\Payloads\IndexPayload::chosenColumns(array $fields, array $choice): array  [protected]
 Lathe\Http\Payloads\IndexPayload::columns(Lathe\Resources\Resource $resource, ?Lathe\Lenses\Lens $lens = NULL): array
 Lathe\Http\Payloads\IndexPayload::count(string $class, ?Lathe\Lenses\Lens $lens = NULL): ?array
+Lathe\Http\Payloads\IndexPayload::defaultColumns(array $fields): array  [protected]
 Lathe\Http\Payloads\IndexPayload::groups(Lathe\Resources\Resource $resource, ?array $active, ?Lathe\Lenses\Lens $lens): array  [protected]
 Lathe\Http\Payloads\IndexPayload::indications(array $available, array $applied): array  [protected]
 Lathe\Http\Payloads\IndexPayload::key(Illuminate\Database\Eloquent\Model $model): string|int
@@ -3345,10 +3349,10 @@ Lathe\Plugins\ResourcePluginRegistry::index(?Lathe\Http\Requests\LatheRequest $r
 Lathe\Plugins\ResourcePluginRegistry::placedIn(string $class, Lathe\Http\Requests\LatheRequest $request): array  [static]
 Lathe\Plugins\ResourcePluginRegistry::resourceFor(string $component, string $uriKey, ?Lathe\Http\Requests\LatheRequest $request = NULL): ?string
 Lathe\Plugins\ResourcePluginRegistry::script(string $uriKey, string $file, ?Lathe\Http\Requests\LatheRequest $request = NULL): ?string
-Lathe\Preferences\ColumnChoice::age(array $codeKeys, array $choice): array  [static]
+Lathe\Preferences\ColumnChoice::age(array $codeKeys, array $choice, array $hiddenByDefault = array ( )): array  [static]
 Lathe\Preferences\ColumnChoice::key(string $uriKey): string  [static]
 Lathe\Preferences\ColumnChoice::known(array $codeKeys, mixed $keys): array  [protected static]
-Lathe\Preferences\ColumnChoice::visible(array $codeKeys, ?array $choice): array  [static]
+Lathe\Preferences\ColumnChoice::visible(array $codeKeys, ?array $choice, array $hiddenByDefault = array ( )): array  [static]
 Lathe\Preferences\DashboardLayout::age(array $saved, array $codeWidths): array  [static]
 Lathe\Preferences\DashboardLayout::key(string $uriKey): string  [static]
 Lathe\Preferences\LayoutChoice::LAYOUTS

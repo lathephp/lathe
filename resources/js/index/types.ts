@@ -165,8 +165,8 @@ export interface IndexProps {
     columnChoice?: ColumnChoice | null;
     /** Whether the user left the preview panel open on this Resource's list. */
     previewOpen?: boolean;
-    /** Every index column in code order; empty on a lens, which has no picker. */
-    allColumns?: { key: string; label: string }[];
+    /** Every index column in code order; empty on a lens, which has no picker. One the code hides until ticked says so. */
+    allColumns?: { key: string; label: string; hiddenByDefault?: boolean }[];
     /** The columns a row's card shows below 768 px; a null title means the row's own title. */
     phoneCard?: { title: string | null; badge: string | null; value: string | null; meta: string | null };
     /** The select field whose options are the Board's columns; null on a lens or a Resource without a board. */

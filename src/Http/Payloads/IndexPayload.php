@@ -101,7 +101,12 @@ class IndexPayload
                 ...($lens::searchPlaceholder() !== null ? ['searchPlaceholder' => Lathe::__($lens::searchPlaceholder())] : []),
             ],
             'table' => [
-                'columns' => $choice === null ? $fields : $this->chosenColumns($fields, $choice),
+                'columns' => match (true) {
+                    $choice !== null => $this->chosenColumns($fields, $choice),
+                    // A lens has no picker to show a column again, so it keeps them all.
+                    $lens === null => $this->defaultColumns($fields),
+                    default => $fields,
+                },
                 'titleColumn' => $this->titleColumn($resource, $fields),
                 'sortKeys' => $query->sortKeys(),
                 'rowKey' => $rowKey,
@@ -110,7 +115,7 @@ class IndexPayload
                 'rowMenuActions' => array_values(array_map(fn (Action $action) => $action->uriKey(), $menu->forRows($class)->forDisplay('table-row')->all())),
                 'columnChoice' => $choice,
                 'previewOpen' => $previewOpen,
-                'allColumns' => $lens !== null ? [] : array_map(fn (Field $field) => ['key' => $field->key(), 'label' => $field->label()], $fields),
+                'allColumns' => $lens !== null ? [] : array_map(fn (Field $field) => ['key' => $field->key(), 'label' => $field->label(), ...($field->isHiddenByDefault() ? ['hiddenByDefault' => true] : [])], $fields),
                 ...($grouped === null ? ['phoneCard' => PhoneCard::pick($fields, $resource->definition()->getPhoneCard())] : []),
                 'board' => $board,
                 // The URL's layout, so a Board link opens the Board, else the one this user chose last.
@@ -368,7 +373,7 @@ class IndexPayload
         $layout = $rows->get(LayoutChoice::key($uriKey))?->value['layout'] ?? null;
 
         return [
-            'choice' => $withColumns && $columns !== null ? ColumnChoice::age(array_map(fn (Field $field) => $field->key(), $fields), $columns->value) : null,
+            'choice' => $withColumns && $columns !== null ? ColumnChoice::age(array_map(fn (Field $field) => $field->key(), $fields), $columns->value, ColumnChoice::hiddenByDefault($fields)) : null,
             'previewOpen' => $preview !== null && ($preview->value['open'] ?? false) === true,
             'layout' => is_string($layout) ? $layout : null,
         ];
@@ -388,6 +393,19 @@ class IndexPayload
         }
 
         return 'table';
+    }
+
+    /**
+     * The code's columns for a user with no saved choice, less those hidden by default.
+     *
+     * @param  list<Field>  $fields
+     * @return list<Field>
+     */
+    protected function defaultColumns(array $fields): array
+    {
+        $shown = ColumnChoice::visible(array_map(fn (Field $field) => $field->key(), $fields), null, ColumnChoice::hiddenByDefault($fields));
+
+        return array_values(array_filter($fields, fn (Field $field) => in_array($field->key(), $shown, true)));
     }
 
     /**

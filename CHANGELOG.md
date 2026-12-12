@@ -4,6 +4,10 @@ All notable changes to Lathe are listed here. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+### Added
+
+- [api] `Field::hiddenByDefault()` starts an index column unticked in the Columns picker: a user with no saved choice gets the list without it, `allColumns` marks it `hiddenByDefault: true`, and the picker's Reset to default leaves it unticked. A saved choice wins, and a column the saved order lacks joins its end hidden. Export still writes it. Orders gains Created, hidden by default.
+
 ## [1.0.0-beta.18] - Unreleased
 
 ### Added

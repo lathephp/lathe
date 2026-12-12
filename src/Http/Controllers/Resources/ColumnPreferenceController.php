@@ -33,8 +33,8 @@ class ColumnPreferenceController
         ])->validate();
 
         // Cleaned against the same columns the index applies the choice to.
-        $codeKeys = array_map(fn (Field $field) => $field->key(), $payload->columns($class::make()));
-        $choice = ColumnChoice::age($codeKeys, $data);
+        $columns = $payload->columns($class::make());
+        $choice = ColumnChoice::age(array_map(fn (Field $field) => $field->key(), $columns), $data, ColumnChoice::hiddenByDefault($columns));
 
         UserPreference::updateOrCreate(
             ['user_id' => UserPreference::userId($request), 'key' => ColumnChoice::key($class::uriKey())],

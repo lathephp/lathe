@@ -70,6 +70,6 @@ it('reads the columns row and the preview row in one preferences query', functio
 
     expect($preferences)->toHaveCount(1)
         ->and($table['previewOpen'])->toBeTrue()
-        ->and($table['columnChoice']['hidden'])->toBe(['customer'])
+        ->and($table['columnChoice']['hidden'])->toBe(['customer', 'created_at'])
         ->and(array_column($table['columns'], 'key'))->toBe(['number', 'customer.email', 'status', 'total_cents', 'placed_at']);
 });

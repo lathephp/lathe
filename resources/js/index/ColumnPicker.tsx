@@ -9,8 +9,8 @@ import type { ColumnChoice } from './types';
 
 interface ColumnPickerProps {
   uriKey: string;
-  /** Every index column in code order. */
-  columns: { key: string; label: string }[];
+  /** Every index column in code order; one the code hides until ticked says so. */
+  columns: { key: string; label: string; hiddenByDefault?: boolean }[];
   /** The user's saved choice, null for the code's columns. */
   choice: ColumnChoice | null;
   /** The Columns button: a press on it toggles the picker, and Escape returns focus to it. */
@@ -41,7 +41,11 @@ function inTurn<T>(send: () => Promise<T>): Promise<T> {
 export function ColumnPicker({ uriKey, columns, choice, trigger, onClose }: ColumnPickerProps) {
   const { __ } = useTranslation();
   const { apiPath } = useLathe();
-  const defaults: ColumnChoice = { order: columns.map((column) => column.key), hidden: [], pinned: [] };
+  const defaults: ColumnChoice = {
+    order: columns.map((column) => column.key),
+    hidden: columns.filter((column) => column.hiddenByDefault === true).map((column) => column.key),
+    pinned: [],
+  };
   const [current, setCurrent] = useState<ColumnChoice>(choice ?? defaults);
   const [dragging, setDragging] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState('');

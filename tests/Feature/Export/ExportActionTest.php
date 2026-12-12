@@ -184,8 +184,8 @@ it('default_export_downloads_in_the_browser', function () {
     $rows = downloadedRows($this, $response->json('result.effect.url'));
 
     expect($rows)->toHaveCount(4)
-        ->and($rows[0])->toBe(['Number', 'Customer', 'Customer email', 'Status', 'Total', 'Placed'])
-        ->and($rows[1])->toBe(['ORD-1', $customer?->name, $customer?->email, 'paid', '1234.50', '2026-03-08 23:30:00'])
+        ->and($rows[0])->toBe(['Number', 'Customer', 'Customer email', 'Status', 'Total', 'Placed', 'Created'])
+        ->and($rows[1])->toBe(['ORD-1', $customer?->name, $customer?->email, 'paid', '1234.50', '2026-03-08 23:30:00', Order::findOrFail(1)->created_at?->format('Y-m-d H:i:s')])
         ->and(Lathe::actionEventModel()::count())->toBe(0);
 })->group('regression');
 

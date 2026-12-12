@@ -124,6 +124,7 @@ class Order extends Resource
                     ? Carbon::parse($value)->setTimezone(app(Timezone::class)->forRequest($request))->format('H:i')
                     : $value,
             ),
+            Field::dateTime('Created', 'created_at')->sortable()->hiddenByDefault(),
         ];
     }
 

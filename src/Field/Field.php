@@ -60,6 +60,9 @@ class Field implements JsonSerializable
     /** What an inline save of this field says in its toast, in place of ":field changed to :value." */
     protected string|Closure|null $inlineToast = null;
 
+    /** Whether the column starts unticked in the column picker. */
+    protected bool $hiddenByDefault = false;
+
     protected string|Closure|null $tooltip = null;
 
     protected ?int $limit = null;
@@ -355,6 +358,23 @@ class Field implements JsonSerializable
         $this->refreshesTable = $refreshes;
 
         return $this;
+    }
+
+    /**
+     * Start the column unticked in the column picker, until the user ticks it. A user's saved
+     * choice wins; the index's first column, the row's title, always shows.
+     */
+    public function hiddenByDefault(bool $hidden = true): static
+    {
+        $this->mutate();
+        $this->hiddenByDefault = $hidden;
+
+        return $this;
+    }
+
+    public function isHiddenByDefault(): bool
+    {
+        return $this->hiddenByDefault;
     }
 
     /**

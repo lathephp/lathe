@@ -164,7 +164,7 @@ it('marks the sortable columns and refuses a computed field', function () {
 
     expect(array_column($json['table']['columns'], 'sortable', 'label'))
         ->toBe(['Number' => true, 'Customer' => true, 'Customer email' => false, 'Status' => false, 'Total' => true, 'Placed' => true])
-        ->and($json['table']['sortKeys'])->toBe(['number', 'customer.name', 'total_cents', 'placed_at'])
+        ->and($json['table']['sortKeys'])->toBe(['number', 'customer.name', 'total_cents', 'placed_at', 'created_at'])
         ->and($json['state']['sort'])->toBe('');
 
     $this->getJson('/lathe/api/resources/orders?sort=status')->assertUnprocessable();
