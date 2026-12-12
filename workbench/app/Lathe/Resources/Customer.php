@@ -44,6 +44,7 @@ class Customer extends Resource
             Field::text('VAT number', 'details->vat')->rules('max:20')->nullable()->inline(),
             Field::date('Since', 'details->since')->nullable()->sortable()->inline(),
             Field::badge('Labels', 'details->labels')->separator(','),
+            Field::tags('Labels', 'details->labels')->separator(',')->onlyOnForms(),
             // The count opens Orders filtered to the customer.
             Field::hasMany('Orders')->withCount()->linkTo(fn (CustomerModel $customer) => '/'.trim(Lathe::path(), '/')."/resources/orders?filter[customer]={$customer->id}"),
         ];

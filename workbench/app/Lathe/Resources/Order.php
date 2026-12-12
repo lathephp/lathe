@@ -30,6 +30,7 @@ use Workbench\App\Lathe\Actions\Refund;
 use Workbench\App\Lathe\Actions\RefundItems;
 use Workbench\App\Lathe\Actions\Reship;
 use Workbench\App\Lathe\Actions\ShipWithTracking;
+use Workbench\App\Lathe\Actions\TagOrder;
 use Workbench\App\Lathe\Filters\CustomerProfile;
 use Workbench\App\Lathe\Filters\OrderCustomer;
 use Workbench\App\Lathe\Filters\OrderPlaced;
@@ -199,6 +200,7 @@ class Order extends Resource
             new HoldOrder,
             new Reship,
             new RefundItems,
+            new TagOrder,
         ];
     }
 
