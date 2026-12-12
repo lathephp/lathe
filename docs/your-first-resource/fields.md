@@ -47,7 +47,7 @@ Field::text('Reference')->onlyOnForms();
 | `showOnPreview()` | `hideFromPreview()` | `onlyOnPreview()` |
 | `showWhenPeeking()` | `hideWhenPeeking()` | |
 
-`hiddenByDefault()` keeps a column on the index but starts it unticked in the Columns picker, so a busy list opens narrow and each user can still show it. Export still writes it. Once a user saves their own columns, their choice wins; a column added later with `hiddenByDefault()` joins their list unticked. The index's first column, the row's title, always shows.
+`hiddenByDefault()` keeps a column on the index but starts it unticked in the Columns picker, so a busy list opens narrow and each user can still show it. Export still writes it. A relation panel on a record page has no picker, so it leaves the column out. Once a user saves their own columns, their choice wins; a column added later with `hiddenByDefault()` joins their list unticked. The index's first column, the row's title, always shows.
 
 ```php
 Field::dateTime('Created', 'created_at')->sortable()->hiddenByDefault();
@@ -196,7 +196,7 @@ Field::currency('Total', 'total_cents')
 
 On a UI-Avatar field, `bold()` with a boolean still draws the initials bold.
 
-`linkTo()` links a list table cell to the URL its closure gives from the record. A relative path visits it in the same tab; `openInNewTab()` opens it in a new tab with no opener. A closure that returns null, or a URL that is not relative, http or https (such as `javascript:`), leaves the cell as text. A phone card, which is a link itself, shows the cell as text:
+`linkTo()` links a list table cell to the URL its closure gives from the record. A path under the panel visits it in the same tab; any other URL is a plain link the browser opens; `openInNewTab()` opens it in a new tab with no opener. A closure that returns null, or a URL that is not relative, http or https (such as `javascript:`), leaves the cell as text. A phone card, which is a link itself, shows the cell as text:
 
 ```php
 Field::hasMany('Orders')->withCount()
