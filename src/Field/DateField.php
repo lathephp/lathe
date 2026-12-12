@@ -160,6 +160,8 @@ class DateField extends Field implements FilterableField
 
     /**
      * Whether the attribute is one key of a JSON column (details->since), which has no cast of its own.
+     *
+     * @internal
      */
     protected function isJsonPath(): bool
     {
