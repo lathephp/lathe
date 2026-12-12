@@ -42,6 +42,7 @@ class Customer extends Resource
             Field::keyValue('Details'),
             Field::text('VAT number', 'details->vat')->rules('max:20')->nullable()->inline(),
             Field::date('Since', 'details->since')->nullable()->sortable()->inline(),
+            Field::badge('Labels', 'details->labels')->separator(','),
             Field::hasMany('Orders')->withCount(),
         ];
     }

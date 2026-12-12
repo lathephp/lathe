@@ -33,6 +33,8 @@ class BadgeField extends Field implements FilterableField
 
     protected ?string $nullLabel = null;
 
+    protected ?string $separator = null;
+
     /** @var array<string, string>|null */
     protected ?array $icons = null;
 
@@ -153,12 +155,30 @@ class BadgeField extends Field implements FilterableField
     }
 
     /**
-     * @return array{value: mixed, display: string, type: string, icon?: string}
+     * Split a delimited text value into one badge per part, on the list and on the detail page.
+     * Each part is trimmed, an empty part is dropped, and the part is its own label unless
+     * labels() names it. The cell keeps `value` and `display` as the text, and adds `badges`.
+     */
+    public function separator(string $separator): static
+    {
+        $this->mutate();
+        $this->separator = $separator;
+
+        return $this;
+    }
+
+    /**
+     * @return array{value: mixed, display: string, type?: string, icon?: string, badges?: list<array{display: string, type: string, icon?: string}>}
      */
     public function cell(Model $model): array
     {
         $cell = parent::cell($model);
         $value = $cell['value'];
+
+        if ($this->separator !== null && $this->separator !== '') {
+            return [...$cell, 'badges' => $this->badgesFor($value, $this->separator)];
+        }
+
         $type = $this->typeFor($value);
         $icon = $this->icons[$type] ?? null;
 
@@ -168,6 +188,27 @@ class BadgeField extends Field implements FilterableField
             'type' => $type,
             ...($icon === null ? [] : ['icon' => $icon]),
         ];
+    }
+
+    /**
+     * @param  non-empty-string  $separator
+     * @return list<array{display: string, type: string, icon?: string}>
+     */
+    private function badgesFor(mixed $value, string $separator): array
+    {
+        $parts = is_string($value) ? array_filter(array_map('trim', explode($separator, $value)), fn (string $part) => $part !== '') : [];
+
+        return array_values(array_map(function (string $part): array {
+            $type = $this->typeFor($part);
+            $label = self::pick($this->labels, $part);
+            $icon = $this->icons[$type] ?? null;
+
+            return [
+                'display' => is_string($label) ? $label : $part,
+                'type' => $type,
+                ...($icon === null ? [] : ['icon' => $icon]),
+            ];
+        }, $parts));
     }
 
     protected function typeFor(mixed $value): string

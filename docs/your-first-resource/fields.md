@@ -343,6 +343,8 @@ Field::status('Import')->loadingWhen(['running'])->failedWhen(['failed']);
 
 A badge maps each value to a type: `info`, `success`, `warning` or `danger`. An unmapped value is `info`. Comparison is strict, so `0.4` does not match `0`. Label order is `labelUsing()`, then `nullLabel()`, then `labels()`, then the enum label, then the humanized value.
 
+`separator(',')` splits a delimited text value into one badge per part, on the list and on the detail page. Each part is trimmed, an empty part is dropped, and a value with no parts draws nothing. A part takes its type from `map()` and its label from `labels()`, otherwise the part as written. The cell keeps the whole text as `value` and `display`, and adds the parts as `badges`.
+
 `BadgeField::addTypes()` adds custom type names to the ones already set, where `types()` replaces them. A badge of a custom type renders `data-lathe-badge-type="<name>"`, and your CSS styles it. See [Frontend](../extending/frontend.md).
 
 ```php

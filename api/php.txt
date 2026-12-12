@@ -1380,6 +1380,7 @@ Lathe\Field\Avatar::jsonSerialize(): array
 Lathe\Field\BadgeField::?Closure $labelCallback  [protected]
 Lathe\Field\BadgeField::?array $icons  [protected]
 Lathe\Field\BadgeField::?string $nullLabel  [protected]
+Lathe\Field\BadgeField::?string $separator  [protected]
 Lathe\Field\BadgeField::ICONS
 Lathe\Field\BadgeField::__construct(string $label, Closure|string|null $attribute = NULL, ?Closure $resolver = NULL)
 Lathe\Field\BadgeField::addTypes(array $types): static
@@ -1394,6 +1395,7 @@ Lathe\Field\BadgeField::labels(array $labels): static
 Lathe\Field\BadgeField::map(array $map): static
 Lathe\Field\BadgeField::nullLabel(string $label): static
 Lathe\Field\BadgeField::pick(array $map, mixed $value): mixed  [static]
+Lathe\Field\BadgeField::separator(string $separator): static
 Lathe\Field\BadgeField::string $component  [protected]
 Lathe\Field\BadgeField::typeFor(mixed $value): string  [protected]
 Lathe\Field\BadgeField::types(array $types): static

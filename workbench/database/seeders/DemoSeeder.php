@@ -104,7 +104,7 @@ class DemoSeeder extends Seeder
         $rows = [];
 
         foreach ([
-            ['Ann Taylor', 'ann.taylor@gmail.com', ['tier' => 'gold', 'vat' => 'GB123456789']],
+            ['Ann Taylor', 'ann.taylor@gmail.com', ['tier' => 'gold', 'vat' => 'GB123456789', 'labels' => 'vip, wholesale']],
             ['Anna Kowalski', 'anna.kowalski@gmail.com', ['tier' => 'silver']],
             ['Annette Fox', 'annette.fox@gmail.com', null],
             ['Ada Quinn', 'ada.quinn@example.com', ['vat' => 'US99887766']],

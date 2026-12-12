@@ -1,7 +1,7 @@
 import { createElement } from 'react';
 import { Badge, type BadgeVariant } from '../../components/ui/Badge';
 import { cn } from '../../lib/cn';
-import type { DetailFieldProps, IndexFieldProps } from '../registry';
+import { DetailFallbackField, type DetailFieldProps, type IndexFieldProps } from '../registry';
 import type { FieldSchema } from '../types';
 import { iconNamed } from './icons';
 import { seriesOf, Sparkline } from './Sparkline';
@@ -40,8 +40,41 @@ function badgeOf(cell: IndexFieldProps['cell'], status: boolean) {
   return <BadgeView label={cell.display} type={text(extra(cell, 'type'))} icon={text(extra(cell, 'icon'))} status={status} />;
 }
 
+/** The entries of a separator badge's `badges`, or null when the cell has none. */
+function badgesOf(source: object): { display: string; type: string; icon: string }[] | null {
+  const list = extra(source, 'badges');
+
+  if (!Array.isArray(list)) {
+    return null;
+  }
+
+  return list.map((entry: unknown) => ({
+    display: text(entry !== null && typeof entry === 'object' ? extra(entry, 'display') : ''),
+    type: text(entry !== null && typeof entry === 'object' ? extra(entry, 'type') : ''),
+    icon: text(entry !== null && typeof entry === 'object' ? extra(entry, 'icon') : ''),
+  }));
+}
+
+function BadgeRow({ badges }: { badges: { display: string; type: string; icon: string }[] }) {
+  return (
+    <span className="inline-flex flex-wrap gap-1">
+      {badges.map((badge, index) => (
+        <BadgeView key={index} label={badge.display} type={badge.type} icon={badge.icon} status={false} />
+      ))}
+    </span>
+  );
+}
+
 export function BadgeIndex({ cell }: IndexFieldProps) {
-  return badgeOf(cell, false);
+  const badges = badgesOf(cell);
+
+  return badges === null ? badgeOf(cell, false) : <BadgeRow badges={badges} />;
+}
+
+export function BadgeDetail({ field }: DetailFieldProps) {
+  const badges = badgesOf(field);
+
+  return badges === null ? <DetailFallbackField field={field} /> : <BadgeRow badges={badges} />;
 }
 
 export function StatusIndex({ cell }: IndexFieldProps) {
