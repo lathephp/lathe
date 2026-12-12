@@ -67,9 +67,20 @@ function parse(value: FilterValue | undefined): { join: 'and' | 'or'; items: Ite
   }
 }
 
+/** Whether a value is one the server takes: a number in whole units, or to the cent with a currency. */
+function takes(constraint: RuleConstraint | undefined, value: string): boolean {
+  const trimmed = value.trim();
+
+  if (constraint?.type !== 'number') {
+    return trimmed !== '';
+  }
+
+  return (constraint.currency === null ? /^-?\d+$/ : /^-?\d+(\.\d{1,2})?$/).test(trimmed);
+}
+
 /** The rule as the URL writes it, keys in the server's order. */
 function written({ key, op, values }: Draft): Rule {
-  const [first = '', second = ''] = values;
+  const [first = '', second = ''] = values.map((side) => side.trim());
 
   return values.length === 0 ? { key, op } : { key, op, value: values.length === 2 ? [first, second] : first };
 }
@@ -94,7 +105,8 @@ export function RuleBuilder({ ref, filter, value, onApply }: RuleBuilderProps) {
   const focusing = useRef<number | null>(null);
   const drafts = state.items.flatMap((item) => (isDraftGroup(item) ? item.rules : [item]));
   const full = drafts.length >= max;
-  const complete = drafts.length > 0 && drafts.every((rule) => rule.values.every((side) => side.trim() !== ''));
+  const complete =
+    drafts.length > 0 && drafts.every((rule) => rule.values.every((side) => takes(constraints.find((constraint) => constraint.key === rule.key), side)));
   const fieldId = (rule: Pick<Draft, 'id'>) => `${prefix}-${String(rule.id)}-field`;
   const joins = [
     { value: 'and', label: __('All rules (AND)') },

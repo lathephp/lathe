@@ -281,3 +281,21 @@ describe('the rule chip text', () => {
     expect(rulesText('Rules', { join: 'and', rules: [{ key: 'stock', op: 'gt', value: '1200' }] }, [stock], (key) => key)).toBe('Rules: Stock > 1,200');
   });
 });
+
+describe('a rule filter number value', () => {
+  it('keeps Apply disabled until the value is a number its column takes', async () => {
+    renderPage('Resources/Index', products(), { url: '/lathe/resources/products' });
+    await openList();
+    const form = await pickRules();
+    const apply = within(form).getByRole('button', { name: 'Apply' });
+
+    await setRule(lastRow(form), 'Price', 'greater than', 'abc');
+    expect(apply).toHaveProperty('disabled', true);
+
+    await setRule(lastRow(form), 'Price', 'greater than', '19.999');
+    expect(apply).toHaveProperty('disabled', true);
+
+    await setRule(lastRow(form), 'Price', 'greater than', ' 19.99 ');
+    expect(apply).toHaveProperty('disabled', false);
+  });
+});
