@@ -168,6 +168,17 @@ class BadgeField extends Field implements FilterableField
     }
 
     /**
+     * Whether the value splits into several badges, which no record header or phone card takes
+     * as the record's one badge unless named.
+     *
+     * @internal
+     */
+    public function hasSeparator(): bool
+    {
+        return $this->separator !== null && $this->separator !== '';
+    }
+
+    /**
      * @return array{value: mixed, display: string, type?: string, icon?: string, badges?: list<array{display: string, type: string, icon?: string}>}
      */
     public function cell(Model $model): array

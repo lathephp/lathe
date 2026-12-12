@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Gate;
+use Inertia\Testing\AssertableInertia;
 use Lathe\Field\Field;
 use Workbench\App\Models\Customer;
 use Workbench\App\Models\User;
@@ -47,4 +48,13 @@ it('types each part through map()', function () {
     $customer = (new Customer)->forceFill(['details' => ['labels' => 'vip, wholesale']]);
 
     expect($field->cell($customer)['badges'])->toBe([['display' => 'vip', 'type' => 'success'], ['display' => 'wholesale', 'type' => 'info']]);
+});
+
+it('leaves the split badge out of the record header and the phone card, which show the record\'s one badge', function () {
+    $phoneCard = $this->getJson('/lathe/api/resources/customers')->assertOk()->json('table.phoneCard');
+
+    $this->get('/lathe/resources/customers/1')
+        ->assertInertia(fn (AssertableInertia $page) => $page->where('record.header.badge', null));
+
+    expect($phoneCard['badge'])->toBeNull();
 });

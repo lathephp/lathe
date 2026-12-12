@@ -72,7 +72,7 @@ describe('renderer matrix', () => {
   it('registers exactly the contexts the matrix lists', () => {
     const contexts = (key: string) => [registries.index.has(key) && 'index', registries.detail.has(key) && 'detail', registries.form.has(key) && 'form'].filter(Boolean);
 
-    expect(contexts('badge-field')).toEqual(['index', 'form']);
+    expect(contexts('badge-field')).toEqual(['index', 'detail', 'form']);
     expect(contexts('status-field')).toEqual(['index', 'form']);
     expect(contexts('icon-field')).toEqual(['index', 'detail']);
     expect(contexts('sparkline-field')).toEqual(['index', 'detail']);

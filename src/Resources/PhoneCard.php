@@ -37,7 +37,7 @@ class PhoneCard
 
         return [
             'title' => $named('title'),
-            'badge' => $named('badge') ?? $first(fn (Field $field) => $field instanceof BadgeField || ($field instanceof SelectField && $field->hasBadges())),
+            'badge' => $named('badge') ?? $first(fn (Field $field) => ($field instanceof BadgeField && ! $field->hasSeparator()) || ($field instanceof SelectField && $field->hasBadges())),
             'value' => $named('value') ?? $first(fn (Field $field) => $field instanceof NumericField),
             'meta' => $named('meta') ?? $first(fn (Field $field) => $field instanceof BelongsToField || $field instanceof MorphToField),
         ];

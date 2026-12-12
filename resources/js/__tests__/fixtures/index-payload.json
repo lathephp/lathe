@@ -1699,6 +1699,37 @@
                 "meta": []
             },
             {
+                "key": "details->labels",
+                "attribute": "details->labels",
+                "label": "Labels",
+                "component": "badge-field",
+                "sortable": false,
+                "sortKey": "details->labels",
+                "computed": false,
+                "inline": false,
+                "visibleWhen": null,
+                "requiredWhen": null,
+                "readonlyWhen": null,
+                "dependsOn": [],
+                "optionsFrom": null,
+                "nullable": false,
+                "stacked": false,
+                "fullWidth": false,
+                "columnSpan": null,
+                "indexWidth": null,
+                "borderless": false,
+                "compact": false,
+                "textAlign": "left",
+                "placeholder": null,
+                "help": null,
+                "helpWidth": null,
+                "wrapping": false,
+                "section": "details",
+                "autocomplete": null,
+                "meta": [],
+                "types": []
+            },
+            {
                 "key": "orders",
                 "attribute": "orders",
                 "label": "Orders",
@@ -1771,6 +1802,11 @@
                         "value": null,
                         "display": ""
                     },
+                    "details->labels": {
+                        "value": null,
+                        "display": "",
+                        "badges": []
+                    },
                     "orders": {
                         "value": 1,
                         "display": "1"
@@ -1808,6 +1844,11 @@
                     "details->since": {
                         "value": null,
                         "display": ""
+                    },
+                    "details->labels": {
+                        "value": null,
+                        "display": "",
+                        "badges": []
                     },
                     "orders": {
                         "value": 1,

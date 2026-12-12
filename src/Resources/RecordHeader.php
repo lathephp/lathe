@@ -25,7 +25,7 @@ class RecordHeader
         $badge = null;
 
         foreach ($fields as $field) {
-            if ($field instanceof BadgeField || ($field instanceof SelectField && $field->hasBadges())) {
+            if (($field instanceof BadgeField && ! $field->hasSeparator()) || ($field instanceof SelectField && $field->hasBadges())) {
                 $badge = $field->key();
                 break;
             }
