@@ -1,3 +1,4 @@
+import { router } from '@inertiajs/react';
 import { queryClient } from '@lathephp/core';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -44,7 +45,7 @@ const tagsField = {
   pluralLabel: 'Tags',
 };
 
-function renderProduct() {
+function renderProduct(field: Record<string, unknown> = tagsField) {
   return renderPage('Resources/Detail', {
     resource,
     record: {
@@ -53,7 +54,7 @@ function renderProduct() {
       subtitle: '',
       avatar: null,
       fields: [],
-      layout: [{ type: 'relation-field', key: 'tags', field: tagsField } as LayoutBlock],
+      layout: [{ type: 'relation-field', key: 'tags', field } as unknown as LayoutBlock],
       abilities: { view: true, update: false, delete: false, replicate: false, restore: false, forceDelete: false },
       trashed: false,
     },
@@ -416,5 +417,58 @@ describe('editing and detaching a pivot row', () => {
     await waitFor(() => {
       expect(api.asked('/tags/', 'DELETE').map((call) => call.url)).toEqual(['/lathe/api/resources/products/1/tags/5?pivot_id=70']);
     });
+  });
+});
+
+describe('a Tags panel that refreshes its record', () => {
+  const refreshing = { ...tagsField, refreshesRecord: true };
+
+  it('reloads only the record after an attach, an Edit pivot save and a detach', async () => {
+    server();
+    const reload = vi.spyOn(router, 'reload').mockImplementation(() => undefined);
+    renderProduct(refreshing);
+    await screen.findByRole('cell', { name: 'new' });
+
+    const attach = await openAttach();
+    await pick(attach, 'sale');
+    fireEvent.change(within(attach).getByRole('spinbutton', { name: 'Position' }), { target: { value: '1' } });
+    fireEvent.click(within(attach).getByRole('button', { name: 'Attach' }));
+    await waitFor(() => {
+      expect(reload).toHaveBeenCalledTimes(1);
+    });
+
+    fireEvent.click(within(rowOf('new')).getByRole('button', { name: 'Edit pivot' }));
+    const edit = await screen.findByRole('dialog');
+    fireEvent.change(await within(edit).findByRole('spinbutton', { name: 'Position' }), { target: { value: '3' } });
+    fireEvent.click(within(edit).getByRole('button', { name: 'Update' }));
+    await waitFor(() => {
+      expect(reload).toHaveBeenCalledTimes(2);
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+    fireEvent.click(within(rowOf('hot')).getByRole('button', { name: 'Detach' }));
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Detach' }));
+    await waitFor(() => {
+      expect(reload).toHaveBeenCalledTimes(3);
+    });
+
+    expect(reload.mock.calls).toEqual([[{ only: ['record'] }], [{ only: ['record'] }], [{ only: ['record'] }]]);
+  });
+
+  it('leaves the record alone after a detach in a panel that does not ask', async () => {
+    const api = server();
+    const reload = vi.spyOn(router, 'reload').mockImplementation(() => undefined);
+    renderProduct();
+    await screen.findByRole('cell', { name: 'new' });
+    fireEvent.click(within(rowOf('hot')).getByRole('button', { name: 'Detach' }));
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Detach' }));
+    await waitFor(() => {
+      expect(api.asked('/tags/', 'DELETE')).toHaveLength(1);
+    });
+    await settle();
+
+    expect(reload).not.toHaveBeenCalled();
   });
 });

@@ -1,3 +1,4 @@
+import { router } from '@inertiajs/react';
 import { __panel, queryClient } from '@lathephp/core';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -112,7 +113,7 @@ function server({ attach = true, put = 200 }: { attach?: boolean; put?: number }
   return calls;
 }
 
-function renderProduct() {
+function renderProduct(field: Record<string, unknown> = tags) {
   return renderPage('Resources/Detail', {
     resource: { uriKey: 'products', label: 'Products', singularLabel: 'Product', abilities: { create: true } },
     record: {
@@ -121,7 +122,7 @@ function renderProduct() {
       subtitle: '',
       avatar: null,
       fields: [],
-      layout: [{ type: 'relation-field', key: 'tags', field: tags } as unknown as LayoutBlock],
+      layout: [{ type: 'relation-field', key: 'tags', field } as unknown as LayoutBlock],
       abilities: { view: true, update: false, delete: false, replicate: false, restore: false, forceDelete: false },
       trashed: false,
     },
@@ -185,6 +186,19 @@ describe('relation pivot inline cell', () => {
     });
     fireEvent.doubleClick(cellOf('Position'));
     expect(screen.queryByRole('spinbutton', { name: 'Position' })).toBeNull();
+  });
+
+  it('reloads only the record after a Position save in a panel that refreshes it', async () => {
+    server();
+    const reload = vi.spyOn(router, 'reload').mockImplementation(() => undefined);
+    renderProduct({ ...tags, refreshesRecord: true });
+    await screen.findByRole('gridcell', { name: 'Position: 0. Change position' });
+
+    await type('5');
+
+    await waitFor(() => {
+      expect(reload.mock.calls).toEqual([[{ only: ['record'] }]]);
+    });
   });
 
   it('puts the previous Position back through the pivot route on Undo', async () => {
