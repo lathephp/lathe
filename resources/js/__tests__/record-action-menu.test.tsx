@@ -387,3 +387,47 @@ describe('inline row actions', () => {
     expect(JSON.parse(fetch.mock.calls[1]?.[1]?.body as string)).toMatchObject({ action: 'hold-order', selection: { ids: [7] } });
   });
 });
+
+describe('the detail page pinned actions', () => {
+  const page = (actions: ActionMeta[]) => {
+    renderPage('Resources/Detail', {
+      resource: { uriKey: 'orders', label: 'Orders', singularLabel: 'Order', abilities: { create: false } },
+      record: { id: 12, title: 'ORD-12', subtitle: '', avatar: null, fields: [], layout: [], abilities: { view: true }, trashed: false },
+      breadcrumbs: [],
+      actions: { actions, pivotActions: [], counts: {} },
+    });
+  };
+
+  it('draws a pinned action as a button in its tone beside Actions, and runs it on the record', async () => {
+    vi.spyOn(router, 'reload').mockImplementation(() => undefined);
+    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(json(ran));
+    page([meta('tag-order', 'Tag order', { pinned: true, tone: 'info', authorizedToRun: true }), meta('mark-shipped', 'Mark Shipped', { authorizedToRun: true })]);
+
+    const button = await screen.findByRole('button', { name: 'Tag order' });
+    const actions = screen.getByRole('button', { name: 'Actions' });
+
+    expect(button.getAttribute('data-lathe-button-tone')).toBe('info');
+    expect(button.compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Mark Shipped' })).toBeNull();
+
+    fireEvent.click(button);
+
+    await waitFor(() => {
+      expect(__panel.toasts.get().map((toast) => toast.message)).toEqual(['Action was executed successfully.']);
+    });
+    expect(JSON.parse(fetch.mock.calls[0]?.[1]?.body as string)).toMatchObject({ action: 'tag-order', selection: { mode: 'ids', ids: [12] } });
+  });
+
+  it('draws an untoned pinned action as an outline button and disables one the record may not run', async () => {
+    page([meta('accept', 'Accept', { pinned: true, authorizedToRun: false }), meta('reject', 'Reject', { pinned: true, destructive: true, tone: 'danger', authorizedToRun: true })]);
+
+    const accept = await screen.findByRole('button', { name: 'Accept' });
+    const reject = screen.getByRole('button', { name: 'Reject' });
+
+    expect(accept.hasAttribute('data-lathe-button-tone')).toBe(false);
+    expect(accept.className).toContain('cn-button-variant-outline');
+    expect((accept as HTMLButtonElement).disabled).toBe(true);
+    expect(reject.className).toContain('cn-button-variant-destructive');
+    expect(reject.hasAttribute('data-lathe-button-tone')).toBe(false);
+  });
+});

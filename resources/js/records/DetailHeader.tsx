@@ -41,7 +41,7 @@ export function DetailHeader({ resource, record, actions }: Pick<DetailProps, 'r
           <RenderHook position="detail:header-actions" resource={resource.uriKey} record={record} />
           {actions !== undefined && actions.actions.length > 0 && (
             <Suspense fallback={null}>
-              <RecordActionMenu uriKey={resource.uriKey} id={id} actions={actions.actions} />
+              <RecordActionMenu uriKey={resource.uriKey} id={id} actions={actions.actions} pinnedButtons />
             </Suspense>
           )}
           <RecordActions uriKey={resource.uriKey} record={record} />

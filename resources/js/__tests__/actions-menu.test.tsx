@@ -356,6 +356,18 @@ describe('the actions menu', () => {
     tick(1);
     expect(await screen.findByRole('button', { name: 'Flag' })).toBeTruthy();
   });
+
+  it('draws a toned pinned action in its tone, a destructive one red and the rest outlined', async () => {
+    renderOrders([...actions, meta('tag-order', 'Tag order', { pinned: true, tone: 'info' }), meta('reject', 'Reject', { pinned: true, destructive: true }), meta('flag', 'Flag', { pinned: true })]);
+    tick(1);
+
+    const tag = await screen.findByRole('button', { name: 'Tag order' });
+
+    expect(tag.getAttribute('data-lathe-button-tone')).toBe('info');
+    expect(screen.getByRole('button', { name: 'Reject' }).className).toContain('cn-button-variant-destructive');
+    expect(screen.getByRole('button', { name: 'Flag' }).className).toContain('cn-button-variant-outline');
+    expect(screen.getByRole('button', { name: 'Flag' }).hasAttribute('data-lathe-button-tone')).toBe(false);
+  });
 });
 
 describe('the action modal', () => {

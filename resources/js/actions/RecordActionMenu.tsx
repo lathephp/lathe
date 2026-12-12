@@ -3,6 +3,7 @@ import { useLathe, useTranslation } from '@lathephp/core';
 import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@lathephp/ui';
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
+import { pinnedButton } from './pinned';
 import { recordSelection } from './selection';
 import type { ActionMeta } from './types';
 import { useActionRunner } from './useActionRunner';
@@ -12,8 +13,11 @@ function content(): Element | undefined {
   return document.getElementById('content') ?? undefined;
 }
 
-/** The actions of the record a detail page shows, each enabled by its flag for that record. */
-export function RecordActionMenu({ uriKey, id, actions }: { uriKey: string; id: string | number; actions: ActionMeta[] }) {
+/**
+ * The actions of the record a detail page shows, each enabled by its flag for that record. With
+ * pinnedButtons, a pinned action is a button beside the menu as well, as in the list's bar.
+ */
+export function RecordActionMenu({ uriKey, id, actions, pinnedButtons = false }: { uriKey: string; id: string | number; actions: ActionMeta[]; pinnedButtons?: boolean }) {
   const { __ } = useTranslation();
   const { apiPath } = useLathe();
   // Held here so the menu renders again as it opens, when the content it stays inside is on the page.
@@ -31,6 +35,22 @@ export function RecordActionMenu({ uriKey, id, actions }: { uriKey: string; id: 
 
   return (
     <>
+      {pinnedButtons &&
+        actions
+          .filter((action) => action.pinned)
+          .map((action) => (
+            <Button
+              key={action.uriKey}
+              {...pinnedButton(action)}
+              size="sm"
+              disabled={action.authorizedToRun === false}
+              onClick={() => {
+                runner.start(action, recordSelection(id), 1);
+              }}
+            >
+              {action.name}
+            </Button>
+          ))}
       <DropdownMenu open={open} onOpenChange={setOpen}>
         <DropdownMenuTrigger render={<Button variant="outline" size="sm" />}>
           {__('Actions')}

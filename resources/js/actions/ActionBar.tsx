@@ -6,6 +6,7 @@ import { NavIcon } from '../components/NavIcon';
 import type { Count, Row } from '../index/types';
 import type { IndexUrlState } from '../index/useIndexState';
 import type { RowSelection } from '../index/useRowSelection';
+import { pinnedButton } from './pinned';
 import type { ActionList, ActionMeta } from './types';
 import { useActionRunner } from './useActionRunner';
 import { reloadIndexRows } from '../lib/instant';
@@ -101,7 +102,7 @@ export function ActionBar({ uriKey, lens, list, selection, rows, total, state }:
       {pinned.map((action) => (
         <Button
           key={action.uriKey}
-          variant="outline"
+          {...pinnedButton(action)}
           size="sm"
           disabled={!enabled(action)}
           onClick={() => {

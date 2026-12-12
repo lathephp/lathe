@@ -302,7 +302,7 @@ An action with a form always opens its modal, whether or not it is confirmable.
 (new MarkPaid)->tone('success')                  // the entry's text colour
 ```
 
-The menu lists standalone actions first, then the others by group, then destructive actions below a separator. A pinned action becomes a toolbar button once a row is ticked.
+The menu lists standalone actions first, then the others by group, then destructive actions below a separator. A pinned action becomes a toolbar button once a row is ticked, and a button beside the record page's Actions menu, where it runs on that record. It stays in the menu too. A pinned button is filled in its `tone()`, red when the action is destructive, and outlined otherwise. A record that refuses a `hideWhenRefused()` action shows no button for it.
 
 `tone()` colours the action's entry, its icon included, in the list's Actions menu, in a row menu and on the record page: `success`, `info`, `warning`, `danger` or `neutral`, the tones a list cell takes. A tone only colours. A destructive action stays red whatever tone it names, and `tone('danger')` does not make an action destructive: it asks no `runDestructiveAction` and opens no red confirm. Lathe throws on a tone it cannot draw while `app.debug` is on; otherwise it logs it and the entry keeps the menu's colour.
 

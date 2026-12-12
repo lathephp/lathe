@@ -20,7 +20,7 @@ class TagOrder extends Action
     {
         parent::__construct();
 
-        $this->withName('Tag order')->icon('tag')->sole();
+        $this->withName('Tag order')->icon('tag')->sole()->pinned()->tone('info');
     }
 
     public function fields(LatheRequest $request): array

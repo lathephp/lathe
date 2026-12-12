@@ -97,6 +97,19 @@ it('lists the Orders actions in menu order with their metadata', function () {
         ->and($json['counts'])->toEqual(['standalone' => 0, 'sole' => 4, 'resource' => 6]);
 });
 
+it('lists Tag order pinned in the info tone, and leaves out a pinned action a record refuses with hideWhenRefused', function () {
+    $orders = collect($this->getJson('/lathe/api/resources/orders/actions?display=detail&resourceId=1')->assertOk()->json('actions'));
+    MenuOrders::$declared = [
+        Action::make()->withName('Accept')->withUriKey('accept')->pinned()->tone('success')->canRunWhen(fn () => false)->hideWhenRefused(),
+        Action::make()->withName('Flag')->withUriKey('flag')->pinned()->canRunWhen(fn () => false),
+    ];
+
+    $refused = $this->getJson('/lathe/api/resources/menu-orders/actions?display=detail&resourceId=1')->assertOk()->json('actions');
+
+    expect($orders->firstWhere('uriKey', 'tag-order'))->toMatchArray(['pinned' => true, 'tone' => 'info'])
+        ->and(array_map(fn (array $action) => [$action['uriKey'], $action['pinned'], $action['authorizedToRun']], $refused))->toBe([['flag', true, false]]);
+});
+
 it('lists an action without resolving its fields', function () {
     MenuOrders::$declared = [ExplodingFields::make(), Action::make()->withName('Export')->withUriKey('export')->standalone()];
 
