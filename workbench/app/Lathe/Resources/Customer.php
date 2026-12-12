@@ -2,6 +2,7 @@
 
 namespace Workbench\App\Lathe\Resources;
 
+use Illuminate\Database\Eloquent\Builder;
 use Lathe\Field\Condition;
 use Lathe\Field\Field;
 use Lathe\Http\Requests\LatheRequest;
@@ -47,6 +48,13 @@ class Customer extends Resource
             Field::tags('Labels', 'details->labels')->separator(',')->onlyOnForms(),
             // The count opens Orders filtered to the customer.
             Field::hasMany('Orders')->withCount()->linkTo(fn (CustomerModel $customer) => '/'.trim(Lathe::path(), '/')."/resources/orders?filter[customer]={$customer->id}"),
+            // The sum indexQuery() adds, so the list sorts by what each customer spent.
+            Field::currency('Spent', 'orders_sum_total_cents')->asMinorUnits()->sortable()->onlyOnIndex(),
         ];
+    }
+
+    public static function indexQuery(LatheRequest $request, Builder $query): Builder
+    {
+        return $query->withSum('orders', 'total_cents');
     }
 }
