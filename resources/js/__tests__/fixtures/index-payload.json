@@ -1665,6 +1665,38 @@
                 "suggestions": []
             },
             {
+                "key": "details->since",
+                "attribute": "details->since",
+                "label": "Since",
+                "component": "date-field",
+                "sortable": true,
+                "sortKey": "details->since",
+                "computed": false,
+                "inline": true,
+                "visibleWhen": null,
+                "requiredWhen": null,
+                "readonlyWhen": null,
+                "dependsOn": [],
+                "optionsFrom": null,
+                "nullable": true,
+                "stacked": false,
+                "fullWidth": false,
+                "columnSpan": null,
+                "indexWidth": null,
+                "borderless": false,
+                "compact": false,
+                "textAlign": "left",
+                "placeholder": null,
+                "help": null,
+                "helpWidth": null,
+                "wrapping": false,
+                "section": "details",
+                "autocomplete": null,
+                "min": null,
+                "max": null,
+                "meta": []
+            },
+            {
                 "key": "orders",
                 "attribute": "orders",
                 "label": "Orders",
@@ -1733,6 +1765,10 @@
                         "value": null,
                         "display": ""
                     },
+                    "details->since": {
+                        "value": null,
+                        "display": ""
+                    },
                     "orders": {
                         "value": 1,
                         "display": "1"
@@ -1764,6 +1800,10 @@
                         "display": "GB"
                     },
                     "details->vat": {
+                        "value": null,
+                        "display": ""
+                    },
+                    "details->since": {
                         "value": null,
                         "display": ""
                     },
