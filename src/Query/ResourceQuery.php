@@ -2,6 +2,7 @@
 
 namespace Lathe\Query;
 
+use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -14,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasOneOrManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Illuminate\Database\Grammar;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -1154,11 +1156,52 @@ class ResourceQuery
         // Under GROUP BY only the row key names one row; the model's key is not in the select.
         $columns += [$this->groupedRowKey() ?? $model->getQualifiedKeyName() => $last];
 
+        $aliases = $this->groupedRowKey() === null ? $this->selectAliases() : [];
+
         foreach ($columns as $column => $direction) {
-            $query->orderBy($column, $direction);
+            // PostgreSQL ranks NULL above every value; a record with no lines sums to NULL, and
+            // ranks lowest on MySQL and SQLite, so it ranks lowest here too.
+            if (in_array($column, $aliases, true) && $query->getModel()->getConnection()->getDriverName() === 'pgsql') {
+                $query->getQuery()->orders[] = ['type' => 'Raw', 'sql' => new class($column, $direction) implements Expression
+                {
+                    public function __construct(private string $alias, private string $direction)
+                    {
+                        //
+                    }
+
+                    public function getValue(Grammar $grammar): string
+                    {
+                        return $grammar->wrap($this->alias).' '.$this->direction.($this->direction === 'asc' ? ' nulls first' : ' nulls last');
+                    }
+                }];
+            } else {
+                $query->orderBy($column, $direction);
+            }
         }
 
         return $query;
+    }
+
+    /**
+     * The names the scoped query selects with `as`, such as the aggregates withSum() and
+     * withCount() add.
+     *
+     * @return list<string>
+     */
+    private function selectAliases(): array
+    {
+        $query = $this->scoped()->getQuery();
+        $aliases = [];
+
+        foreach ($query->columns ?? [] as $column) {
+            $sql = $column instanceof Expression ? (string) $column->getValue($query->getGrammar()) : $column;
+
+            if (preg_match('/\s+as\s+[`"\[]?([^`"\]\s]+)[`"\]]?\s*$/i', $sql, $match) === 1) {
+                $aliases[] = $match[1];
+            }
+        }
+
+        return $aliases;
     }
 
     /**
@@ -1372,6 +1415,11 @@ class ResourceQuery
 
         if ($this->relation instanceof BelongsToMany && in_array($key, array_map(fn (Field $field) => $field->attribute(), $this->pivotFields()), true)) {
             return ['column' => $this->relation->getTable().'.'.$key, 'relation' => null];
+        }
+
+        // An aggregate the index query adds (withSum, withCount) is no column of the table, so it stays bare.
+        if ($this->groupedRowKey() === null && in_array($key, $this->selectAliases(), true)) {
+            return ['column' => $key, 'relation' => null];
         }
 
         // A grouped lens sorts by its select's own names, aggregates among them, so they stay bare.

@@ -135,6 +135,22 @@ Field::text('Name')->sortable();
 Field::text('Title')->sortable()->sortableUriKey('by-title');
 ```
 
+A sortable field may name an aggregate that the Resource's `indexQuery()` adds with `withSum()`, `withCount()`, `withAvg()`, `withMax()` or `withMin()`. The list sorts by that name, and the primary key breaks ties. A record with no related rows has no sum, and it sorts as the smallest value on every database:
+
+```php
+public static function indexQuery(LatheRequest $request, Builder $query): Builder
+{
+    return $query->withSum('orders', 'total_cents');
+}
+
+public function fields(LatheRequest $request): array
+{
+    return [
+        Field::currency('Spent', 'orders_sum_total_cents')->asMinorUnits()->sortable(),
+    ];
+}
+```
+
 ## Validation messages and attribute names
 
 The rules of a field are covered in [Validation](validation.md). Two methods change the wording of an error:
