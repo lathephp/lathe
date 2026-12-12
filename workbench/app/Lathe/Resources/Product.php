@@ -11,6 +11,7 @@ use Workbench\App\Lathe\Actions\ImportProducts;
 use Workbench\App\Lathe\Actions\MoveToFirst;
 use Workbench\App\Lathe\Fields\StarRating;
 use Workbench\App\Lathe\Filters\PriceTier;
+use Workbench\App\Lathe\Filters\ProductRules;
 use Workbench\App\Models\Product as ProductModel;
 
 class Product extends Resource
@@ -50,7 +51,7 @@ class Product extends Resource
 
     public function filters(LatheRequest $request): array
     {
-        return [new PriceTier];
+        return [new PriceTier, new ProductRules];
     }
 
     public function actions(LatheRequest $request): array

@@ -2503,6 +2503,45 @@ Lathe\Filters\RelationFilter::name(): string
 Lathe\Filters\RelationFilter::options(Lathe\Http\Requests\LatheRequest $request): array
 Lathe\Filters\RelationFilter::relatedQuery(Lathe\Http\Requests\LatheRequest $request): ?Lathe\Query\ResourceQuery  [protected]
 Lathe\Filters\RelationFilter::searchOptions(Lathe\Http\Requests\LatheRequest $request, string $term, int $page, int $perPage): array
+Lathe\Filters\RuleFilter::MAX_RULES
+Lathe\Filters\RuleFilter::apply(Lathe\Http\Requests\LatheRequest $request, Illuminate\Database\Eloquent\Builder $query, mixed $value): Illuminate\Database\Eloquent\Builder
+Lathe\Filters\RuleFilter::component(): string
+Lathe\Filters\RuleFilter::constraints(Lathe\Http\Requests\LatheRequest $request): array
+Lathe\Filters\RuleFilter::definition(Lathe\Http\Requests\LatheRequest $request, int $threshold): array
+Lathe\Filters\RuleFilter::group(array $group, array $constraints, int $count): array  [protected]
+Lathe\Filters\RuleFilter::isRemote(Lathe\Http\Requests\LatheRequest $request, int $threshold): bool
+Lathe\Filters\RuleFilter::key(): string
+Lathe\Filters\RuleFilter::keyed(Lathe\Http\Requests\LatheRequest $request): array  [protected]
+Lathe\Filters\RuleFilter::name(): string
+Lathe\Filters\RuleFilter::normalize(Lathe\Http\Requests\LatheRequest $request, mixed $value, bool $remote): string
+Lathe\Filters\RuleFilter::rule(array $rule, array $constraints): array  [protected]
+Lathe\Filters\Rules\Constraint::?string $currency  [protected]
+Lathe\Filters\Rules\Constraint::OPERATORS
+Lathe\Filters\Rules\Constraint::__construct(string $type, string $label, string $column)  [protected]
+Lathe\Filters\Rules\Constraint::apply(Illuminate\Database\Eloquent\Builder $query, string $operator, array|string|null $value): void
+Lathe\Filters\Rules\Constraint::array $options  [protected]
+Lathe\Filters\Rules\Constraint::asMinorUnits(): Lathe\Filters\Rules\Constraint
+Lathe\Filters\Rules\Constraint::boolean(string $label, ?string $column = NULL): Lathe\Filters\Rules\Constraint  [static]
+Lathe\Filters\Rules\Constraint::check(string $operator, mixed $value): array
+Lathe\Filters\Rules\Constraint::currency(string $code): Lathe\Filters\Rules\Constraint
+Lathe\Filters\Rules\Constraint::currencyCode(): ?string
+Lathe\Filters\Rules\Constraint::date(string $label, ?string $column = NULL): Lathe\Filters\Rules\Constraint  [static]
+Lathe\Filters\Rules\Constraint::int $scale  [protected]
+Lathe\Filters\Rules\Constraint::key(): string
+Lathe\Filters\Rules\Constraint::label(): string
+Lathe\Filters\Rules\Constraint::number(string $label, ?string $column = NULL): Lathe\Filters\Rules\Constraint  [static]
+Lathe\Filters\Rules\Constraint::operators(): array
+Lathe\Filters\Rules\Constraint::optionList(): array
+Lathe\Filters\Rules\Constraint::options(array $options): Lathe\Filters\Rules\Constraint
+Lathe\Filters\Rules\Constraint::select(string $label, ?string $column = NULL): Lathe\Filters\Rules\Constraint  [static]
+Lathe\Filters\Rules\Constraint::single(mixed $value): ?string  [protected]
+Lathe\Filters\Rules\Constraint::string $column  [protected]
+Lathe\Filters\Rules\Constraint::string $label  [protected]
+Lathe\Filters\Rules\Constraint::string $type  [protected]
+Lathe\Filters\Rules\Constraint::text(string $label, ?string $column = NULL): Lathe\Filters\Rules\Constraint  [static]
+Lathe\Filters\Rules\Constraint::toArray(): array
+Lathe\Filters\Rules\Constraint::type(): string
+Lathe\Filters\Rules\Constraint::where(Illuminate\Database\Eloquent\Builder $query, string $column, string $operator, array|string|null $value): void  [protected]
 Lathe\Groups\Group::?Closure $description  [protected]
 Lathe\Groups\Group::?Closure $order  [protected]
 Lathe\Groups\Group::?Closure $title  [protected]
@@ -5072,6 +5111,8 @@ class Lathe\Filters\FilterApplicator
 class Lathe\Filters\FormFilter
 class Lathe\Filters\RangeFilter
 class Lathe\Filters\RelationFilter
+class Lathe\Filters\RuleFilter
+class Lathe\Filters\Rules\Constraint
 class Lathe\Groups\Group
 class Lathe\Http\Controllers\Assets\AssetController
 class Lathe\Http\Controllers\Auth\AuthenticatedSessionController
