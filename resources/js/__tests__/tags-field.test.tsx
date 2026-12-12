@@ -100,6 +100,19 @@ describe('tags field', () => {
     expect(input().value).toBe('e');
   });
 
+  it('keeps text typed without Enter as a tag once the input loses focus, as before Run', () => {
+    const onChange = vi.fn();
+    render(<Harness field={schema()} onChange={onChange} />);
+
+    type('late');
+    fireEvent.change(input(), { target: { value: 'call customer' } });
+    fireEvent.blur(input());
+
+    expect(chips()).toEqual(['late', 'call customer']);
+    expect(onChange).toHaveBeenLastCalledWith(['late', 'call customer']);
+    expect(input().value).toBe('');
+  });
+
   it('removes the last tag on Backspace in the empty input', () => {
     const onChange = vi.fn();
     render(<Harness field={schema()} onChange={onChange} initial={['red', 'blue']} />);

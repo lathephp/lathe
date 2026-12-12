@@ -86,6 +86,13 @@ export function TagsForm({ field, value, onChange, id, describedBy, invalid, dis
         }}
         onKeyDown={onKeyDown}
         onPaste={onPaste}
+        // Text typed without Enter is a tag too: a click on Run blurs the input first.
+        onBlur={() => {
+          if (draft.trim() !== '') {
+            add([draft]);
+            setDraft('');
+          }
+        }}
         className="w-full"
       />
     </div>
