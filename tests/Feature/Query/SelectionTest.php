@@ -68,10 +68,11 @@ function selectionBody(): array
         'trashed' => 'with',
         'lens' => 'pending-orders',
         'via' => 'customers/4/orders',
+        'sort' => '-total_cents,name',
     ];
 }
 
-it('parses the ten keys of a selection body', function () {
+it('parses the eleven keys of a selection body', function () {
     $body = selectionBody();
     $selection = selectionRequest($body)->selection();
 
@@ -86,6 +87,7 @@ it('parses the ten keys of a selection body', function () {
         ->and($selection->trashed)->toBe('with')
         ->and($selection->lens)->toBe('pending-orders')
         ->and($selection->via)->toBe('customers/4/orders')
+        ->and($selection->sort)->toBe('-total_cents,name')
         ->and($selection->toArray())->toBe($body);
 });
 

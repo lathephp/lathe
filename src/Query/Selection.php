@@ -26,6 +26,7 @@ class Selection
         public readonly ?string $trashed = null,
         public readonly ?string $lens = null,
         public readonly ?string $via = null,
+        public readonly ?string $sort = null,
     ) {
         //
     }
@@ -51,13 +52,14 @@ class Selection
             trashed: self::text($data['trashed'] ?? null),
             lens: self::text($data['lens'] ?? null),
             via: self::text($data['via'] ?? null),
+            sort: self::text($data['sort'] ?? null),
         );
     }
 
     /**
-     * The ten body keys, as a queued payload keeps them.
+     * The eleven body keys, as a queued payload keeps them.
      *
-     * @return array{mode: string, ids: list<int|string>, exclusions: list<int|string>, q: ?string, filters: array<array-key, mixed>, tab: ?string, saved_tab: ?string, trashed: ?string, lens: ?string, via: ?string}
+     * @return array{mode: string, ids: list<int|string>, exclusions: list<int|string>, q: ?string, filters: array<array-key, mixed>, tab: ?string, saved_tab: ?string, trashed: ?string, lens: ?string, via: ?string, sort: ?string}
      */
     public function toArray(): array
     {
@@ -72,6 +74,7 @@ class Selection
             'trashed' => $this->trashed,
             'lens' => $this->lens,
             'via' => $this->via,
+            'sort' => $this->sort,
         ];
     }
 

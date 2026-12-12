@@ -213,6 +213,16 @@ class ResourceQuery
     }
 
     /**
+     * scoped() with the requested sort applied, then the key as the tie-break.
+     *
+     * @return Builder<Model>
+     */
+    public function sorted(): Builder
+    {
+        return $this->applySort($this->scoped());
+    }
+
+    /**
      * The index's view of a query over the Resource's model: the active tab, then the
      * search, then the filters, the order scoped() applies them in. A widget card on the
      * index calls it through Widget::applyFilters().

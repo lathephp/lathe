@@ -197,6 +197,12 @@ class ExportAction extends Action
 
         $resolver = new SelectionResolver($resource, $request, $selection);
         $resolver->ensureNotEmpty();
+
+        // A sort the index refuses is 422 here, before a job is queued to fail on it.
+        if ($selection->sort !== null && $selection->sort !== '' && $resolver->groupedLens() === null) {
+            $resolver->sortedQuery();
+        }
+
         $fields = app(ActionFieldValidator::class)->validate($request, $this);
         $type = $this->type($request, $fields);
         $context = JobContext::capture($request);
@@ -245,9 +251,12 @@ class ExportAction extends Action
     {
         $resolver = new SelectionResolver($resource, $request, $selection);
         $grouped = $resolver->groupedLens();
-        $query = $resolver->query();
-        $query = $this->queryCallback === null ? $query : (($this->queryCallback)($query, $fields) ?? $query);
+        $narrow = fn (Builder $query) => $this->queryCallback === null ? $query : (($this->queryCallback)($query, $fields) ?? $query);
+        $query = $narrow($resolver->query());
         $total = $this->countRows($query);
+
+        // The sort walks offset-paged chunks, since lazyById would reorder by key. A grouped lens keeps its own order.
+        $sorted = $selection->sort !== null && $selection->sort !== '' && $grouped === null ? $narrow($resolver->sortedQuery()) : null;
         $export->update(['total_rows' => $total]);
 
         if ($type === 'xlsx' && $total > self::XLSX_MAX_ROWS) {
@@ -269,7 +278,7 @@ class ExportAction extends Action
             $model = $query->getModel();
             $key = $grouped?->rowKey() ?? $model->getKeyName();
 
-            foreach ($query->lazyById($chunk, $model->qualifyColumn($key), $key) as $row) {
+            foreach ($sorted?->lazy($chunk) ?? $query->lazyById($chunk, $model->qualifyColumn($key), $key) as $row) {
                 // A row whose format or cell throws is left out and counted failed; the file holds the rest.
                 try {
                     $values = $columns === null ? $this->formatted($row, $timezone) : $this->displayed($row, $columns, $timezone);

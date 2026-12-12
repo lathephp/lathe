@@ -3535,6 +3535,7 @@ Lathe\Query\ResourceQuery::searchResults(int $limit): Illuminate\Database\Eloque
 Lathe\Query\ResourceQuery::showsAll(): bool
 Lathe\Query\ResourceQuery::sortKeys(): array
 Lathe\Query\ResourceQuery::sortString(): string
+Lathe\Query\ResourceQuery::sorted(): Illuminate\Database\Eloquent\Builder
 Lathe\Query\ResourceQuery::tabBadge(Lathe\Tabs\Tab $tab): string|int|null
 Lathe\Query\ResourceQuery::tabCount(Lathe\Tabs\Tab $tab): Lathe\Query\Count
 Lathe\Query\ResourceQuery::tabs(): array
@@ -3544,10 +3545,11 @@ Lathe\Query\ResourceQuery::withoutScope(string $globalScope): static
 Lathe\Query\Selection::?string $lens
 Lathe\Query\Selection::?string $q
 Lathe\Query\Selection::?string $savedTab
+Lathe\Query\Selection::?string $sort
 Lathe\Query\Selection::?string $tab
 Lathe\Query\Selection::?string $trashed
 Lathe\Query\Selection::?string $via
-Lathe\Query\Selection::__construct(string $mode, array $ids = array ( ), array $exclusions = array ( ), ?string $q = NULL, array $filters = array ( ), ?string $tab = NULL, ?string $savedTab = NULL, ?string $trashed = NULL, ?string $lens = NULL, ?string $via = NULL)
+Lathe\Query\Selection::__construct(string $mode, array $ids = array ( ), array $exclusions = array ( ), ?string $q = NULL, array $filters = array ( ), ?string $tab = NULL, ?string $savedTab = NULL, ?string $trashed = NULL, ?string $lens = NULL, ?string $via = NULL, ?string $sort = NULL)
 Lathe\Query\Selection::array $exclusions
 Lathe\Query\Selection::array $filters
 Lathe\Query\Selection::array $ids
@@ -3575,6 +3577,7 @@ Lathe\Query\SelectionResolver::pivotVia(): ?Lathe\Query\PivotVia
 Lathe\Query\SelectionResolver::query(): Illuminate\Database\Eloquent\Builder
 Lathe\Query\SelectionResolver::selectionLens(): ?Lathe\Lenses\Lens  [protected]
 Lathe\Query\SelectionResolver::soleRecord(): ?Illuminate\Database\Eloquent\Model
+Lathe\Query\SelectionResolver::sortedQuery(): Illuminate\Database\Eloquent\Builder
 Lathe\Resources\Concerns\HasMeta::array $meta  [protected]
 Lathe\Resources\Concerns\HasMeta::meta(): array
 Lathe\Resources\Concerns\HasMeta::withMeta(array $meta): static

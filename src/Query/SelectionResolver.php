@@ -53,6 +53,17 @@ class SelectionResolver
     }
 
     /**
+     * The query() rows in the selection's sort, then the key. Only an export reads it: bulk
+     * actions page by id, so query() stays unsorted. 422 on `sort` for a sort the index refuses.
+     *
+     * @return Builder<Model>
+     */
+    public function sortedQuery(): Builder
+    {
+        return $this->narrow($this->indexQuery()->sorted());
+    }
+
+    /**
      * The lens the selection reads through when its query uses GROUP BY (Lens::rowKey() names
      * a column), else null. Its rows are groups keyed by that column, not records.
      */
@@ -141,6 +152,7 @@ class SelectionResolver
             'tab' => $this->selection->tab,
             'saved_tab' => $this->selection->savedTab,
             'trashed' => $this->selection->trashed,
+            'sort' => $this->selection->sort,
         ], fn (mixed $value) => $value !== null && $value !== '' && $value !== []);
 
         $query = new ResourceQuery($this->resource, $this->request->duplicate($state), QueryContext::Index);

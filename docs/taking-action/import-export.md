@@ -42,6 +42,8 @@ The modal asks for a **Filename** and a **Type** (CSV or Excel). By default the 
 
 Rows come from the same query as the table. In "select all matching" mode the export respects the search, filters, tab and trashed scope, and the Resource's `indexQuery()`. A user never exports a row the table hides. With ticked rows, only those rows are exported. An empty selection answers 422.
 
+The file keeps the list's sort: the table sends its `sort` with the selection, and the rows are written in that order, with the primary key as the tie-break. A sort by an aggregate the `indexQuery()` adds works too. Without a sort the rows come in primary key order. A sort the table would refuse, such as a key no sortable field declares, answers 422 on `sort` before the export starts. A grouped lens keeps its own order.
+
 Cells are plain text, so a value that starts with `=` never runs as a spreadsheet formula. A datetime uses `Y-m-d H:i:s` in the user's time zone, a column the model casts to `date` reads `Y-m-d` as stored, so no time zone moves its day, and booleans read Yes or No. An XLSX file holds at most 1,048,575 data rows. A larger export must use CSV.
 
 ### Choose the columns
