@@ -85,7 +85,8 @@ it('writes one restore row with neither original nor changes, then one force del
 });
 
 it('writes one update row for an inline edit of an order status', function () {
-    $order = Order::query()->where('status', '!=', 'shipped')->firstOrFail();
+    // Only a paid order offers Shipped.
+    $order = Order::query()->where('status', 'paid')->firstOrFail();
 
     $this->patchJson("/lathe/api/resources/orders/{$order->id}/field/status", ['value' => 'shipped'])->assertOk();
 

@@ -25,7 +25,7 @@ beforeEach(function () {
 
     foreach ($customers as $name => [$country, $type]) {
         $customer = Customer::forceCreate(['name' => $name, 'email' => "{$name}@example.com", 'country' => $country, 'type' => $type]);
-        $this->orders[$name] = Order::forceCreate(['customer_id' => $customer->id, 'number' => "ORD-{$name}", 'status' => 'pending', 'total_cents' => 1000, 'placed_at' => '2026-01-10 14:00:00'])->id;
+        $this->orders[$name] = Order::forceCreate(['customer_id' => $customer->id, 'number' => "ORD-{$country}-".strtoupper($type[0]), 'status' => 'pending', 'total_cents' => 1000, 'placed_at' => '2026-01-10 14:00:00'])->id;
     }
 });
 
