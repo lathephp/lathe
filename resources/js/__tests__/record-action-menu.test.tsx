@@ -406,7 +406,7 @@ describe('the detail page pinned actions', () => {
     const button = await screen.findByRole('button', { name: 'Tag order' });
     const actions = screen.getByRole('button', { name: 'Actions' });
 
-    expect(button.getAttribute('data-lathe-button-tone')).toBe('info');
+    expect(button.getAttribute('data-lathe-pinned-tone')).toBe('info');
     expect(button.compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Mark Shipped' })).toBeNull();
 
@@ -424,10 +424,10 @@ describe('the detail page pinned actions', () => {
     const accept = await screen.findByRole('button', { name: 'Accept' });
     const reject = screen.getByRole('button', { name: 'Reject' });
 
-    expect(accept.hasAttribute('data-lathe-button-tone')).toBe(false);
+    expect(accept.hasAttribute('data-lathe-pinned-tone')).toBe(false);
     expect(accept.className).toContain('cn-button-variant-outline');
     expect((accept as HTMLButtonElement).disabled).toBe(true);
     expect(reject.className).toContain('cn-button-variant-destructive');
-    expect(reject.hasAttribute('data-lathe-button-tone')).toBe(false);
+    expect(reject.hasAttribute('data-lathe-pinned-tone')).toBe(false);
   });
 });

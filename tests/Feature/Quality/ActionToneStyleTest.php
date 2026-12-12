@@ -23,13 +23,13 @@ it('paints a toned menu item and its children from the property', function () {
     expect($app)->toMatch('/\[data-lathe-action-tone\],\s*\[data-lathe-action-tone\] \* \{\s*@apply text-\[var\(--lathe-action-tone\)\];/');
 });
 
-// A pinned button writes data-lathe-button-tone from the action's tone: the tone fills it and its
+// A pinned button writes data-lathe-pinned-tone from the action's tone: the tone fills it and its
 // foreground writes on it, through properties the button's rule in the components layer reads.
 it('fills a toned pinned button with each tone and its foreground', function (string $tone, string $token, string $foreground) {
     $app = (string) file_get_contents(dirname(__DIR__, 3).'/resources/css/app.css');
 
-    expect($app)->toMatch('/\[data-lathe-button-tone="'.$tone.'"\] \{\s*--lathe-button-tone: var\(--'.$token.'\);\s*--lathe-button-tone-foreground: var\(--'.$foreground.'\);/')
-        ->and($app)->toMatch('/\[data-lathe-button-tone\] \{\s*@apply bg-\[var\(--lathe-button-tone\)\] text-\[var\(--lathe-button-tone-foreground\)\];/');
+    expect($app)->toMatch('/\[data-lathe-pinned-tone="'.$tone.'"\] \{\s*--lathe-pinned-tone: var\(--'.$token.'\);\s*--lathe-pinned-tone-foreground: var\(--'.$foreground.'\);/')
+        ->and($app)->toMatch('/\[data-lathe-pinned-tone\] \{\s*@apply bg-\[var\(--lathe-pinned-tone\)\] text-\[var\(--lathe-pinned-tone-foreground\)\];/');
 })->with([
     ['success', 'success', 'success-foreground'],
     ['info', 'info', 'info-foreground'],

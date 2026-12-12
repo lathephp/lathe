@@ -1021,33 +1021,33 @@
 
   /* A pinned action's button in its tone() is filled with the tone and its foreground, handed
      over the same way, so the style's own button ground from the base layer gives way. */
-  [data-lathe-button-tone="success"] {
-    --lathe-button-tone: var(--success);
-    --lathe-button-tone-foreground: var(--success-foreground);
+  [data-lathe-pinned-tone="success"] {
+    --lathe-pinned-tone: var(--success);
+    --lathe-pinned-tone-foreground: var(--success-foreground);
   }
 
-  [data-lathe-button-tone="info"] {
-    --lathe-button-tone: var(--info);
-    --lathe-button-tone-foreground: var(--info-foreground);
+  [data-lathe-pinned-tone="info"] {
+    --lathe-pinned-tone: var(--info);
+    --lathe-pinned-tone-foreground: var(--info-foreground);
   }
 
-  [data-lathe-button-tone="warning"] {
-    --lathe-button-tone: var(--warning);
-    --lathe-button-tone-foreground: var(--warning-foreground);
+  [data-lathe-pinned-tone="warning"] {
+    --lathe-pinned-tone: var(--warning);
+    --lathe-pinned-tone-foreground: var(--warning-foreground);
   }
 
-  [data-lathe-button-tone="danger"] {
-    --lathe-button-tone: var(--destructive);
-    --lathe-button-tone-foreground: var(--destructive-foreground);
+  [data-lathe-pinned-tone="danger"] {
+    --lathe-pinned-tone: var(--destructive);
+    --lathe-pinned-tone-foreground: var(--destructive-foreground);
   }
 
-  [data-lathe-button-tone="neutral"] {
-    --lathe-button-tone: var(--secondary);
-    --lathe-button-tone-foreground: var(--secondary-foreground);
+  [data-lathe-pinned-tone="neutral"] {
+    --lathe-pinned-tone: var(--secondary);
+    --lathe-pinned-tone-foreground: var(--secondary-foreground);
   }
 
-  [data-lathe-button-tone] {
-    @apply bg-[var(--lathe-button-tone)] text-[var(--lathe-button-tone-foreground)];
+  [data-lathe-pinned-tone] {
+    @apply bg-[var(--lathe-pinned-tone)] text-[var(--lathe-pinned-tone-foreground)];
   }
 
   [data-lathe-table] td[data-lathe-cell-bold] {

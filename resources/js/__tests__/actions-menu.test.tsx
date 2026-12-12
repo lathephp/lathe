@@ -363,10 +363,10 @@ describe('the actions menu', () => {
 
     const tag = await screen.findByRole('button', { name: 'Tag order' });
 
-    expect(tag.getAttribute('data-lathe-button-tone')).toBe('info');
+    expect(tag.getAttribute('data-lathe-pinned-tone')).toBe('info');
     expect(screen.getByRole('button', { name: 'Reject' }).className).toContain('cn-button-variant-destructive');
     expect(screen.getByRole('button', { name: 'Flag' }).className).toContain('cn-button-variant-outline');
-    expect(screen.getByRole('button', { name: 'Flag' }).hasAttribute('data-lathe-button-tone')).toBe(false);
+    expect(screen.getByRole('button', { name: 'Flag' }).hasAttribute('data-lathe-pinned-tone')).toBe(false);
   });
 });
 
