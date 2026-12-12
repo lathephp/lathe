@@ -125,6 +125,18 @@ describe('tags field', () => {
     expect(row.contains(screen.getByRole('listitem'))).toBe(true);
   });
 
+  it('cuts a long tag short inside its row, keeping its remove button and the whole tag as a title', () => {
+    render(<Harness field={schema()} onChange={vi.fn()} />);
+    const long = 'x'.repeat(300);
+
+    type(long);
+
+    const text = screen.getByTitle(long);
+    expect(text.className).toContain('truncate');
+    expect(screen.getByRole('listitem').className).toContain('max-w-full');
+    expect(screen.getByRole('button', { name: `Remove ${long}` }).className).toContain('shrink-0');
+  });
+
   it('removes the last tag on Backspace in the empty input', () => {
     const onChange = vi.fn();
     render(<Harness field={schema()} onChange={onChange} initial={['red', 'blue']} />);

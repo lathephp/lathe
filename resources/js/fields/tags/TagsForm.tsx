@@ -50,15 +50,18 @@ export function TagsForm({ field, value, onChange, id, describedBy, invalid, dis
     // adds no height and leaves the footer under the pointer.
     <div className="flex flex-wrap items-center gap-1">
       {tags.length > 0 && (
-        <ul className="flex flex-wrap gap-1">
+        <ul className="flex max-w-full min-w-0 flex-wrap gap-1">
           {tags.map((tag) => (
-            <li key={tag}>
-              <Badge variant="secondary">
-                {tag}
+            <li key={tag} className="max-w-full min-w-0">
+              {/* A long tag is cut short in its row, so its remove button stays on screen. */}
+              <Badge variant="secondary" className="max-w-full">
+                <span className="truncate" title={tag}>
+                  {tag}
+                </span>
                 <Button
                   variant="ghost"
                   size="icon-xs"
-                  className="size-4"
+                  className="size-4 shrink-0"
                   aria-label={__('Remove :item', { item: tag })}
                   disabled={disabled}
                   onClick={() => {
