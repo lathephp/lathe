@@ -73,7 +73,9 @@ class ActionDispatcher
             throw ValidationException::withMessages(['selection' => Lathe::__('This action accepts at most :max rows.', ['max' => number_format($max)])]);
         }
 
-        $fields = $this->validator->validate($request, $action);
+        // A run on one record checks the form against that record, as its form was built from it.
+        $record = $selection->isAll() || count(array_unique($selection->ids)) !== 1 ? null : $resolver->lazy(1)->first();
+        $fields = $this->validator->validate($request, $action, record: $record);
 
         if ($this->shouldQueue($action, $resolver, $max)) {
             // The worker checks every row; the first chunk answers 403 here when none of it may run.

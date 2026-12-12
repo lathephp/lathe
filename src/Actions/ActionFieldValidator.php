@@ -4,6 +4,7 @@ namespace Lathe\Actions;
 
 use Closure;
 use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Validator as ValidatorFactory;
 use Lathe\Field\Field;
@@ -26,9 +27,12 @@ class ActionFieldValidator
      * 422 per field key on failure. With $only, just those fields are checked and
      * afterValidation() is left for the run, as a step's check does.
      *
+     * A run on one record gives it, so a field whose options or row cap come from the record
+     * checks the values against that record's own.
+     *
      * @param  list<string>|null  $only
      */
-    public function validate(LatheRequest $request, Action $action, ?array $only = null): ActionFields
+    public function validate(LatheRequest $request, Action $action, ?array $only = null, ?Model $record = null): ActionFields
     {
         $data = $request->all()['fields'] ?? [];
         $data = is_array($data) ? $data : [];
@@ -44,7 +48,7 @@ class ActionFieldValidator
                 continue;
             }
 
-            $rules = [...$rules, ...$field->getRules(FieldContext::Create, $request)];
+            $rules = [...$rules, ...$field->getRules(FieldContext::Create, $request, $record)];
             $messages = [...$messages, ...$field->getMessages()];
             $attributes = [...$attributes, ...$field->getValidationAttributes()];
             $keys[] = $field->attribute();

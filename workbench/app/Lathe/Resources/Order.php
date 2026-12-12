@@ -27,6 +27,7 @@ use Workbench\App\Lathe\Actions\HoldOrder;
 use Workbench\App\Lathe\Actions\MarkPaid;
 use Workbench\App\Lathe\Actions\MarkShipped;
 use Workbench\App\Lathe\Actions\Refund;
+use Workbench\App\Lathe\Actions\RefundItems;
 use Workbench\App\Lathe\Actions\Reship;
 use Workbench\App\Lathe\Actions\ShipWithTracking;
 use Workbench\App\Lathe\Filters\CustomerProfile;
@@ -197,6 +198,7 @@ class Order extends Resource
             new CancelOrder,
             new HoldOrder,
             new Reship,
+            new RefundItems,
         ];
     }
 

@@ -24,6 +24,8 @@ class RepeaterField extends Field
     /** @var 'fields'|'simple'|'repeatables' */
     protected string $mode = 'fields';
 
+    protected ?Closure $maxCallback = null;
+
     /** @var list<Field> */
     protected array $subFields = [];
 
@@ -181,10 +183,21 @@ class RepeaterField extends Field
     }
 
     /**
-     * The most rows; a submission with more is refused before any rule runs.
+     * The most rows; a submission with more is refused before any rule runs. A Closure gets the
+     * record the form is for, as an action form run on one record.
+     *
+     * @param  int|Closure  $rows  a Closure gets the record as `$record` and returns the cap
      */
-    public function max(int $rows): static
+    public function max(int|Closure $rows): static
     {
+        if ($rows instanceof Closure) {
+            $this->maxCallback = $rows;
+
+            return $this->option('max', null);
+        }
+
+        $this->maxCallback = null;
+
         return $this->option('max', $rows);
     }
 
@@ -602,13 +615,14 @@ class RepeaterField extends Field
     {
         $input = $request?->input($path);
         $rows = is_array($input) ? $input : [];
-        $cap = $this->maxRows();
+        $cap = $this->maxRows($model);
 
         if (count($rows) > $cap) {
             return [$path => ['array', "max:{$cap}"]];
         }
 
-        $rules = [$path => parent::getRules($context, $request, $model)[$this->attribute]];
+        // A cap from the record is no implied rule, which has no record, so it is added here.
+        $rules = [$path => [...parent::getRules($context, $request, $model)[$this->attribute], ...($this->maxCallback !== null ? ["max:{$cap}"] : [])]];
 
         if ($this->mode === 'simple') {
             $field = $this->subFields[0];
@@ -669,9 +683,9 @@ class RepeaterField extends Field
         return $rules;
     }
 
-    protected function maxRows(): int
+    protected function maxRows(?Model $model = null): int
     {
-        $max = $this->options['max'];
+        $max = $this->maxCallback !== null && $model !== null ? $this->evaluate($this->maxCallback, ['record' => $model]) : $this->options['max'];
 
         return is_int($max) ? $max : app(ConfigStore::class)->integer('limits.repeater_rows');
     }
@@ -726,6 +740,7 @@ class RepeaterField extends Field
 
         return [
             ...parent::schema($context, $request, $model),
+            ...($this->maxCallback !== null && $model !== null ? ['max' => $this->maxRows($model)] : []),
             'fields' => array_map($field, $this->subFields),
             'blocks' => array_map(fn (Repeatable $block) => $block->toPayload($field), $this->blocks),
         ];

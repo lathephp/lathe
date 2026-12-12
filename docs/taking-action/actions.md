@@ -168,6 +168,18 @@ $this->formDefaults(fn (Order $order, LatheRequest $request) => [
 
 On several records the closure is not called, so two ticked orders never get one order's values. A grouped lens's row names a group, not a record, so the closure is not called there either. Lathe reads the record through the detail query, and only for a user who may view it.
 
+### Choices from the record
+
+On exactly one record, the form's fields are built from that record too. An `options()` closure that takes `$record` gets it, and so does a repeater's `max()` closure. The run checks the submitted values against that record's own options and cap, so an item of another order answers 422:
+
+```php
+Field::multiSelect('Items')->options(fn (Order $record) => $record->items()->with('product')->get()
+    ->mapWithKeys(fn (OrderItem $item) => [$item->id => "{$item->product->name} ×{$item->quantity}"])->all()),
+Field::repeater('Notes')->simple(Field::text('Note'))->max(fn (Order $record) => $record->items()->count()),
+```
+
+On several records there is no one record, so such a closure gets a new, unsaved model, as on a create form.
+
 ### A date bound that follows another field
 
 A date field's `min()` and `max()` take a Closure over the form's values. Name the field it reads with `dependsOn()`, which needs no callback here:

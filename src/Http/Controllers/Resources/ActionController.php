@@ -58,6 +58,7 @@ class ActionController
         $resourceId = $request->query('resourceId');
         $title = null;
         $defaults = [];
+        $record = null;
 
         // A run on one record names it and fills the form from it, read through the detail query
         // and only for a user who may view it.
@@ -67,6 +68,7 @@ class ActionController
             if ($authorization->allows($request->user(), $class, 'view', $model)) {
                 $title = $class::make($model)->title();
                 $defaults = $found->resolveFormDefaults($model, $request);
+                $record = $model;
             }
         }
 
@@ -83,11 +85,12 @@ class ActionController
 
         return new JsonResponse([
             // What a field derives from the values, such as a date's Closure bound, opens worked out for them.
-            'fields' => array_values($fields->map(function (Field $field) use ($request, $values) {
+            // A form for one record builds its fields from it: options and a row cap may come from the record.
+            'fields' => array_values($fields->map(function (Field $field) use ($request, $values, $record) {
                 $patch = new FieldPatch($field);
                 $field->patchDependent($patch, $values);
 
-                return [...$field->schema(FieldContext::Create, $request), ...$patch->jsonSerialize(), 'value' => $values[$field->attribute()]];
+                return [...$field->schema(FieldContext::Create, $request, $record), ...$patch->jsonSerialize(), 'value' => $values[$field->attribute()]];
             })->all()),
             ...($steps === [] ? [] : ['steps' => $steps]),
             'confirmText' => is_numeric($count) ? $found->confirmTextFor((int) $count, $title) : $metadata['confirmText'],
