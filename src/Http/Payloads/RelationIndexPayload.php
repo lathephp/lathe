@@ -51,7 +51,9 @@ class RelationIndexPayload
         $rowKey = $class::rowKey();
         $columns = array_values(array_filter(
             $this->index->columns($resource),
-            fn (Field $column) => ! ($column instanceof RelationField && $column->pointsBackAt($parent, $field->attribute())) && ! $this->readsParent($column, $class, $parent),
+            fn (Field $column) => ! $column->isHiddenByDefault()
+                && ! ($column instanceof RelationField && $column->pointsBackAt($parent, $field->attribute()))
+                && ! $this->readsParent($column, $class, $parent),
         ));
         $pivotFields = array_values((new FieldCollection($query->pivotFields()))->forContext(FieldContext::Index, $this->request)->authorized($this->request)->all());
 

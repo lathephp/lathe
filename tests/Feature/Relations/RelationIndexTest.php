@@ -314,3 +314,11 @@ it('leaves out of a customer\'s Orders panel the columns that read the customer 
     expect(collect($json['columns'])->pluck('key')->all())->not->toContain('customer')->not->toContain('customer.email')
         ->and(array_keys($json['rows'][0]['cells']))->not->toContain('customer.email');
 });
+
+it('leaves out of a relation panel the columns hidden by default, which it has no picker to show', function () {
+    $customer = Order::query()->findOrFail(12)->customer_id;
+
+    $json = $this->getJson("/lathe/api/resources/customers/{$customer}/orders")->assertOk()->json();
+
+    expect(collect($json['columns'])->pluck('key')->all())->not->toContain('created_at')->toContain('placed_at');
+});
