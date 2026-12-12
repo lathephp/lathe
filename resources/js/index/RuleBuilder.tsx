@@ -67,12 +67,13 @@ function parse(value: FilterValue | undefined): { join: 'and' | 'or'; items: Ite
   }
 }
 
-/** Whether a value is one the server takes: a number in whole units, or to the cent with a currency. */
+/** Whether a value is one the server takes: text up to 255 characters, a number in whole units, or to the cent with a currency. */
 function takes(constraint: RuleConstraint | undefined, value: string): boolean {
   const trimmed = value.trim();
 
+  // The server takes a value of at most 255 characters.
   if (constraint?.type !== 'number') {
-    return trimmed !== '';
+    return trimmed !== '' && trimmed.length <= 255;
   }
 
   return (constraint.currency === null ? /^-?\d+$/ : /^-?\d+(\.\d{1,2})?$/).test(trimmed);

@@ -295,7 +295,23 @@ describe('a rule filter number value', () => {
     await setRule(lastRow(form), 'Price', 'greater than', '19.999');
     expect(apply).toHaveProperty('disabled', true);
 
+    await setRule(lastRow(form), 'Price', 'greater than', '1e3');
+    expect(apply).toHaveProperty('disabled', true);
+
     await setRule(lastRow(form), 'Price', 'greater than', ' 19.99 ');
+    expect(apply).toHaveProperty('disabled', false);
+  });
+
+  it('keeps Apply disabled for a text longer than the server takes', async () => {
+    renderPage('Resources/Index', products(), { url: '/lathe/resources/products' });
+    await openList();
+    const form = await pickRules();
+    const apply = within(form).getByRole('button', { name: 'Apply' });
+
+    await setRule(lastRow(form), 'Name', 'contains', 'a'.repeat(256));
+    expect(apply).toHaveProperty('disabled', true);
+
+    await setRule(lastRow(form), 'Name', 'contains', 'a'.repeat(255));
     expect(apply).toHaveProperty('disabled', false);
   });
 });
