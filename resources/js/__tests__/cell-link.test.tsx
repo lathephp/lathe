@@ -1,5 +1,6 @@
-import { render, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { router } from '@inertiajs/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TableCell } from '../table/cells';
 import { indexTable, renderPage } from './support';
 
@@ -31,6 +32,10 @@ function ordersCells(): HTMLElement[] {
 }
 
 describe('cell links', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("links each customer's Orders count in the same tab", () => {
     renderCustomers();
 
@@ -38,6 +43,30 @@ describe('cell links', () => {
 
     expect(links.map((link) => link.getAttribute('href'))).toEqual(['/lathe/resources/orders?filter[customer]=2', '/lathe/resources/orders?filter[customer]=1']);
     expect(links.every((link) => !link.hasAttribute('target'))).toBe(true);
+  });
+
+  it('visits a panel path through Inertia', () => {
+    const visit = vi.spyOn(router, 'visit').mockImplementation(() => undefined);
+    renderCustomers();
+
+    fireEvent.click(within(ordersCells()[0] as HTMLElement).getByRole('link'));
+
+    expect(visit).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves a URL outside the panel to the browser', () => {
+    const visit = vi.spyOn(router, 'visit').mockImplementation(() => undefined);
+    renderCustomers((rows) => {
+      const first = rows[0] as Cells;
+      first.orders = { ...(first.orders as Cells[string]), url: 'https://example.com/x' };
+    });
+
+    const link = within(ordersCells()[0] as HTMLElement).getByRole('link');
+    fireEvent.click(link);
+
+    expect(link.getAttribute('href')).toBe('https://example.com/x');
+    expect(link.hasAttribute('target')).toBe(false);
+    expect(visit).not.toHaveBeenCalled();
   });
 
   it('opens a new tab with no opener when the cell asks', () => {

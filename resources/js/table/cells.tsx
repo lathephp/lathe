@@ -1,8 +1,9 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { Suspense, type ReactNode } from 'react';
 import { IndexField } from '../fields/registry';
 import type { Cell, FieldSchema } from '../fields/types';
 import { lazyNamed } from '../lib/lazy';
+import type { SharedProps } from '../types';
 
 export type { Cell } from '../fields/types';
 
@@ -11,16 +12,31 @@ const CellTip = lazyNamed(() => import('./CellTip').then((module) => module.Cell
 
 const linkClass = 'text-primary hover:underline';
 
-/** A cell's link from the field's linkTo(): a visit in the same tab, or a new tab with no opener. */
+/**
+ * A cell's link from the field's linkTo(): a new tab with no opener, an Inertia visit for a
+ * path under the panel, or a plain link for any other URL, which Inertia's XHR cannot load.
+ */
 function CellLink({ url, newTab, children }: { url: string; newTab: boolean; children: ReactNode }) {
-  return newTab ? (
-    <a href={url} target="_blank" rel="noopener noreferrer" className={linkClass}>
-      {children}
-    </a>
-  ) : (
+  const { basePath } = usePage<SharedProps>().props;
+
+  if (newTab) {
+    return (
+      <a href={url} target="_blank" rel="noopener noreferrer" className={linkClass}>
+        {children}
+      </a>
+    );
+  }
+
+  const inPanel = url === basePath || url.startsWith(`${basePath}/`);
+
+  return inPanel ? (
     <Link href={url} className={linkClass}>
       {children}
     </Link>
+  ) : (
+    <a href={url} className={linkClass}>
+      {children}
+    </a>
   );
 }
 
