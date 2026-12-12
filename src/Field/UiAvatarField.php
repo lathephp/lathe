@@ -79,8 +79,15 @@ class UiAvatarField extends Field implements Cover
         return $this;
     }
 
-    public function bold(bool $bold = true): static
+    /**
+     * Draw the initials bold. A Closure sets the list cell's weight per record, as on any field.
+     */
+    public function bold(bool|Closure $bold = true): static
     {
+        if ($bold instanceof Closure) {
+            return parent::bold($bold);
+        }
+
         $this->mutate();
         $this->bold = $bold;
 

@@ -20,7 +20,7 @@ it('matches the committed index snapshot the JS tests read', function () {
 
     $ada = Customer::forceCreate(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'country' => 'GB']);
     $grace = Customer::forceCreate(['name' => 'Grace Hopper', 'email' => 'grace@example.com', 'country' => 'US']);
-    Order::forceCreate(['customer_id' => $ada->id, 'number' => 'ORD-00000001', 'status' => 'pending', 'total_cents' => 1250, 'placed_at' => '2026-01-10 14:00:00']);
+    Order::forceCreate(['customer_id' => $ada->id, 'number' => 'ORD-00000001', 'status' => 'pending', 'total_cents' => 125000, 'placed_at' => '2026-01-10 14:00:00']);
     Order::forceCreate(['customer_id' => $grace->id, 'number' => 'ORD-00000002', 'status' => 'shipped', 'total_cents' => 49900, 'placed_at' => '2026-01-12 08:15:00']);
     Post::forceCreate(['title' => 'Hello world', 'status' => 'draft', 'body' => '<p>Hello</p>']);
     Post::forceCreate(['title' => 'Release notes', 'status' => 'published', 'body' => '<p>Notes</p>']);

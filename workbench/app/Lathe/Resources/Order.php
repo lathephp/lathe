@@ -114,7 +114,8 @@ class Order extends Resource
             // Saves to the order's customer, under the customer's policy and rules.
             Field::text('Customer email', 'customer.email')->rules('email', 'max:255', 'unique:customers,email,{{resourceId}}')->limit(24)->inline()->refreshesTable(),
             $this->status(),
-            $this->total()->summarize(Summary::sum()->label('Revenue')->format(fn (int|float|string $cents) => (string) $this->total()->formatMoney((float) $cents / 100)))
+            // An order of $1,000.00 or more stands out in the list.
+            $this->total()->cellTone(fn (OrderModel $order) => $order->total_cents >= 100000 ? 'success' : null)->bold(fn (OrderModel $order) => $order->total_cents >= 100000)->summarize(Summary::sum()->label('Revenue')->format(fn (int|float|string $cents) => (string) $this->total()->formatMoney((float) $cents / 100)))
                 // The list counts the items in its rows query (withCount() above); a saved row counts its own.
                 ->tooltip(fn (OrderModel $order) => trans_choice(':count item|:count items', $count = (int) ($order->items_count ?? $order->items()->count()), ['count' => $count])),
             // Grouped by Placed, the group header names the day, so each row shows only its time.

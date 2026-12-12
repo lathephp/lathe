@@ -494,9 +494,11 @@
                         ]
                     },
                     "total_cents": {
-                        "value": "12.50",
-                        "display": "$12.50",
-                        "tooltip": "0 items"
+                        "value": "1250.00",
+                        "display": "$1,250.00",
+                        "tooltip": "0 items",
+                        "tone": "success",
+                        "bold": true
                     },
                     "placed_at": {
                         "value": "2026-01-10T14:00:00Z",
@@ -1968,8 +1970,8 @@
                         "display": "1"
                     },
                     "spent_cents": {
-                        "value": "12.50",
-                        "display": "$12.50"
+                        "value": "1250.00",
+                        "display": "$1,250.00"
                     }
                 },
                 "abilities": {},

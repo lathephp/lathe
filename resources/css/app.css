@@ -960,6 +960,41 @@
     @apply text-muted-foreground!;
   }
 
+  /* A cell's tone from the field's cellTone() hands its colour over in --lathe-cell-tone, which
+     the cell's own rule reads, so no style's base-layer rule can cover it. */
+  [data-lathe-table] td[data-lathe-cell-tone="success"] {
+    --lathe-cell-tone: var(--success);
+  }
+
+  [data-lathe-table] td[data-lathe-cell-tone="info"] {
+    --lathe-cell-tone: var(--info);
+  }
+
+  [data-lathe-table] td[data-lathe-cell-tone="warning"] {
+    --lathe-cell-tone: var(--warning);
+  }
+
+  [data-lathe-table] td[data-lathe-cell-tone="danger"] {
+    --lathe-cell-tone: var(--destructive);
+  }
+
+  [data-lathe-table] td[data-lathe-cell-tone="neutral"] {
+    --lathe-cell-tone: var(--muted-foreground);
+  }
+
+  [data-lathe-table] td[data-lathe-cell-tone] {
+    @apply text-[var(--lathe-cell-tone)];
+  }
+
+  /* A muted row greys a toned cell with the rest of its text. */
+  [data-lathe-table] .cn-row-tone-muted td[data-lathe-cell-tone] {
+    @apply text-muted-foreground;
+  }
+
+  [data-lathe-table] td[data-lathe-cell-bold] {
+    @apply font-semibold;
+  }
+
   [data-lathe-table] input[type="checkbox"] {
     @apply accent-primary;
   }

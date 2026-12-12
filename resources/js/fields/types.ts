@@ -48,6 +48,10 @@ export interface Cell {
   tooltip?: string;
   /** The field's limit(), sent only with a text past it, which a list table cell cuts there. */
   limit?: number;
+  /** The field's cellTone() for this record: success, info, warning, danger or neutral. */
+  tone?: string;
+  /** Sent as true when the field's bold() holds for this record. */
+  bold?: true;
   /** The stale token of the record this cell writes to, when that is not the row's (a dotted field). */
   updatedAt?: string;
   /** The server marks a cell it will not let this list edit. */

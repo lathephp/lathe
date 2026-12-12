@@ -1614,11 +1614,14 @@ Lathe\Field\Field::?int $limit  [protected]
 Lathe\Field\Field::?string $inlineRecordAttribute  [protected]
 Lathe\Field\Field::?string $sortUriKey  [protected]
 Lathe\Field\Field::?string $validationAttribute  [protected]
+Lathe\Field\Field::CELL_TONES
 Lathe\Field\Field::Closure|array $nullValues  [protected]
+Lathe\Field\Field::Closure|bool $cellBold  [protected]
 Lathe\Field\Field::Closure|bool $immutable  [protected]
 Lathe\Field\Field::Closure|bool $readonly  [protected]
 Lathe\Field\Field::Closure|bool $required  [protected]
 Lathe\Field\Field::Closure|bool|null $previewHide  [protected]
+Lathe\Field\Field::Closure|string|null $cellTone  [protected]
 Lathe\Field\Field::Closure|string|null $inlineToast  [protected]
 Lathe\Field\Field::Closure|string|null $tooltip  [protected]
 Lathe\Field\Field::Lathe\Field\FieldLifecycle $lifecycle  [protected]
@@ -1637,6 +1640,7 @@ Lathe\Field\Field::array $visibility  [protected]
 Lathe\Field\Field::attribute(): string
 Lathe\Field\Field::authorizedToSee(Lathe\Http\Requests\LatheRequest $request): bool
 Lathe\Field\Field::autocomplete(array|string|bool $tokens): static
+Lathe\Field\Field::bold(Closure|bool $bold = true): static
 Lathe\Field\Field::bool $filterable  [protected]
 Lathe\Field\Field::bool $frozen  [protected]
 Lathe\Field\Field::bool $hiddenByDefault  [protected]
@@ -1647,6 +1651,7 @@ Lathe\Field\Field::borderless(bool $borderless = true): static
 Lathe\Field\Field::canSee(Closure $callback): static
 Lathe\Field\Field::canSeeWhen(string $ability, mixed $arguments = array ( )): static
 Lathe\Field\Field::cell(Illuminate\Database\Eloquent\Model $model): array
+Lathe\Field\Field::cellTone(Closure|string $tone): static
 Lathe\Field\Field::columnSpan(?int $span): static
 Lathe\Field\Field::compact(bool $compact = true): static
 Lathe\Field\Field::component(string $component): static
@@ -2369,7 +2374,7 @@ Lathe\Field\UiAvatarField::?string $source  [protected]
 Lathe\Field\UiAvatarField::__construct(string $label, Closure|string|null $attribute = NULL, ?Closure $resolver = NULL)
 Lathe\Field\UiAvatarField::avatarColor(string $hex): static
 Lathe\Field\UiAvatarField::backgroundColor(string $hex): static
-Lathe\Field\UiAvatarField::bold(bool $bold = true): static
+Lathe\Field\UiAvatarField::bold(Closure|bool $bold = true): static
 Lathe\Field\UiAvatarField::bool $bold  [protected]
 Lathe\Field\UiAvatarField::float $fontSize  [protected]
 Lathe\Field\UiAvatarField::fontSize(float $size): static

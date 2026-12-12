@@ -5,6 +5,7 @@ namespace Lathe\Field;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Support\Traits\Conditionable;
 use Illuminate\Support\Traits\Macroable;
@@ -38,6 +39,9 @@ class Field implements JsonSerializable
     use Concerns\UploadFactories;
     use Conditionable, Macroable, Tappable;
 
+    /** The tones a list cell's text can take, the names a row tone and a badge use. */
+    public const array CELL_TONES = ['success', 'info', 'warning', 'danger', 'neutral'];
+
     protected string $component = 'text';
 
     protected string $attribute;
@@ -62,6 +66,12 @@ class Field implements JsonSerializable
 
     /** Whether the column starts unticked in the column picker. */
     protected bool $hiddenByDefault = false;
+
+    /** The tone of a list cell's text, or a Closure that gives it from the record. */
+    protected string|Closure|null $cellTone = null;
+
+    /** Whether a list cell's text is bold, or a Closure that says so from the record. */
+    protected bool|Closure $cellBold = false;
 
     protected string|Closure|null $tooltip = null;
 
@@ -400,6 +410,29 @@ class Field implements JsonSerializable
     }
 
     /**
+     * The tone of a list cell's text: success, info, warning, danger or neutral. A Closure gets
+     * the record and may return null for no tone.
+     */
+    public function cellTone(string|Closure $tone): static
+    {
+        $this->mutate();
+        $this->cellTone = $tone;
+
+        return $this;
+    }
+
+    /**
+     * Draw a list cell's text bold. A Closure gets the record.
+     */
+    public function bold(bool|Closure $bold = true): static
+    {
+        $this->mutate();
+        $this->cellBold = $bold;
+
+        return $this;
+    }
+
+    /**
      * Cuts a list table cell's text after this many characters with "…"; the tooltip shows it whole.
      * The record's page and its forms show the whole text.
      */
@@ -411,9 +444,9 @@ class Field implements JsonSerializable
     }
 
     /**
-     * The cell of one record on a list: cell(), with the limit it is cut at and its tooltip.
+     * The cell of one record on a list: cell(), with the limit it is cut at, its tooltip, tone and weight.
      *
-     * @return array{value: mixed, display: string, limit?: int, tooltip?: string}
+     * @return array{value: mixed, display: string, limit?: int, tooltip?: string, tone?: string, bold?: true}
      */
     public function indexCell(Model $model): array
     {
@@ -428,8 +461,38 @@ class Field implements JsonSerializable
 
         // An empty text, false or null gives no tooltip, so the cell draws no empty bubble.
         $tooltip = is_scalar($tooltip) || $tooltip instanceof \Stringable ? (string) $tooltip : '';
+        $tone = $this->toneOf($model);
+        $bold = $this->cellBold instanceof Closure ? $this->evaluate($this->cellBold, ['record' => $model, 'value' => $cell['value']], [$model]) : $this->cellBold;
 
-        return $tooltip === '' ? $cell : [...$cell, 'tooltip' => $tooltip];
+        return [
+            ...$cell,
+            ...($tooltip === '' ? [] : ['tooltip' => $tooltip]),
+            ...($tone === null ? [] : ['tone' => $tone]),
+            ...($bold === true ? ['bold' => true] : []),
+        ];
+    }
+
+    /**
+     * The record's cell tone, or null for none. A tone no style draws throws in debug; otherwise
+     * the cell draws with no tone and the tone is logged.
+     */
+    private function toneOf(Model $model): ?string
+    {
+        $tone = $this->cellTone instanceof Closure ? $this->evaluate($this->cellTone, ['record' => $model], [$model]) : $this->cellTone;
+
+        if ($tone === null || in_array($tone, self::CELL_TONES, true)) {
+            return $tone;
+        }
+
+        $message = sprintf('The field [%s] cellTone() gave %s; a cell tone is one of %s.', $this->attribute, json_encode($tone), implode(', ', self::CELL_TONES));
+
+        if (config('app.debug') === true) {
+            throw new LogicException($message);
+        }
+
+        Log::warning($message);
+
+        return null;
     }
 
     /**

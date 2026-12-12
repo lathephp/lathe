@@ -186,6 +186,16 @@ Load what the closure reads with the rows, so the list does not run a query per 
 Field::text('Name')->limit(20); // "Mechanical keyboard …"
 ```
 
+`cellTone()` colours a list table cell's text with one of the tones every style draws: `success`, `info`, `warning`, `danger` or `neutral`. `bold()` draws the text in weight 600. Each takes a fixed value or a closure that gets the record; a tone closure returns null for no tone. A row muted by `rowTone()` still greys a toned cell. A tone no style draws throws while `app.debug` is on, and is logged and dropped otherwise:
+
+```php
+Field::currency('Total', 'total_cents')
+    ->cellTone(fn (Order $order) => $order->total_cents >= 100000 ? 'success' : null)
+    ->bold(fn (Order $order) => $order->total_cents >= 100000);
+```
+
+On a UI-Avatar field, `bold()` with a boolean still draws the initials bold.
+
 ## Inline editing on the index
 
 `inline()` turns a cell into an input, so a user changes a value without opening the form.

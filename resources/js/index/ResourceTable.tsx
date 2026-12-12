@@ -536,6 +536,9 @@ export function ResourceTable({ resource, table, state, loading, selection, sort
                               // The name tells a screen reader the cell edits: "Status: Draft. Change status".
                               role={inline ? 'gridcell' : undefined}
                               aria-label={inline && cell !== undefined ? inlineName(column, cell, __) : undefined}
+                              // A tone and a weight paint through app.css's cell rules.
+                              data-lathe-cell-tone={cell?.tone}
+                              data-lathe-cell-bold={cell?.bold === true ? '' : undefined}
                               // The title cell is the row's link: a click on it, not on a control inside, runs the click action.
                               data-open={url === undefined ? undefined : ''}
                               onClick={
