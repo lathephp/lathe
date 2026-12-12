@@ -14,7 +14,8 @@
 # fixtures lists the tests a workbench Resource change can turn red although the change touches
 # none of them: the index snapshot, which LATHE_WRITE_FIXTURES=1 writes again, and every Vitest
 # that builds its rows from that snapshot through indexTable(), itself or through a helper.
-# fixtures also lists the API snapshot and the regression tests when a file under src/ differs:
+# fixtures also lists the menu tests for a Resource change, the upgrade guide test when lang/en.json
+# differs, and the API snapshot and the regression tests when a file under src/ differs:
 # a new public method leaves api/php.txt stale, and a new payload key turns a shape test red.
 # These containers are Lathe's. Never reuse another project's database container.
 set -uo pipefail
@@ -212,7 +213,7 @@ case ${1:-} in
         cd "$(dirname "$0")/.." || exit 1
         differs() { [[ -n $({ git diff --name-only origin/main -- "$1"; git ls-files --others --exclude-standard -- "$1"; }) ]]; }
         resources=workbench/app/Lathe/Resources
-        if ! differs src && ! differs "$resources"; then
+        if ! differs src && ! differs "$resources" && ! differs lang/en.json; then
             echo "no workbench Resource or file under src/ differs from origin/main"
             exit 0
         fi
@@ -220,9 +221,16 @@ case ${1:-} in
             echo tests/Feature/Quality/ApiCheckTest.php
             echo tests/Feature/Regression
         fi
+        # A new string must be named in the CHANGELOG's strings line, which the upgrade guide reads.
+        if differs lang/en.json; then
+            echo tests/Feature/Docs/UpgradeGuideTest.php
+        fi
         if ! differs "$resources"; then
             exit 0
         fi
+        # The menus draw each Resource's index skeleton, tabs and all.
+        echo tests/Feature/Shell/NavigationTest.php
+        echo tests/Feature/Menu/MenuTest.php
         echo tests/Feature/Resources/IndexPayloadSnapshotTest.php
         js=resources/js/__tests__
         patterns=('indexTable\(')

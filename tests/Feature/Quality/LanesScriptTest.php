@@ -170,10 +170,39 @@ it('lists the fixture-backed tests when a workbench Resource differs from origin
         ->and($elsewhere->output())->toContain('no workbench Resource or file under src/ differs from origin/main')
         ->and($resource->exitCode())->toBe(0, $resource->errorOutput())
         ->and(explode("\n", trim($resource->output())))->toBe([
+            'tests/Feature/Shell/NavigationTest.php',
+            'tests/Feature/Menu/MenuTest.php',
             'tests/Feature/Resources/IndexPayloadSnapshotTest.php',
             'resources/js/__tests__/cells.test.tsx',
             'resources/js/__tests__/edit.test.tsx',
         ]);
+
+    File::deleteDirectory($repo);
+});
+
+it('lists the menu tests for a workbench Resource and the upgrade guide test for lang/en.json', function () {
+    $repo = lanesRepo();
+    File::ensureDirectoryExists("{$repo}/workbench/app/Lathe/Resources");
+    File::ensureDirectoryExists("{$repo}/lang");
+    File::put("{$repo}/workbench/app/Lathe/Resources/Products.php", "<?php\n");
+    File::put("{$repo}/lang/en.json", "{}\n");
+    Process::path($repo)->run('git add -A && git commit -qm "Add the sources" && git update-ref refs/remotes/origin/main HEAD')->throw();
+    $run = fn () => Process::path($repo)->run(['bash', 'scripts/lanes.sh', 'fixtures']);
+
+    File::put("{$repo}/lang/en.json", "{\"Spent\": \"Spent\"}\n");
+    $strings = $run();
+    Process::path($repo)->run('git checkout -q -- lang/en.json')->throw();
+    File::put("{$repo}/workbench/app/Lathe/Resources/Products.php", "<?php // changed\n");
+    $resource = $run();
+
+    expect($strings->exitCode())->toBe(0, $strings->errorOutput())
+        ->and(explode("\n", trim($strings->output())))->toBe(['tests/Feature/Docs/UpgradeGuideTest.php'])
+        ->and($resource->exitCode())->toBe(0, $resource->errorOutput())
+        ->and(explode("\n", trim($resource->output())))->toContain(
+            'tests/Feature/Shell/NavigationTest.php',
+            'tests/Feature/Menu/MenuTest.php',
+        )
+        ->and($resource->output())->not->toContain('UpgradeGuideTest');
 
     File::deleteDirectory($repo);
 });
