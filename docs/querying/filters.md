@@ -271,9 +271,9 @@ The URL holds the rules as one JSON string, as `filter[rules]={"join":"or","rule
 
 The chip reads the rules, as "Rules: Name contains lamp or (Price > $50.00 and Category is Office)". Override `indicate()` to word it yourself.
 
-The definition carries `component: 'rule-filter'`, `constraints` (each with `key`, `label`, `type`, `operators`, `options` and `currency`) and `maxRules`. Choosing the filter in the filter bar opens a rule builder with Apply, whose code loads as a chunk of its own, and typed text cannot set it. Products gains Rules over Name, SKU, Price, Released and Category.
+The definition carries `component: 'rule-filter'`, `constraints` (each with `key`, `label`, `type`, `operators`, `options` and `currency`) and `maxRules`. Choosing the filter in the filter bar opens a rule builder with Apply, whose code loads as a chunk of its own, and typed text cannot set it.
 
-Rules on to-many relations, and typing rules into the filter bar, are not part of this round.
+A rule cannot name a to-many relation's column, and rules cannot be typed into the filter bar: the builder is the only way in.
 
 ## Chip text
 
