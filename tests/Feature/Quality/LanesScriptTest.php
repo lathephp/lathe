@@ -166,13 +166,42 @@ it('lists the fixture-backed tests when a workbench Resource differs from origin
     $resource = $run();
 
     expect($quiet->exitCode())->toBe(0, $quiet->errorOutput())
-        ->and($quiet->output())->toContain('no workbench Resource differs from origin/main')
-        ->and($elsewhere->output())->toContain('no workbench Resource differs from origin/main')
+        ->and($quiet->output())->toContain('no workbench Resource or file under src/ differs from origin/main')
+        ->and($elsewhere->output())->toContain('no workbench Resource or file under src/ differs from origin/main')
         ->and($resource->exitCode())->toBe(0, $resource->errorOutput())
         ->and(explode("\n", trim($resource->output())))->toBe([
             'tests/Feature/Resources/IndexPayloadSnapshotTest.php',
             'resources/js/__tests__/cells.test.tsx',
             'resources/js/__tests__/edit.test.tsx',
+        ]);
+
+    File::deleteDirectory($repo);
+});
+
+it('lists the API snapshot and the regression tests when a file under src/ differs from origin/main', function () {
+    $repo = lanesRepo();
+    File::ensureDirectoryExists("{$repo}/src/Filters");
+    File::put("{$repo}/src/Filters/Filter.php", "<?php\n");
+    Process::path($repo)->run('git add -A && git commit -qm "Add the source" && git update-ref refs/remotes/origin/main HEAD')->throw();
+    $run = fn () => Process::path($repo)->run(['bash', 'scripts/lanes.sh', 'fixtures']);
+
+    $quiet = $run();
+    File::put("{$repo}/src/Filters/Filter.php", "<?php // changed\n");
+    $changed = $run();
+    File::put("{$repo}/src/Filters/RuleFilter.php", "<?php\n");
+    Process::path($repo)->run('git checkout -q -- src/Filters/Filter.php')->throw();
+    $untracked = $run();
+
+    expect($quiet->exitCode())->toBe(0, $quiet->errorOutput())
+        ->and($quiet->output())->toContain('no workbench Resource or file under src/ differs from origin/main')
+        ->and($changed->exitCode())->toBe(0, $changed->errorOutput())
+        ->and(explode("\n", trim($changed->output())))->toBe([
+            'tests/Feature/Quality/ApiCheckTest.php',
+            'tests/Feature/Regression',
+        ])
+        ->and(explode("\n", trim($untracked->output())))->toBe([
+            'tests/Feature/Quality/ApiCheckTest.php',
+            'tests/Feature/Regression',
         ]);
 
     File::deleteDirectory($repo);

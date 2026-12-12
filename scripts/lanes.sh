@@ -14,6 +14,8 @@
 # fixtures lists the tests a workbench Resource change can turn red although the change touches
 # none of them: the index snapshot, which LATHE_WRITE_FIXTURES=1 writes again, and every Vitest
 # that builds its rows from that snapshot through indexTable(), itself or through a helper.
+# fixtures also lists the API snapshot and the regression tests when a file under src/ differs:
+# a new public method leaves api/php.txt stale, and a new payload key turns a shape test red.
 # These containers are Lathe's. Never reuse another project's database container.
 set -uo pipefail
 
@@ -208,9 +210,17 @@ case ${1:-} in
         ;;
     fixtures)
         cd "$(dirname "$0")/.." || exit 1
+        differs() { [[ -n $({ git diff --name-only origin/main -- "$1"; git ls-files --others --exclude-standard -- "$1"; }) ]]; }
         resources=workbench/app/Lathe/Resources
-        if [[ -z $({ git diff --name-only origin/main -- "$resources"; git ls-files --others --exclude-standard -- "$resources"; }) ]]; then
-            echo "no workbench Resource differs from origin/main"
+        if ! differs src && ! differs "$resources"; then
+            echo "no workbench Resource or file under src/ differs from origin/main"
+            exit 0
+        fi
+        if differs src; then
+            echo tests/Feature/Quality/ApiCheckTest.php
+            echo tests/Feature/Regression
+        fi
+        if ! differs "$resources"; then
             exit 0
         fi
         echo tests/Feature/Resources/IndexPayloadSnapshotTest.php
