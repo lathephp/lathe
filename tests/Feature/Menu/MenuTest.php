@@ -273,7 +273,7 @@ it('tells the skeleton whether a resource index draws tabs and an action bar', f
     expect($make()->jsonSerialize()['skeleton'] ?? null)->toBe($skeleton);
 })->with([
     'tabs and actions' => [fn () => MenuItem::resource('orders'), ['tabs' => true, 'actions' => true]],
-    'actions only' => [fn () => MenuItem::resource('products'), ['tabs' => false, 'actions' => true]],
+    'actions only' => [fn () => MenuItem::resource('tags'), ['tabs' => false, 'actions' => true]],
     'neither' => [fn () => MenuItem::resource('order-items'), ['tabs' => false, 'actions' => false]],
     'a resource that is not registered' => [fn () => MenuItem::resource('nothing-here'), null],
     'dashboard' => [fn () => MenuItem::dashboard('widget-gallery'), null],
