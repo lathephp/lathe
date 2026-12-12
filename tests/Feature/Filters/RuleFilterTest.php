@@ -284,3 +284,38 @@ it('words each operator in the chip', function (array $rule, string $text) {
     [rule('featured', 'true'), 'Featured is true'],
     [rule('featured', 'false'), 'Featured is false'],
 ]);
+
+it('restores a saved view of rules with its rows and chip', function () {
+    $rules = json_encode(['join' => 'or', 'rules' => [rule('name', 'contains', 'lamp'), rule('price_cents', 'gt', '80')]]);
+    $id = $this->postJson('/lathe/api/resources/products/saved-tabs', ['name' => 'Lamps or dear', 'filters' => ['rules' => $rules]])
+        ->assertCreated()
+        ->json('id');
+
+    $json = $this->getJson("/lathe/api/resources/products?saved_tab={$id}&sort=name")->assertOk()->json();
+
+    expect($json['tabs']['saved'][0]['filters'])->toBe(['rules' => '{"join":"or","rules":[{"key":"name","op":"contains","value":"lamp"},{"key":"price_cents","op":"gt","value":"80"}]}'])
+        ->and($json['tabs']['saved'][0]['stale'])->toBeFalse()
+        ->and(array_column($json['table']['rows'], 'title'))->toBe(['Desk chair', 'Desk lamp', 'Floor Lamp'])
+        ->and($json['filters']['indications'])->toBe(['rules' => 'Rules: Name contains lamp or Price > $80.00']);
+});
+
+it('refuses to save a view of rules outside the declared ones', function () {
+    $this->postJson('/lathe/api/resources/products/saved-tabs', ['name' => 'Forged', 'filters' => ['rules' => json_encode(['join' => 'and', 'rules' => [rule('password', 'is', 'x')]])]])
+        ->assertUnprocessable();
+});
+
+it('exports only the rows the rules list', function () {
+    $rules = json_encode(['join' => 'and', 'rules' => [rule('name', 'contains', 'lamp')]]);
+    $url = $this->postJson('/lathe/api/resources/products/action', [
+        'action' => 'export',
+        'selection' => ['mode' => 'all', 'filters' => ['rules' => $rules]],
+        'fields' => ['filename' => 'products'],
+    ])->assertOk()->json('result.effect.url');
+    $content = (string) $this->get($url)->assertOk()->streamedContent();
+    $lines = explode("\n", trim(str_starts_with($content, "\xEF\xBB\xBF") ? substr($content, 3) : $content));
+    $names = array_map(fn (string $line) => str_getcsv($line, ',', '"', '')[0], array_slice($lines, 1));
+
+    sort($names);
+
+    expect($names)->toBe(['Desk lamp', 'Floor Lamp']);
+});

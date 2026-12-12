@@ -25,6 +25,7 @@ class Product extends Resource
             ->phoneCard(title: 'name', value: 'price_cents')
             ->searchable(['name', 'sku'])
             ->defaultSort('name')
+            ->savedTabs()
             ->perPage([25, 50, 100, 'all'])
             ->icon('Package');
     }
