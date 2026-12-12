@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use JsonSerializable;
 use Lathe\Attributes\Action\ActionAttribute;
@@ -19,6 +20,7 @@ use Lathe\Field\FileField;
 use Lathe\Http\Requests\LatheRequest;
 use Lathe\Lathe;
 use Lathe\Query\Selection;
+use LogicException;
 use ReflectionAttribute;
 use ReflectionClass;
 use ReflectionMethod;
@@ -90,6 +92,8 @@ class Action implements JsonSerializable
     protected ?string $group = null;
 
     protected ?string $icon = null;
+
+    protected ?string $tone = null;
 
     protected ?string $description = null;
 
@@ -715,6 +719,36 @@ class Action implements JsonSerializable
     }
 
     /**
+     * The text colour of the action's menu entries: success, info, warning, danger or neutral.
+     * A destructive action's entries stay red. A tone no style draws throws in debug; otherwise
+     * it is logged and the entries keep the menu's colour.
+     */
+    public function tone(string $tone): static
+    {
+        if (in_array($tone, Field::CELL_TONES, true)) {
+            $this->tone = $tone;
+
+            return $this;
+        }
+
+        $message = sprintf('The action [%s] tone() gave %s; a tone is one of %s.', $this->uriKey(), json_encode($tone), implode(', ', Field::CELL_TONES));
+
+        if (config('app.debug') === true) {
+            throw new LogicException($message);
+        }
+
+        Log::warning($message);
+        $this->tone = null;
+
+        return $this;
+    }
+
+    public function getTone(): ?string
+    {
+        return $this->tone;
+    }
+
+    /**
      * Plain text under the name in the menu.
      */
     public function description(string $description): static
@@ -814,6 +848,7 @@ class Action implements JsonSerializable
             'uriKey' => $this->uriKey(),
             'name' => $this->name(),
             'icon' => $this->icon,
+            'tone' => $this->tone,
             'description' => $this->description,
             'group' => $this->group,
             'destructive' => $this->isDestructive(),

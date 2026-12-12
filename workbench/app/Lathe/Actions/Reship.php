@@ -19,7 +19,7 @@ class Reship extends Action
     {
         parent::__construct();
 
-        $this->icon('truck')->showInline()->canRunWhen(fn (Model $order) => $order->getAttribute('status') === 'shipped')->hideWhenRefused();
+        $this->icon('truck')->showInline()->canRunWhen(fn (Model $order) => $order->getAttribute('status') === 'shipped')->hideWhenRefused()->tone('warning');
     }
 
     public function handle(ActionFields $fields, Collection $models): ActionResult

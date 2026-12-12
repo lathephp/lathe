@@ -22,6 +22,7 @@ use Lathe\Attributes\Action\Standalone;
 use Lathe\Attributes\Action\WithoutActionEvents;
 use Lathe\Field\Field;
 use Lathe\Http\Requests\LatheRequest;
+use LogicException;
 use Workbench\App\Models\Order;
 
 class MarkShipped extends Action
@@ -120,6 +121,7 @@ it('serializes an action with no modifiers to the default metadata', function ()
         'uriKey' => 'mark-shipped',
         'name' => 'Mark Shipped',
         'icon' => null,
+        'tone' => null,
         'description' => null,
         'group' => null,
         'destructive' => false,
@@ -142,6 +144,22 @@ it('serializes an action with no modifiers to the default metadata', function ()
         ->and($action->shownOnDetail())->toBeTrue()
         ->and($action->shownOnTableRow())->toBeFalse()
         ->and($action->recordsActionEvents())->toBeTrue();
+});
+
+it('sends the tone its menu entry reads in', function () {
+    expect(MarkShipped::make()->tone('success')->jsonSerialize()['tone'])->toBe('success');
+});
+
+it('refuses a tone no style draws while debugging', function () {
+    config(['app.debug' => true]);
+
+    MarkShipped::make()->tone('purple');
+})->throws(LogicException::class, 'a tone is one of success, info, warning, danger, neutral');
+
+it('drops a tone no style draws in production', function () {
+    config(['app.debug' => false]);
+
+    expect(MarkShipped::make()->tone('purple')->jsonSerialize()['tone'])->toBeNull();
 });
 
 it('opens the modal for an action that declares fields without confirmable', function () {

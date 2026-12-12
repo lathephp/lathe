@@ -13,7 +13,7 @@ class MarkPaid extends Action
     {
         parent::__construct();
 
-        $this->withName('Mark paid')->group('Fulfilment')->icon('check-circle')->confirmable('Mark :count orders as paid?');
+        $this->withName('Mark paid')->group('Fulfilment')->icon('check-circle')->confirmable('Mark :count orders as paid?')->tone('success');
     }
 
     public function handle(ActionFields $fields, Collection $models): ActionResult
