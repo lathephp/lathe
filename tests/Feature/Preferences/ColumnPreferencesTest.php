@@ -56,6 +56,20 @@ it('shows a column hidden by default once the user ticks it, and keeps it hidden
         ->and($shown())->toBe(['number', 'customer', 'customer.email', 'status', 'total_cents', 'placed_at', 'created_at']);
 });
 
+it('keeps a column hidden by default out of a choice written before the column existed', function () {
+    $admin = columnsAs('admin@lathephp.com');
+    UserPreference::create([
+        'user_id' => (string) $admin->getKey(),
+        'key' => 'columns:orders',
+        'value' => ['order' => ['number', 'customer', 'customer.email', 'status', 'total_cents', 'placed_at'], 'hidden' => [], 'pinned' => []],
+    ]);
+
+    $table = $this->getJson('/lathe/api/resources/orders')->assertOk()->json('table');
+
+    expect(array_column($table['columns'], 'key'))->not->toContain('created_at')
+        ->and($table['columnChoice']['hidden'])->toContain('created_at');
+});
+
 it('hides and pins columns for the user who saved them only', function () {
     columnsAs('admin@lathephp.com');
 
