@@ -80,6 +80,21 @@ export interface AvailableFilter {
   strict?: boolean;
   /** A form filter's inputs, each as the create form draws it, its value the default. */
   fields?: FormFieldData[];
+  /** A rule filter's constraints, each a column its rules may test. */
+  constraints?: RuleConstraint[];
+  /** The most rules a rule filter takes, its groups' rules counted. */
+  maxRules?: number;
+}
+
+/** A column a rule filter's rule tests, with the operators its type takes. */
+export interface RuleConstraint {
+  key: string;
+  label: string;
+  type: 'text' | 'number' | 'date' | 'select' | 'boolean';
+  operators: string[];
+  options: FilterOption[] | null;
+  /** A number in this currency is typed in major units. */
+  currency: string | null;
 }
 
 /** A filter as the index sends it, with its key and value kind in the filter bar. */

@@ -10,14 +10,19 @@ import {
   useComboboxAnchor,
 } from '@lathephp/ui/combobox';
 import { Search } from 'lucide-react';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { composing } from '../lib/keys';
+import { lazyNamed } from '../lib/lazy';
 import { type BarHost, chipName } from './FilterBar';
 import { chipValue } from './FilterChips';
 import { FormFilterForm } from './FormFilterForm';
 import { chipFromResults, type FilterChip, type LookupResult, parseToken, splitInput, suggest, type Suggestion, toUrlState } from './filterTokens';
 import type { IndexFilter } from './types';
 import type { IndexUrlState } from './useIndexState';
+
+// A rule filter's builder and its chip text load when the list opens on a Resource that has one.
+// Declared here, not in lazy.ts, which the first paint carries.
+const RuleBuilder = lazyNamed(() => import('./RuleBuilder').then((module) => module.RuleBuilder));
 
 // A chip change requests the list this long after the last one, so chips added together send one visit.
 const waitMs = 300;
@@ -113,6 +118,13 @@ export function FilterBarEditor({ host, label, urlChips, leave, onChips, text, f
   const shown = open && (items.length > 0 || help !== undefined || form !== undefined);
   const searchFilter = searching?.filter;
   const searchTerm = searching?.term;
+  const hasRules = filters?.available.some((filter) => filter.component === 'rule-filter') === true;
+
+  useEffect(() => {
+    if (open && hasRules) {
+      void RuleBuilder.preload();
+    }
+  }, [open, hasRules]);
 
   useEffect(() => {
     if (searchFilter === undefined || searchTerm === undefined) {
@@ -243,6 +255,12 @@ export function FilterBarEditor({ host, label, urlChips, leave, onChips, text, f
     input.current?.focus();
   }
 
+  /** A rule filter's Apply: its rules, one JSON string, become its chip, with the builder's text until the server's comes. */
+  function applyRules(filter: IndexFilter, value: string, label: string) {
+    add({ token: label, key: filter.key, value, label });
+    input.current?.focus();
+  }
+
   return (
     <Combobox
       multiple
@@ -354,6 +372,18 @@ export function FilterBarEditor({ host, label, urlChips, leave, onChips, text, f
               </ComboboxItem>
             ))}
           </ComboboxList>
+        ) : form.component === 'rule-filter' ? (
+          <Suspense fallback={null}>
+            <RuleBuilder
+              ref={formRef}
+              key={form.key}
+              filter={form}
+              value={chips.find((chip) => applied(chip) && chip.key === form.key)?.value}
+              onApply={(value, label) => {
+                applyRules(form, value, label);
+              }}
+            />
+          </Suspense>
         ) : (
           <FormFilterForm
             ref={formRef}

@@ -173,8 +173,8 @@ export function parseToken(token: string, filters: IndexFilter[], options: { sof
   const name = filter.name;
   const chip = (value: FilterValue, shown: string): ParsedToken => ({ chip: { token, key: filter.key, value, label: `${name}: ${shown}` } });
 
-  // A form filter's value is a map of its inputs, which only its form writes.
-  if (filter.component === 'form-filter') {
+  // A form filter's value is a map of its inputs, and a rule filter's its rules, which only their forms write.
+  if (filter.component === 'form-filter' || filter.component === 'rule-filter') {
     return fail(filter.key, __(':filter is set in its form', { filter: name }));
   }
 
@@ -322,7 +322,7 @@ export function suggest(text: string, filters: IndexFilter[], options: { softDel
       : { items: [] };
   }
 
-  if (filter.component === 'form-filter') {
+  if (filter.component === 'form-filter' || filter.component === 'rule-filter') {
     return { form: filter };
   }
 
