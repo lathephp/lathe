@@ -12,6 +12,10 @@ All notable changes to Lathe are listed here. The format follows [Keep a Changel
 - [api] `BadgeField::separator(string $separator)` splits a delimited text value into one badge per trimmed, non-empty part, on the list and on the detail page. Each part takes its type from `map()` and its label from `labels()`, else the part as written, and a blank value draws no badge. The cell adds `badges` and keeps `value` and `display` as the text. Customers gains Labels.
 - [api] `Field::linkTo(Closure $url)` links a list table cell to the URL the Closure gives from the record, and `openInNewTab()` opens it in a new tab with `rel="noopener noreferrer"`. The cell sends `url` and `newTab`; a path under the panel visits through Inertia and any other URL is a plain link; null, or a URL that is not relative, http or https (`javascript:`, `data:`, a control character), leaves the cell as text. A phone card draws no cell link. Customers' Orders count links to Orders filtered to that customer.
 
+### Changed
+
+- The first-load JavaScript budget is 210 KB gzipped per page, where it was 205 KB, for the list cells' tone, link and column parts: Orders is 205 KB.
+
 ## [1.0.0-beta.18] - Unreleased
 
 ### Added

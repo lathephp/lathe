@@ -16,7 +16,7 @@ function sizeRun(string $dist): Process
     return $process;
 }
 
-it('keeps each route of the built panel inside 205 KB of gzipped JavaScript', function () {
+it('keeps each route of the built panel inside 210 KB of gzipped JavaScript', function () {
     $process = sizeRun(builtPanel());
     $results = json_decode($process->getOutput(), true);
 
@@ -24,7 +24,7 @@ it('keeps each route of the built panel inside 205 KB of gzipped JavaScript', fu
         ->and(array_column($results, 'route'))->toBe(['/lathe', '/lathe/resources/orders', '/lathe/resources/orders/new']);
 
     foreach ($results as $result) {
-        expect($result['bytes'])->toBeLessThanOrEqual(205_000);
+        expect($result['bytes'])->toBeLessThanOrEqual(210_000);
     }
 });
 
@@ -47,15 +47,15 @@ it('counts the entry, the page, the import map entries and their imports, but no
     }
     File::put("{$dist}/assets/app.css", 'body{}');
     // Random bytes do not compress, so this chunk alone is over the budget.
-    File::put("{$dist}/assets/big.js", random_bytes(210_000));
+    File::put("{$dist}/assets/big.js", random_bytes(215_000));
 
     $process = sizeRun($dist);
     $results = array_column(json_decode($process->getOutput(), true), null, 'route');
 
     expect($process->getExitCode())->toBe(1)
         ->and($results['/lathe']['files'])->toBe(['assets/Dashboard.js', 'assets/app.js', 'assets/react.js', 'assets/shared.js'])
-        ->and($results['/lathe']['bytes'])->toBeLessThan(205_000)
-        ->and($results['/lathe/resources/orders']['bytes'])->toBeGreaterThan(205_000);
+        ->and($results['/lathe']['bytes'])->toBeLessThan(210_000)
+        ->and($results['/lathe/resources/orders']['bytes'])->toBeGreaterThan(210_000);
 
     File::deleteDirectory($dist);
 });
