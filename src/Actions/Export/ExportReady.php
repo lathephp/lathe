@@ -12,7 +12,7 @@ use Lathe\Notifications\LatheNotification;
  */
 class ExportReady extends LatheNotification
 {
-    public function __construct(Export $export)
+    public function __construct(Export $export, ?string $message = null)
     {
         if ($export->failed_at !== null) {
             $this->message(Lathe::__('Your export failed.'))->error();
@@ -20,7 +20,7 @@ class ExportReady extends LatheNotification
             return;
         }
 
-        $this->message(Lathe::__('Your export is ready for download.'))
+        $this->message($message ?? Lathe::__('Your export is ready for download.'))
             ->success()
             ->actionButton(Lathe::__('Download'), $export->downloadUrl(), Icon::Download)
             ->openInNewTab();

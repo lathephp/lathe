@@ -54,6 +54,17 @@ class HugeExport extends ExportAction
 }
 
 /**
+ * An export that fails outside any row, the way a full disk would.
+ */
+class BrokenExport extends ExportAction
+{
+    protected function countRows(Builder $query): int
+    {
+        throw new RuntimeException('The disk is full.');
+    }
+}
+
+/**
  * Starts a queued export of 501 orders and answers its run.
  */
 function startQueuedExport(mixed $test, string $resource = 'orders', string $type = 'csv'): Export
@@ -104,10 +115,12 @@ beforeEach(function () {
 it('reports a queued run to its owner only, with a signed download link once finished', function () {
     // The notification's link and the status link are signed apart; a second between them changed expires.
     $this->freezeTime();
-    $export = startQueuedExport($this);
+    // An export with no completedMessage keeps the fixed text.
+    RunExportDeclared::$actions = [ExportAction::make()];
+    $export = startQueuedExport($this, 'run-export-orders');
 
     $this->getJson("/lathe/api/exports/{$export->id}")->assertOk()->assertExactJson([
-        'id' => $export->id, 'status' => 'waiting', 'total_rows' => 0, 'processed_rows' => 0, 'download_url' => null, 'exception' => null,
+        'id' => $export->id, 'status' => 'waiting', 'total_rows' => 0, 'processed_rows' => 0, 'download_url' => null, 'exception' => null, 'message' => null,
     ]);
     $this->actingAs($this->editor)->getJson("/lathe/api/exports/{$export->id}")->assertNotFound();
     $this->actingAs($this->admin)->getJson('/lathe/api/exports/999')->assertNotFound();
@@ -123,6 +136,29 @@ it('reports a queued run to its owner only, with a signed download link once fin
         && $notification->toArray()['actions'][0]['text'] === 'Download'
         && $notification->toArray()['actions'][0]['url'] === $json['download_url']
         && $notification->toArray()['actions'][0]['openInNewTab'] === true);
+});
+
+it('ends a queued export of Orders with the completedMessage in the bell and the run status', function () {
+    $export = startQueuedExport($this);
+
+    workPushedExport();
+
+    $this->getJson("/lathe/api/exports/{$export->id}")->assertOk()->assertJsonPath('message', 'Exported 501 orders. 0 failed.');
+    Notification::assertSentTo($this->admin, ExportReady::class, fn (ExportReady $notification) => $notification->toArray()['type'] === 'success'
+        && $notification->toArray()['message'] === 'Exported 501 orders. 0 failed.'
+        && $notification->toArray()['actions'][0]['text'] === 'Download');
+});
+
+it('counts a row whose format throws as failed in the queued message, and still finishes', function () {
+    RunExportDeclared::$actions = [ExportAction::make()
+        ->withFormat(fn (Order $order) => $order->id === 450 ? throw new RuntimeException('Order 450 broke.') : ['Ref' => $order->number])
+        ->completedMessage(fn (int $exported, int $failed) => "Exported {$exported}. {$failed} failed.")];
+    $export = startQueuedExport($this, 'run-export-orders');
+
+    expect(workPushedExport())->toBeNull();
+
+    $this->getJson("/lathe/api/exports/{$export->id}")->assertJson(['status' => 'finished', 'message' => 'Exported 500. 1 failed.']);
+    expect($export->refresh()->only(['processed_rows', 'successful_rows']))->toBe(['processed_rows' => 501, 'successful_rows' => 500]);
 });
 
 it('gives a download link with no host, so a link built under another app.url still downloads', function () {
@@ -158,7 +194,7 @@ it('refuses a download unsigned, to another user, after it expires, before it fi
 });
 
 it('deletes the partial file of a failing job, records why and notifies an error', function () {
-    RunExportDeclared::$actions = [ExportAction::make()->withFormat(fn (Order $order) => $order->id === 450 ? throw new RuntimeException('Order 450 broke.') : ['Ref' => $order->number])];
+    RunExportDeclared::$actions = [BrokenExport::make()];
     $export = startQueuedExport($this, 'run-export-orders');
     // A file an earlier attempt left behind.
     Storage::disk('local')->put((string) $export->file_name, 'partial');
@@ -166,12 +202,12 @@ it('deletes the partial file of a failing job, records why and notifies an error
     $error = workPushedExport();
     $export->refresh();
 
-    expect($error?->getMessage())->toBe('Order 450 broke.')
+    expect($error?->getMessage())->toBe('The disk is full.')
         ->and(Storage::disk('local')->exists((string) $export->file_name))->toBeFalse()
         ->and($export->failed_at)->not->toBeNull()
         ->and($export->completed_at)->toBeNull()
-        ->and($export->exception)->toBe('Order 450 broke.');
-    $this->getJson("/lathe/api/exports/{$export->id}")->assertJson(['status' => 'failed', 'download_url' => null, 'exception' => 'Order 450 broke.']);
+        ->and($export->exception)->toBe('The disk is full.');
+    $this->getJson("/lathe/api/exports/{$export->id}")->assertJson(['status' => 'failed', 'download_url' => null, 'exception' => 'The disk is full.']);
     Notification::assertSentTo($this->admin, ExportReady::class, fn (ExportReady $notification) => $notification->toArray()['type'] === 'error'
         && $notification->toArray()['message'] === 'Your export failed.');
 });

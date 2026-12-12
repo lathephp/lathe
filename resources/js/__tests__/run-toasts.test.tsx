@@ -111,6 +111,21 @@ describe('run toasts', () => {
     expect(screen.getByRole('link', { name: 'View run' }).getAttribute('href')).toBe('/lathe/runs/export/4');
   });
 
+  it('shows the message a finished export carries, with its Download link', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(json({ status: 'finished', total_rows: 501, processed_rows: 501, download_url: '/lathe/api/exports/4/download?signature=x', message: 'Exported 501 orders. 0 failed.' }));
+    renderRuns();
+
+    act(() => {
+      window.dispatchEvent(new CustomEvent('lathe:export-started', { detail: { id: 4 } }));
+    });
+    expect(await screen.findByText('Export started.')).toBeTruthy();
+    await poll();
+
+    expect(screen.getByText('Exported 501 orders. 0 failed.')).toBeTruthy();
+    expect(screen.queryByText('Your export is ready for download.')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Download' }).getAttribute('href')).toBe('/lathe/api/exports/4/download?signature=x');
+  });
+
   it('says an export started until it knows how many rows it has', async () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(() => Promise.resolve(json({ status: 'waiting', total_rows: 0, processed_rows: 0 })));
     renderRuns();

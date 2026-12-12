@@ -189,7 +189,7 @@ class Order extends Resource
     public function actions(LatheRequest $request): array
     {
         return [
-            ExportAction::make(),
+            ExportAction::make()->completedMessage(fn (int $exported, int $failed) => 'Exported '.number_format($exported).' orders. '.number_format($failed).' failed.'),
             new Refund,
             new MarkPaid,
             new MarkShipped,

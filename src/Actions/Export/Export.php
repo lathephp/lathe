@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
@@ -73,10 +74,12 @@ class Export extends Model
     /**
      * What the progress toast and the run page poll.
      *
-     * @return array{id: int, status: string, total_rows: int, processed_rows: int, download_url: string|null, exception: string|null}
+     * @return array{id: int, status: string, total_rows: int, processed_rows: int, download_url: string|null, exception: string|null, message: string|null}
      */
     public function toStatusArray(): array
     {
+        $message = Cache::get($this->messageKey());
+
         return [
             'id' => $this->id,
             'status' => $this->status(),
@@ -84,7 +87,22 @@ class Export extends Model
             'processed_rows' => $this->processed_rows,
             'download_url' => $this->completed_at !== null ? $this->downloadUrl() : null,
             'exception' => $this->exception,
+            'message' => is_string($message) ? $message : null,
         ];
+    }
+
+    /**
+     * Keeps the action's completedMessage for the status the client polls, as long as the file
+     * is kept. The closure cannot be stored, and the table has no column for its text.
+     */
+    public function rememberMessage(string $message): void
+    {
+        Cache::put($this->messageKey(), $message, now()->addHours(Lathe::config()->integer('exports.prune_after_hours')));
+    }
+
+    protected function messageKey(): string
+    {
+        return "lathe:export-message:{$this->id}";
     }
 
     /**

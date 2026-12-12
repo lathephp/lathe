@@ -53,6 +53,9 @@ class ExportAction extends Action
     /** @var (Closure(Model): array<string, mixed>)|null */
     protected ?Closure $formatCallback = null;
 
+    /** @var (Closure(int, int): string)|null */
+    protected ?Closure $messageCallback = null;
+
     protected Closure|string|null $filenameDefault = null;
 
     protected Closure|string|null $typeDefault = 'csv';
@@ -123,6 +126,29 @@ class ExportAction extends Action
         $this->formatCallback = $callback;
 
         return $this;
+    }
+
+    /**
+     * The text that ends a finished export, in the toast and the bell, whether the file was
+     * written in the request or in the queue.
+     *
+     * @param  Closure(int, int): string  $message  gets the rows written and the rows that failed
+     */
+    public function completedMessage(Closure $message): static
+    {
+        $this->messageCallback = $message;
+
+        return $this;
+    }
+
+    /**
+     * The completedMessage for a finished export, or null when none is set.
+     */
+    public function completionMessage(Export $export): ?string
+    {
+        return $this->messageCallback === null
+            ? null
+            : ($this->messageCallback)($export->successful_rows, $export->processed_rows - $export->successful_rows);
     }
 
     /**
@@ -197,11 +223,14 @@ class ExportAction extends Action
             throw $e;
         }
 
+        $result = ActionResult::download($export->downloadName(), $export->downloadUrl());
+        $message = $this->completionMessage($export);
+
         return [
-            'result' => ActionResult::download($export->downloadName(), $export->downloadUrl()),
+            'result' => $message === null ? $result : $result->withMessage($message),
             'permitted' => $export->total_rows,
             'skipped' => 0,
-            'failed' => 0,
+            'failed' => $export->processed_rows - $export->successful_rows,
             'errors' => [],
         ];
     }
@@ -229,6 +258,8 @@ class ExportAction extends Action
         $columns = $this->formatCallback === null ? app(IndexPayload::class, ['request' => $request])->columns($resource, $grouped) : null;
         $writer = new ExportWriter($type);
         $processed = 0;
+        $written = 0;
+        $headed = $columns !== null;
 
         try {
             if ($columns !== null) {
@@ -239,13 +270,23 @@ class ExportAction extends Action
             $key = $grouped?->rowKey() ?? $model->getKeyName();
 
             foreach ($query->lazyById($chunk, $model->qualifyColumn($key), $key) as $row) {
-                $values = $columns === null ? $this->formatted($row, $timezone) : $this->displayed($row, $columns, $timezone);
-
-                if ($columns === null && $processed === 0) {
-                    $writer->addRow(array_map(strval(...), array_keys($values)));
+                // A row whose format or cell throws is left out and counted failed; the file holds the rest.
+                try {
+                    $values = $columns === null ? $this->formatted($row, $timezone) : $this->displayed($row, $columns, $timezone);
+                } catch (Throwable $e) {
+                    report($e);
+                    $values = null;
                 }
 
-                $writer->addRow(array_values($values));
+                if ($values !== null) {
+                    if (! $headed) {
+                        $writer->addRow(array_map(strval(...), array_keys($values)));
+                        $headed = true;
+                    }
+
+                    $writer->addRow(array_values($values));
+                    $written++;
+                }
 
                 if (++$processed % $chunk === 0) {
                     $export->update(['processed_rows' => $processed]);
@@ -259,7 +300,7 @@ class ExportAction extends Action
             $writer->delete();
         }
 
-        $export->update(['processed_rows' => $processed, 'successful_rows' => $processed, 'completed_at' => now()]);
+        $export->update(['processed_rows' => $processed, 'successful_rows' => $written, 'completed_at' => now()]);
     }
 
     /**

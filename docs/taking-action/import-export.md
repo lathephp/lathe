@@ -108,6 +108,20 @@ ExportAction::make()->queueable(
 
 `chunkSize` is both the number of rows read at a time and how often the progress count updates.
 
+### Say how it ended
+
+`completedMessage()` sets the text that ends the export. The closure gets the number of rows written and the number that failed:
+
+```php
+ExportAction::make()->completedMessage(
+    fn (int $exported, int $failed) => "Exported {$exported} orders. {$failed} failed."
+)
+```
+
+A queued export shows it in the finish toast and the bell, beside the Download button. An export written in the request shows it in a toast as the download starts. Without it, Lathe keeps "Your export is ready for download." for a queued export and shows no toast for the download.
+
+A row whose `withFormat()` closure or cell throws does not stop the export. Lathe reports the error, leaves that row out of the file and counts it as failed. An error outside a row, such as a full disk, still fails the whole export.
+
 ### Where files go
 
 Set the disk and folder in `config/lathe.php`:

@@ -23,6 +23,8 @@ export interface ExportStatus {
   total_rows: number;
   processed_rows: number;
   download_url?: string | null;
+  /** The action's completedMessage, when it sets one. */
+  message?: string | null;
 }
 
 export interface ImportStatus {
@@ -206,7 +208,7 @@ export function RunToasts() {
       const status = run.status;
 
       if (status?.status === 'finished') {
-        return { message: __('Your export is ready for download.') };
+        return { message: status.message ?? __('Your export is ready for download.') };
       }
 
       if (status?.status === 'failed') {

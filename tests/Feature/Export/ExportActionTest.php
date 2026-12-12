@@ -16,6 +16,7 @@ use Lathe\Http\Requests\LatheRequest;
 use Lathe\Lathe;
 use Lathe\Resources\ResourceDefinition;
 use OpenSpout\Reader\XLSX\Reader;
+use RuntimeException;
 use Workbench\App\Lathe\Resources\Order as OrderResource;
 use Workbench\App\Models\Order;
 use Workbench\App\Models\User;
@@ -188,6 +189,37 @@ it('default_export_downloads_in_the_browser', function () {
         ->and($rows[1])->toBe(['ORD-1', $customer?->name, $customer?->email, 'paid', '1234.50', '2026-03-08 23:30:00', Order::findOrFail(1)->created_at?->format('Y-m-d H:i:s')])
         ->and(Lathe::actionEventModel()::count())->toBe(0);
 })->group('regression');
+
+it('shows the completedMessage of Orders beside the download, for 3 ticked rows', function () {
+    $this->postJson('/lathe/api/resources/orders/action', exportBody(['mode' => 'ids', 'ids' => [1, 2, 3]]))
+        ->assertOk()
+        ->assertJsonPath('result.message', 'Exported 3 orders. 0 failed.')
+        ->assertJsonPath('result.level', 'success')
+        ->assertJsonPath('result.effect.type', 'download');
+});
+
+it('skips a row whose format throws, counts it failed and writes the others', function () {
+    ExportDeclared::$actions = [ExportAction::make()
+        ->withFormat(fn (Order $order) => $order->id === 2 ? throw new RuntimeException('Order 2 broke.') : ['Ref' => $order->number])
+        ->completedMessage(fn (int $exported, int $failed) => "Exported {$exported}. {$failed} failed.")];
+
+    $response = $this->postJson('/lathe/api/resources/declared-export-orders/action', exportBody(['mode' => 'ids', 'ids' => [1, 2, 3]]))
+        ->assertOk()
+        ->assertJsonPath('result.message', 'Exported 2. 1 failed.')
+        ->assertJsonPath('result.effect.type', 'download');
+
+    expect(downloadedRows($this, $response->json('result.effect.url')))->toBe([['Ref'], ['ORD-1'], [Order::findOrFail(3)->number]])
+        ->and(Export::firstOrFail()->only(['total_rows', 'processed_rows', 'successful_rows']))->toBe(['total_rows' => 3, 'processed_rows' => 3, 'successful_rows' => 2]);
+});
+
+it('answers a download with no message when completedMessage is not set', function () {
+    ExportDeclared::$actions = [ExportAction::make()];
+
+    $this->postJson('/lathe/api/resources/declared-export-orders/action', exportBody(['mode' => 'ids', 'ids' => [1]]))
+        ->assertOk()
+        ->assertJsonPath('result.message', null)
+        ->assertJsonPath('result.effect.type', 'download');
+});
 
 it('writes a file of 500 rows in the request', function () {
     Queue::fake();
