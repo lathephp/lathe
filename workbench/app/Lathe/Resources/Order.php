@@ -187,7 +187,15 @@ class Order extends Resource
 
     public function actions(LatheRequest $request): array
     {
-        return [ExportAction::make(), new Refund, new MarkPaid, new MarkShipped, new ShipWithTracking, new CancelOrder, new HoldOrder];
+        return [
+            ExportAction::make(),
+            new Refund,
+            new MarkPaid,
+            new MarkShipped,
+            new ShipWithTracking,
+            new CancelOrder,
+            new HoldOrder,
+        ];
     }
 
     public function groups(LatheRequest $request): array
