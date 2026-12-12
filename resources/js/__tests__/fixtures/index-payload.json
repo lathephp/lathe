@@ -599,6 +599,41 @@
                 "suggestions": []
             },
             {
+                "key": "orders_sum_total_cents",
+                "attribute": "orders_sum_total_cents",
+                "label": "Spent",
+                "component": "currency-field",
+                "sortable": true,
+                "sortKey": "orders_sum_total_cents",
+                "computed": false,
+                "inline": false,
+                "visibleWhen": null,
+                "requiredWhen": null,
+                "readonlyWhen": null,
+                "dependsOn": [],
+                "optionsFrom": null,
+                "nullable": false,
+                "stacked": false,
+                "fullWidth": false,
+                "columnSpan": null,
+                "indexWidth": null,
+                "borderless": false,
+                "compact": false,
+                "textAlign": "right",
+                "placeholder": null,
+                "help": null,
+                "helpWidth": null,
+                "wrapping": false,
+                "section": "details",
+                "autocomplete": null,
+                "min": null,
+                "max": null,
+                "step": "0.01",
+                "meta": [],
+                "currency": "USD",
+                "symbol": null
+            },
+            {
                 "key": "country",
                 "attribute": "country",
                 "label": "Country",
@@ -1775,41 +1810,6 @@
                 "resource": "orders",
                 "singularLabel": "Order",
                 "pluralLabel": "Orders"
-            },
-            {
-                "key": "orders_sum_total_cents",
-                "attribute": "orders_sum_total_cents",
-                "label": "Spent",
-                "component": "currency-field",
-                "sortable": true,
-                "sortKey": "orders_sum_total_cents",
-                "computed": false,
-                "inline": false,
-                "visibleWhen": null,
-                "requiredWhen": null,
-                "readonlyWhen": null,
-                "dependsOn": [],
-                "optionsFrom": null,
-                "nullable": false,
-                "stacked": false,
-                "fullWidth": false,
-                "columnSpan": null,
-                "indexWidth": null,
-                "borderless": false,
-                "compact": false,
-                "textAlign": "right",
-                "placeholder": null,
-                "help": null,
-                "helpWidth": null,
-                "wrapping": false,
-                "section": "details",
-                "autocomplete": null,
-                "min": null,
-                "max": null,
-                "step": "0.01",
-                "meta": [],
-                "currency": "USD",
-                "symbol": null
             }
         ],
         "titleColumn": "name",
@@ -1826,6 +1826,10 @@
                     "email": {
                         "value": "grace@example.com",
                         "display": "grace@example.com"
+                    },
+                    "orders_sum_total_cents": {
+                        "value": "499.00",
+                        "display": "$499.00"
                     },
                     "country": {
                         "value": "US",
@@ -1848,10 +1852,6 @@
                         "value": 1,
                         "display": "1",
                         "url": "/lathe/resources/orders?filter[customer]=2"
-                    },
-                    "orders_sum_total_cents": {
-                        "value": "499.00",
-                        "display": "$499.00"
                     }
                 },
                 "abilities": {
@@ -1875,6 +1875,10 @@
                         "value": "ada@example.com",
                         "display": "ada@example.com"
                     },
+                    "orders_sum_total_cents": {
+                        "value": "1250.00",
+                        "display": "$1,250.00"
+                    },
                     "country": {
                         "value": "GB",
                         "display": "GB"
@@ -1896,10 +1900,6 @@
                         "value": 1,
                         "display": "1",
                         "url": "/lathe/resources/orders?filter[customer]=1"
-                    },
-                    "orders_sum_total_cents": {
-                        "value": "1250.00",
-                        "display": "$1,250.00"
                     }
                 },
                 "abilities": {

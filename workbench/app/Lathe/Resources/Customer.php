@@ -34,6 +34,9 @@ class Customer extends Resource
         return [
             Field::text('Name')->required()->inline(),
             Field::email('Email')->required()->rules('email', 'max:255', 'unique:customers,email,{{resourceId}}'),
+            // The sum indexQuery() adds, so the list sorts by what each customer spent; beside
+            // the name, it shows at 1280 without scrolling the table sideways.
+            Field::currency('Spent', 'orders_sum_total_cents')->asMinorUnits()->sortable()->onlyOnIndex(),
             Field::country()->showWhenPeeking()->default('US')->displayUsingLabels(false),
             Field::select('State')->nullable()->hideFromIndex()->optionsFrom('country', [
                 'US' => ['California', 'New York', 'Texas'],
@@ -48,8 +51,6 @@ class Customer extends Resource
             Field::tags('Labels', 'details->labels')->separator(',')->onlyOnForms(),
             // The count opens Orders filtered to the customer.
             Field::hasMany('Orders')->withCount()->linkTo(fn (CustomerModel $customer) => '/'.trim(Lathe::path(), '/')."/resources/orders?filter[customer]={$customer->id}"),
-            // The sum indexQuery() adds, so the list sorts by what each customer spent.
-            Field::currency('Spent', 'orders_sum_total_cents')->asMinorUnits()->sortable()->onlyOnIndex(),
         ];
     }
 

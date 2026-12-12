@@ -37,7 +37,9 @@ it('sorts Customers by Spent, the biggest spender first and then the smallest', 
 it('shows Spent as a sortable column and counts every customer with and without the sort', function () {
     $columns = $this->getJson('/lathe/api/resources/customers')->assertOk()->json('table.columns');
 
-    expect(collect($columns)->firstWhere('key', 'orders_sum_total_cents'))->toMatchArray(['label' => 'Spent', 'sortable' => true]);
+    // Right after Email, so it shows at 1280 without scrolling the table sideways.
+    expect(collect($columns)->firstWhere('key', 'orders_sum_total_cents'))->toMatchArray(['label' => 'Spent', 'sortable' => true])
+        ->and(array_slice(array_column($columns, 'key'), 0, 3))->toBe(['name', 'email', 'orders_sum_total_cents']);
 
     $this->getJson('/lathe/api/resources/customers/count')->assertOk()->assertJsonPath('value', 1000);
     $this->getJson('/lathe/api/resources/customers/count?sort=-orders_sum_total_cents')->assertOk()->assertJsonPath('value', 1000);
