@@ -91,3 +91,14 @@ it('fails on the word in a pull request title or body', function () {
 
     File::deleteDirectory($repo);
 });
+
+// The tree check packs packages/*, and a pack while another process rebuilds their dist fails.
+it('holds the build lock in every test that runs the word check', function () {
+    $runs = collect(File::allFiles(dirname(__DIR__, 2)))
+        ->filter(fn ($file) => str_ends_with($file->getFilename(), 'Test.php') && preg_match('/(shell_exec|->run)\(.*check-word\.sh/', $file->getContents()) === 1)
+        ->reject(fn ($file) => str_contains($file->getContents(), 'holdBuildLock()'))
+        ->map(fn ($file) => $file->getRelativePathname())
+        ->values();
+
+    expect($runs->all())->toBe([]);
+});

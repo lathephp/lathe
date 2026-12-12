@@ -90,6 +90,8 @@ it('names only Lathe classes that exist', function () {
 });
 
 it('passes the word check', function () {
+    // The check packs packages/*, whose dist another test process rebuilds under this lock.
+    holdBuildLock();
     $root = dirname(__DIR__, 3);
     $output = (string) shell_exec('cd '.escapeshellarg($root).' && bash scripts/check-word.sh 2>&1');
 
