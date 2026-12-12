@@ -2,6 +2,7 @@
 
 namespace Lathe\Tests\Feature\Resources;
 
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -160,7 +161,9 @@ it("answers 409 to a token that is not the customer's current one", function () 
 });
 
 it('answers 422 on a row whose customer is gone and creates no customer', function () {
-    Schema::withoutForeignKeyConstraints(fn () => Customer::query()->whereKey($this->order->customer_id)->delete());
+    // PostgreSQL keeps checking a foreign key that withoutForeignKeyConstraints() only defers, so the key goes.
+    Schema::table('orders', fn (Blueprint $table) => $table->dropForeign(['customer_id']));
+    Customer::query()->whereKey($this->order->customer_id)->delete();
     $customers = Customer::query()->count();
 
     saveCustomerEmail($this->order->id, 'ada@lovelace.dev')->assertUnprocessable();
