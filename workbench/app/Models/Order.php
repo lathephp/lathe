@@ -16,9 +16,11 @@ use Lathe\ActionEvents\Actionable;
  * @property string $status
  * @property int $total_cents
  * @property Carbon $placed_at
+ * @property Carbon|null $cancelled_at
+ * @property string|null $cancellation_reason
  * @property-read Customer $customer
  */
-#[Fillable(['customer_id', 'number', 'status', 'total_cents', 'placed_at'])]
+#[Fillable(['customer_id', 'number', 'status', 'total_cents', 'placed_at', 'cancelled_at', 'cancellation_reason'])]
 class Order extends Model
 {
     use Actionable;
@@ -31,6 +33,7 @@ class Order extends Model
         return [
             'total_cents' => 'integer',
             'placed_at' => 'datetime',
+            'cancelled_at' => 'datetime',
         ];
     }
 

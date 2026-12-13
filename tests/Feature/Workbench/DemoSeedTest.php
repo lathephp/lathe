@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Schema;
 use Workbench\App\Console\Commands\DemoSeedCommand;
 use Workbench\App\Models\Customer;
 use Workbench\App\Models\Order;
+use Workbench\App\Models\Product;
 use Workbench\App\Models\User;
 use Workbench\Database\Seeders\DatabaseSeeder;
 use Workbench\Database\Seeders\DemoSeeder;
@@ -165,4 +166,24 @@ it("indexes order_items' order_id, which the Orders list counts each page's item
     $columns = collect(Schema::getIndexes('order_items'))->map(fn (array $index) => implode(',', $index['columns']));
 
     expect($columns)->toContain('order_id');
+});
+
+it('gives product 1 a thread of three comments by admin and editor, oldest first', function () {
+    seedDemo();
+
+    $comments = DB::table('comments')->where('commentable_type', Product::class)->where('commentable_id', 1)
+        ->orderBy('created_at')->get();
+    $emails = $comments->map(fn ($comment) => User::find($comment->user_id)?->email)->all();
+
+    expect($emails)->toBe(['admin@lathephp.com', 'editor@lathephp.com', 'admin@lathephp.com'])
+        ->and($comments->pluck('created_at')->unique()->count())->toBe(3)
+        ->and(DB::table('comments')->count())->toBe(1000);
+});
+
+it('dates and explains every cancelled order, and no other', function () {
+    seedDemo();
+
+    expect(Order::where('status', 'cancelled')->where(fn ($q) => $q->whereNull('cancelled_at')->orWhereNull('cancellation_reason'))->count())->toBe(0)
+        ->and(Order::where('status', '!=', 'cancelled')->where(fn ($q) => $q->whereNotNull('cancelled_at')->orWhereNotNull('cancellation_reason'))->count())->toBe(0)
+        ->and(Order::where('status', 'cancelled')->count())->toBeGreaterThan(0);
 });

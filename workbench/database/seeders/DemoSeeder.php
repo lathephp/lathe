@@ -31,6 +31,8 @@ class DemoSeeder extends Seeder
     /** Only the first orders get items, so the 10 million row seed stays inside its time cap. */
     protected const ORDERS_WITH_ITEMS = 10000;
 
+    protected const CANCELLATION_REASONS = ['Customer changed their mind', 'Payment failed', 'Out of stock', 'Duplicate order'];
+
     /**
      * Seed the demo store. The same number of orders on the same day gives the same rows:
      * every value comes from mt_rand or Faker seeded with 1, and the dates count back from
@@ -185,7 +187,7 @@ class DemoSeeder extends Seeder
         $span = 364 * 86400 - 60;
         $step = max(1, intdiv($span, $this->orders));
         $customers = $this->customerCount();
-        $chunk = $this->chunk(7);
+        $chunk = $this->chunk(9);
         $rows = [];
         $items = [];
 
@@ -196,12 +198,18 @@ class DemoSeeder extends Seeder
             $placed = date('Y-m-d H:i:s', $first + (int) ($span * sqrt($slot)));
 
             // 7919 shares no factor with 10^8, so every order gets its own 8 digits.
+            $customer = mt_rand(1, $customers);
+            $status = self::STATUSES[mt_rand(0, 3)];
+            // Taken from $i and the placed time, not mt_rand, so the rest of the seed stays the same.
+            $cancelled = $status === 'cancelled';
             $rows[] = [
-                'customer_id' => mt_rand(1, $customers),
+                'customer_id' => $customer,
                 'number' => sprintf('ORD-%08d', ($i * 7919 + 12345) % 100000000),
-                'status' => self::STATUSES[mt_rand(0, 3)],
+                'status' => $status,
                 'total_cents' => mt_rand(500, 250000),
                 'placed_at' => $placed,
+                'cancelled_at' => $cancelled ? date('Y-m-d H:i:s', strtotime($placed) + 3 * 3600) : null,
+                'cancellation_reason' => $cancelled ? self::CANCELLATION_REASONS[$i % count(self::CANCELLATION_REASONS)] : null,
                 'created_at' => $placed,
                 'updated_at' => $placed,
             ];
@@ -264,6 +272,28 @@ class DemoSeeder extends Seeder
                 'created_at' => $now,
                 'updated_at' => $now,
             ];
+        }
+
+        // Product 1's Comments read as a thread: three comments by admin and editor, an hour
+        // apart. Taken from the users, not mt_rand, so the rest of the seed stays the same.
+        $admin = (int) DB::table('users')->where('email', 'admin@lathephp.com')->value('id');
+        $editor = (int) DB::table('users')->where('email', 'editor@lathephp.com')->value('id');
+        $thread = [
+            [$admin, 'Supplier confirmed the next batch ships this week.', 3],
+            [$editor, 'The product photos need a refresh before the sale.', 2],
+            [$admin, 'Photos are booked for Thursday.', 1],
+        ];
+
+        foreach ($comments as $i => $comment) {
+            if ($i < count($thread)) {
+                [$user, $body, $hoursAgo] = $thread[$i];
+                $at = $now->copy()->subHours($hoursAgo);
+                $comments[$i] = ['commentable_type' => Product::class, 'commentable_id' => 1, 'body' => $body, 'user_id' => $user, 'created_at' => $at, 'updated_at' => $at];
+            } else {
+                // Any other comment that fell on product 1 moves to product 2, so the thread holds three.
+                $onProductOne = $comment['commentable_type'] === Product::class && $comment['commentable_id'] === 1;
+                $comments[$i] = [...$comment, 'commentable_id' => $onProductOne ? 2 : $comment['commentable_id'], 'user_id' => null];
+            }
         }
 
         foreach (array_chunk($comments, 500) as $batch) {
