@@ -100,8 +100,15 @@ class Order extends Resource
                     Field::number('Quantity')->min(1)->required(),
                     Field::currency('Price', 'price_cents')->asMinorUnits()->required(),
                 ])->addable(false)->confirmRemoval()->grid(2)->rowLabel('quantity', 'Item #{{index}}'),
-                $this->total()->required()->showOnPreview(),
+                $this->total()->required()->showOnPreview()
+                    // The page counts the items with the Items panel's withCount().
+                    ->detailLabel(fn (OrderModel $order) => trans_choice('Total (:count item)|Total (:count items)', $count = (int) $order->items_count, ['count' => $count])),
             ]),
+            // Only a cancelled order's page shows when and why; the form keeps both fields.
+            Section::make('Cancellation', [
+                Field::dateTime('Cancelled at', 'cancelled_at')->nullable(),
+                Field::text('Reason', 'cancellation_reason')->nullable(),
+            ])->hideFromDetail(fn (OrderModel $order) => $order->status !== 'cancelled'),
             ActivityTimeline::make()->heading('Activity timeline'),
         ];
     }
