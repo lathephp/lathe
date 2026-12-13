@@ -54,6 +54,8 @@ class ThreadPayload
         $before = $this->request->query('before');
 
         if (is_string($before) && $before !== '') {
+            // A key the column cannot hold, such as "abc" for a bigint, would be a 500 on PostgreSQL.
+            abort_unless(ResourceQuery::holdsKey($model, $before), 404);
             $anchor = (clone $query)->whereKey($before)->first([$created, $key]);
             abort_if($anchor === null, 404);
             $at = $anchor->getAttribute($column);
@@ -73,7 +75,7 @@ class ThreadPayload
                 'id' => $entry->getKey(),
                 'author' => $author === null ? null : $this->author($entry, $author),
                 'createdAt' => $this->time($entry)?->toIso8601String(),
-                'createdAtHuman' => $this->time($entry)?->copy()->locale('en')->diffForHumans(null, CarbonInterface::DIFF_RELATIVE_TO_NOW),
+                'createdAtHuman' => $this->human($this->time($entry)),
                 'fields' => $this->fields($class, $entry, $parent, $field, $author),
                 'abilities' => ['delete' => $abilities[$this->key($entry)]['delete'] ?? false],
             ])->all()),
@@ -149,6 +151,20 @@ class ThreadPayload
         $key = $model->getKey();
 
         return is_int($key) || is_string($key) ? $key : (string) json_encode($key);
+    }
+
+    /**
+     * "2 hours ago", and "just now" inside the first minute, where seconds would count up unseen.
+     */
+    protected function human(?CarbonInterface $time): ?string
+    {
+        if ($time === null) {
+            return null;
+        }
+
+        $time = $time->copy()->locale('en');
+
+        return abs($time->diffInSeconds()) < 60 ? $time->translate('diff_now') : $time->diffForHumans(null, CarbonInterface::DIFF_RELATIVE_TO_NOW);
     }
 
     protected function time(Model $entry): ?CarbonInterface

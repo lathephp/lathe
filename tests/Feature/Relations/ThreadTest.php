@@ -86,6 +86,7 @@ it('reads an empty thread, and refuses an earlier page before a comment of anoth
 
     expect($this->getJson("/lathe/api/resources/products/{$product->id}/comments")->assertOk()->json())->toBe(['entries' => [], 'hasEarlier' => false]);
     $this->getJson("/lathe/api/resources/products/{$product->id}/comments?before={$other}")->assertNotFound();
+    $this->getJson("/lathe/api/resources/products/{$product->id}/comments?before=abc")->assertNotFound();
 });
 
 it('keeps a body with a script tag as text the page escapes', function () {
@@ -116,7 +117,9 @@ it("stores a comment written in the thread as the signed-in user's, whatever aut
 
     expect(Comment::findOrFail($id)->user_id)->toBe($admin->id)
         ->and(end($entries)['author']['name'])->toBe('Admin User')
-        ->and(end($entries)['fields'][0]['value'])->toBe('Restock due Friday');
+        ->and(end($entries)['fields'][0]['value'])->toBe('Restock due Friday')
+        // A comment written this second reads as just now, not "0 seconds ago".
+        ->and(end($entries)['createdAtHuman'])->toBe('just now');
 });
 
 it('refuses a comment with an empty body', function () {
@@ -151,4 +154,12 @@ it("tells the product's other commenters about a new comment, once each, and not
         ->and($notes->first()->data['message'])->toBe('Admin User commented on '.Product::findOrFail(1)->name)
         ->and($notes->first()->data['body'])->toBe('Restock due Friday')
         ->and($admin->notifications()->count())->toBe(0);
+});
+
+it('leaves a comment created under a panel that is no thread without an author', function () {
+    $post = Comment::where('commentable_type', Post::class)->value('commentable_id');
+
+    $id = $this->postJson("/lathe/api/resources/comments?via=posts/{$post}/comments", ['body' => 'On a post'])->assertCreated()->json('id');
+
+    expect(Comment::findOrFail($id)->user_id)->toBeNull();
 });
