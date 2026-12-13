@@ -119,7 +119,7 @@ it('returns the update fields with their values and the traffic-cop token', func
     $json = LatheTest::resource('orders')->updateFields(12)->assertOk()->json();
 
     expect(array_keys($json))->toBe(['fields', 'layout', 'updatedAt'])
-        ->and(array_column($json['fields'], 'key'))->toBe(['customer', 'status', 'placed_at', 'number', 'items', 'total_cents'])
+        ->and(array_column($json['fields'], 'key'))->toBe(['customer', 'status', 'placed_at', 'number', 'items', 'total_cents', 'cancelled_at', 'cancellation_reason'])
         ->and($json['fields'][3]['value'])->toBe('ORD-00099454')
         ->and($json['layout'][0]['fields'])->toBe(['customer', 'status', 'placed_at', 'number'])
         ->and($json['layout'][1]['fields'])->toBe(['items', 'total_cents'])
