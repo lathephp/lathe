@@ -2,6 +2,7 @@
 
 namespace Workbench\App\Lathe\Resources;
 
+use Illuminate\Database\Eloquent\Model;
 use Lathe\Actions\Export\ExportAction;
 use Lathe\Field\Field;
 use Lathe\Http\Requests\LatheRequest;
@@ -46,7 +47,7 @@ class Product extends Resource
                 Field::text('Value')->required(),
             ])->sortable()->confirmRemoval()->addButtonText('Add spec')->rowLabel('name', 'Spec #{{index}}'),
             // Read from the Tags, so the Tags panel reloads it after each save there.
-            Field::text('First tag', fn (ProductModel $product) => $product->tags()->orderByPivot('position')->orderBy('tags.id')->value('name'))->onlyOnDetail(),
+            Field::text('First tag', fn (Model $product) => $product instanceof ProductModel ? $product->tags()->orderByPivot('position')->orderBy('tags.id')->value('name') : null)->onlyOnDetail(),
             Field::morphToMany('Tags')->pivotFields([Field::number('Position')->min(0)->max(1000)->step(1)->rules('integer')->required()->inline()])->pivotActions(fn () => [MoveToFirst::make()])->refreshesRecord(),
             // The product's conversation: each comment with its author, newest last, and a composer.
             Field::morphMany('Comments')->asThread(author: 'user'),
