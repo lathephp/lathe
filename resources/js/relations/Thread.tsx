@@ -50,8 +50,11 @@ function ThreadBody({ parent, field }: ThreadProps) {
   const { apiPath } = useLathe();
   const url = `${apiPath}/resources/${parent.uriKey}/${String(parent.id)}/${field.relationship}`;
   const latest = useQuery({ queryKey: ['thread', url], queryFn: () => request<ThreadPage>(url), staleTime: 0 });
-  // The pages Show earlier loaded, oldest first, and whether more wait before them.
-  const [earlier, setEarlier] = useState<{ entries: ThreadEntry[]; hasEarlier: boolean } | null>(null);
+  // Every entry shown so far beyond the newest page, so a send or a delete that moves the page keeps
+  // them; whether entries wait before the oldest, once Show earlier has said; and the ones deleted.
+  const [known, setKnown] = useState<ThreadEntry[]>([]);
+  const [earlierLeft, setEarlierLeft] = useState<boolean | null>(null);
+  const [deleted, setDeleted] = useState<ReadonlySet<ThreadEntry['id']>>(new Set());
   const [loading, setLoading] = useState(false);
   const [deleting, setDeleting] = useState<ThreadEntry | null>(null);
   const deleteTitleId = useId();
@@ -62,8 +65,8 @@ function ThreadBody({ parent, field }: ThreadProps) {
     return null;
   }
 
-  const entries = [...(earlier?.entries ?? []), ...latest.data.entries];
-  const hasEarlier = earlier?.hasEarlier ?? latest.data.hasEarlier;
+  const entries = merged([...known, ...latest.data.entries]).filter((entry) => !deleted.has(entry.id));
+  const hasEarlier = earlierLeft ?? latest.data.hasEarlier;
 
   async function showEarlier() {
     const first = entries[0];
@@ -76,7 +79,8 @@ function ThreadBody({ parent, field }: ThreadProps) {
 
     try {
       const page = await request<ThreadPage>(`${url}?before=${encodeURIComponent(String(first.id))}`);
-      setEarlier({ entries: [...(page?.entries ?? []), ...(earlier?.entries ?? [])], hasEarlier: page?.hasEarlier ?? false });
+      setKnown([...(page?.entries ?? []), ...entries]);
+      setEarlierLeft(page?.hasEarlier ?? false);
     } finally {
       setLoading(false);
     }
@@ -91,8 +95,7 @@ function ThreadBody({ parent, field }: ThreadProps) {
       return;
     }
 
-    setEarlier((current) => (current === null ? null : { ...current, entries: current.entries.filter((item) => item.id !== target.id) }));
-    void latest.refetch();
+    setDeleted((current) => new Set(current).add(target.id));
   }
 
   const singular = field.singularLabel.toLocaleLowerCase();
@@ -150,6 +153,8 @@ function ThreadBody({ parent, field }: ThreadProps) {
           parent={parent}
           field={field}
           onSent={() => {
+            // The newest page moves on by one; the entries shown before it stay.
+            setKnown(entries);
             void latest.refetch();
           }}
         />
@@ -186,6 +191,14 @@ function ThreadBody({ parent, field }: ThreadProps) {
       )}
     </section>
   );
+}
+
+/** The entries once each, in the thread's order: by time, then by key. */
+function merged(entries: ThreadEntry[]): ThreadEntry[] {
+  const byId = new Map(entries.map((entry) => [entry.id, entry]));
+  const time = (entry: ThreadEntry) => (entry.createdAt === null ? 0 : Date.parse(entry.createdAt));
+
+  return [...byId.values()].sort((a, b) => time(a) - time(b) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
 
 /** Whether a form value holds nothing a person typed. */

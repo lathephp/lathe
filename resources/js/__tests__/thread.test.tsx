@@ -139,11 +139,16 @@ describe('thread', () => {
     expect(thread.querySelector('script')).toBeNull();
   });
 
-  it('reads an empty thread as no comments yet', async () => {
+  it('reads an empty thread as no comments yet, with the composer under it and no Create', async () => {
     answer({});
     renderProduct();
 
-    expect(await screen.findByText('No comments yet')).toBeTruthy();
+    const thread = await screen.findByRole('region', { name: 'Comments' });
+
+    expect(await within(thread).findByText('No comments yet')).toBeTruthy();
+    expect(await within(thread).findByRole('button', { name: 'Send' })).toBeTruthy();
+    expect(within(thread).queryByRole('link', { name: /Create/ })).toBeNull();
+    expect(within(thread).queryByRole('button', { name: /Create/ })).toBeNull();
   });
 
   it('loads the earlier comments before the oldest it shows, once asked', async () => {
@@ -225,5 +230,62 @@ describe('thread', () => {
     await waitFor(() => {
       expect(requests(fetch)).toContain('DELETE /lathe/api/resources/comments/2');
     });
+  });
+
+  it('keeps every shown comment once after Show earlier, a send and a delete', async () => {
+    const list = '/lathe/api/resources/products/1/comments';
+    const at = (i: number) => `2026-12-14T08:${String(i).padStart(2, '0')}:00+00:00`;
+    const numbered = (i: number) => ({ ...own(entry(i, 'Admin User', `Comment ${String(i)}`)), createdAt: at(i) });
+    const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, k) => numbered(from + k));
+    // The server's newest 4 move on as comments come and go; 1 and 2 wait behind Show earlier.
+    let latest = { entries: range(3, 6), hasEarlier: true };
+    const fetch = vi.spyOn(globalThis, 'fetch');
+    answer({});
+    const fallback = fetch.getMockImplementation() as typeof globalThis.fetch;
+    fetch.mockImplementation((input, init) => {
+      if (init?.method === 'POST') {
+        latest = { entries: range(4, 7), hasEarlier: true };
+
+        return Promise.resolve(new Response(JSON.stringify({ id: 7, redirect: '' }), { status: 201 }));
+      }
+
+      if (init?.method === 'DELETE') {
+        latest = { entries: [...range(3, 4), ...range(6, 7)], hasEarlier: true };
+
+        return Promise.resolve(new Response('{}', { status: 200 }));
+      }
+
+      if (input === list) {
+        return Promise.resolve(new Response(JSON.stringify(latest), { status: 200 }));
+      }
+
+      if (input === `${list}?before=3`) {
+        return Promise.resolve(new Response(JSON.stringify({ entries: range(1, 2), hasEarlier: false }), { status: 200 }));
+      }
+
+      return fallback(input, init);
+    });
+    renderProduct();
+
+    const thread = await screen.findByRole('region', { name: 'Comments' });
+    const bodies = () => within(thread).getAllByRole('listitem').map((item) => item.textContent.replace(/^.*ago/, '').replace(/Delete$/, ''));
+
+    fireEvent.click(await within(thread).findByRole('button', { name: 'Show earlier' }));
+    await within(thread).findByText('Comment 1');
+
+    fireEvent.change(await within(thread).findByLabelText(/Body/), { target: { value: 'Comment 7' } });
+    fireEvent.click(within(thread).getByRole('button', { name: 'Send' }));
+    await within(thread).findByText('Comment 7');
+
+    expect(bodies()).toEqual(['Comment 1', 'Comment 2', 'Comment 3', 'Comment 4', 'Comment 5', 'Comment 6', 'Comment 7']);
+
+    const fifth = within(thread).getAllByRole('listitem')[4] as HTMLElement;
+    fireEvent.click(within(fifth).getByRole('button', { name: 'Delete' }));
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete' }));
+
+    await waitFor(() => {
+      expect(bodies()).toEqual(['Comment 1', 'Comment 2', 'Comment 3', 'Comment 4', 'Comment 6', 'Comment 7']);
+    });
+    expect(within(thread).queryByRole('button', { name: 'Show earlier' })).toBeNull();
   });
 });
