@@ -39,6 +39,8 @@ class Via
         public readonly Model $parentModel,
         public readonly RelationField $relation,
         public readonly BelongsToField|MorphToField|null $field,
+        /** In a thread, the child's create field for the author: the save neither checks nor fills it, and stamps the signed-in user. */
+        public readonly ?BelongsToField $authorField = null,
     ) {
         //
     }
@@ -99,7 +101,12 @@ class Via
             ])]);
         }
 
-        return new self($parent, $model, $relation, self::match($child, $request, $model, $relationship));
+        $author = $relation instanceof HasManyField ? $relation->threadAuthor() : null;
+        $authorField = $author === null ? null : $child::make()->fieldsFor(FieldContext::Create, $request)->first(
+            fn (Field $field) => $field instanceof BelongsToField && $field->attribute() === $author,
+        );
+
+        return new self($parent, $model, $relation, self::match($child, $request, $model, $relationship), $authorField instanceof BelongsToField ? $authorField : null);
     }
 
     /**
@@ -164,11 +171,20 @@ class Via
      */
     public function force(LatheRequest $request): void
     {
+
         if ($this->field instanceof MorphToField) {
             $request->merge([$this->field->attribute() => ['type' => $this->parent::uriKey(), 'id' => $this->parentKey()]]);
         } elseif ($this->field !== null) {
             $request->merge([$this->field->attribute() => ['value' => $this->parentKey()]]);
         }
+    }
+
+    /**
+     * Whether the field is the thread's author field, which the client never sets.
+     */
+    public function setsAuthor(Field $field): bool
+    {
+        return $this->authorField !== null && $field->key() === $this->authorField->key();
     }
 
     /**

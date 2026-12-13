@@ -38,7 +38,9 @@ class RecordController
         $via = Via::fromRequest($request, $class);
         $via?->force($request);
 
-        $fields = ValidationPipeline::writable($class::make()->fieldsFor(FieldContext::Create, $request), FieldContext::Create, $request);
+        $fields = ValidationPipeline::writable($class::make()->fieldsFor(FieldContext::Create, $request), FieldContext::Create, $request)
+            // A thread's author is the signed-in user: the request's value is neither checked nor written.
+            ->reject(fn (Field $field) => $via?->setsAuthor($field) === true);
         (new ValidationPipeline($fields, $request, FieldContext::Create, $class))->validate();
 
         $model = $class::newModel();

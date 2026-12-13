@@ -3879,16 +3879,18 @@ Lathe\Resources\ValidationPipeline::string $resource  [protected]
 Lathe\Resources\ValidationPipeline::validate(): void
 Lathe\Resources\ValidationPipeline::validator(): Illuminate\Contracts\Validation\Validator
 Lathe\Resources\ValidationPipeline::writable(Lathe\Field\FieldCollection $fields, Lathe\Field\FieldContext $context, Lathe\Http\Requests\LatheRequest $request, ?Illuminate\Database\Eloquent\Model $model = NULL): Lathe\Field\FieldCollection  [static]
+Lathe\Resources\Via::?Lathe\Field\Relations\BelongsToField $authorField
 Lathe\Resources\Via::Illuminate\Database\Eloquent\Model $parentModel
 Lathe\Resources\Via::Lathe\Field\Relations\BelongsToField|Lathe\Field\Relations\MorphToField|null $field
 Lathe\Resources\Via::Lathe\Field\Relations\RelationField $relation
-Lathe\Resources\Via::__construct(string $parent, Illuminate\Database\Eloquent\Model $parentModel, Lathe\Field\Relations\RelationField $relation, Lathe\Field\Relations\BelongsToField|Lathe\Field\Relations\MorphToField|null $field)
+Lathe\Resources\Via::__construct(string $parent, Illuminate\Database\Eloquent\Model $parentModel, Lathe\Field\Relations\RelationField $relation, Lathe\Field\Relations\BelongsToField|Lathe\Field\Relations\MorphToField|null $field, ?Lathe\Field\Relations\BelongsToField $authorField = NULL)
 Lathe\Resources\Via::force(Lathe\Http\Requests\LatheRequest $request): void
 Lathe\Resources\Via::fromRequest(Lathe\Http\Requests\LatheRequest $request, string $child): ?Lathe\Resources\Via  [static]
 Lathe\Resources\Via::invalid(): Illuminate\Validation\ValidationException  [protected static]
 Lathe\Resources\Via::locks(Lathe\Field\Field $field): bool
 Lathe\Resources\Via::match(string $child, Lathe\Http\Requests\LatheRequest $request, Illuminate\Database\Eloquent\Model $parent, string $relationship): Lathe\Field\Relations\BelongsToField|Lathe\Field\Relations\MorphToField|null  [protected static]
 Lathe\Resources\Via::parentKey(): mixed
+Lathe\Resources\Via::setsAuthor(Lathe\Field\Field $field): bool
 Lathe\Resources\Via::stampAuthor(Illuminate\Database\Eloquent\Model $child, ?Illuminate\Contracts\Auth\Authenticatable $user): void
 Lathe\Resources\Via::string $parent
 Lathe\Resources\Via::value(): ?array
