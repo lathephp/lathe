@@ -315,6 +315,8 @@ Field::morphToMany('Tags')->refreshesRecord(),
 
 `asThread(author: ...)` draws a hasMany or morphMany panel as a conversation instead of a table. Each record is an entry with its author's avatar and name, its time ("2 hours ago", the full date on hover) and the related Resource's own detail fields as its body. The newest 50 entries show, oldest first, and Show earlier loads the ones before them. `author` names the related model's belongsTo relation to the user who wrote it; the author's name and avatar come from the Resource that lists that model, else from its `name`.
 
+Under the entries, the related Resource's create form is the composer. It posts through the parent's `via`, so the parent's field is locked and not drawn, and the record takes the signed-in user as its author whatever the request sends. Send stays disabled while the form is empty. An entry offers Delete where the related Resource's `delete` policy allows it. The thread sends no notification; send one from the related Resource's `afterCreate()` hook.
+
 ```php
 // On Product: comments belong to a user through Comment::user().
 Field::morphMany('Comments')->asThread(author: 'user'),

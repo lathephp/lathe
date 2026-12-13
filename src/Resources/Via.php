@@ -2,7 +2,9 @@
 
 namespace Lathe\Resources;
 
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOneOrMany;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Arr;
@@ -12,6 +14,7 @@ use Lathe\Auth\ResourceAuthorization;
 use Lathe\Field\Field;
 use Lathe\Field\FieldContext;
 use Lathe\Field\Relations\BelongsToField;
+use Lathe\Field\Relations\HasManyField;
 use Lathe\Field\Relations\HasOneField;
 use Lathe\Field\Relations\MorphToField;
 use Lathe\Field\Relations\RelationField;
@@ -165,6 +168,20 @@ class Via
             $request->merge([$this->field->attribute() => ['type' => $this->parent::uriKey(), 'id' => $this->parentKey()]]);
         } elseif ($this->field !== null) {
             $request->merge([$this->field->attribute() => ['value' => $this->parentKey()]]);
+        }
+    }
+
+    /**
+     * Make the signed-in user the author of a child created in a thread, over whatever the
+     * request or a field set: a thread never takes its author from the client.
+     */
+    public function stampAuthor(Model $child, ?Authenticatable $user): void
+    {
+        $author = $this->relation instanceof HasManyField ? $this->relation->threadAuthor() : null;
+        $relation = $author === null ? null : $child->{$author}();
+
+        if ($relation instanceof BelongsTo) {
+            $user instanceof Model ? $relation->associate($user) : $relation->dissociate();
         }
     }
 }

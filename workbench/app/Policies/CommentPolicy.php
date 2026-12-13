@@ -27,9 +27,10 @@ class CommentPolicy
         return true;
     }
 
+    // A comment is its author's to delete; one with no author is nobody's.
     public function delete(User $user, Comment $comment): bool
     {
-        return true;
+        return $comment->user_id === $user->id;
     }
 
     public function addCommentable(User $user, Comment $comment): bool

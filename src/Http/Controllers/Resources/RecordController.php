@@ -35,17 +35,18 @@ class RecordController
         abort_unless($authorization->allows($request->user(), $class, 'create'), 403, $authorization->denialMessage($class));
 
         // Before validation, so the forced parent is what the rules check and the fill writes.
-        Via::fromRequest($request, $class)?->force($request);
+        $via = Via::fromRequest($request, $class);
+        $via?->force($request);
 
         $fields = ValidationPipeline::writable($class::make()->fieldsFor(FieldContext::Create, $request), FieldContext::Create, $request);
         (new ValidationPipeline($fields, $request, FieldContext::Create, $class))->validate();
 
         $model = $class::newModel();
 
-        $model->getConnection()->transaction(function () use ($request, $class, $model, $fields) {
+        $model->getConnection()->transaction(function () use ($request, $class, $model, $fields, $via) {
             $model->forceFill($class::defaultAttributes($request));
             $class::beforeCreate($request, $model);
-            $this->fillAndSave($request, $model, $fields->all());
+            $this->fillAndSave($request, $model, $fields->all(), fn () => $via?->stampAuthor($model, $request->user()));
             event(new ResourceCreated($model, $class));
         });
 
@@ -99,7 +100,7 @@ class RecordController
      *
      * @param  array<int, Field>  $fields
      */
-    protected function fillAndSave(LatheRequest $request, Model $model, array $fields): void
+    protected function fillAndSave(LatheRequest $request, Model $model, array $fields, ?Closure $beforeSave = null): void
     {
         $callbacks = [];
 
@@ -114,6 +115,11 @@ class RecordController
             if ($callback instanceof Closure) {
                 $callbacks[] = $callback;
             }
+        }
+
+        // After the fill, so what it sets wins over any field's value.
+        if ($beforeSave !== null) {
+            $beforeSave();
         }
 
         $model->save();

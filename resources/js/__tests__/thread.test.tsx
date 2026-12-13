@@ -64,14 +64,47 @@ function entry(id: number, name: string, body: string, human = '2 hours ago'): T
   };
 }
 
-/** Answers the thread's pages by URL and records each URL asked for. */
-function answer(pages: Record<string, { entries: ThreadEntry[]; hasEarlier: boolean }>) {
-  return vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+function own(base: ThreadEntry): ThreadEntry {
+  return { ...base, abilities: { delete: true } };
+}
+
+const panel = { type: 'panel', fields: [] as string[], toolbar: false, collapsible: false, collapsed: false, hideHeading: true, headingInCard: false, help: null, limit: null, columns: null, columnSpan: null, borderless: false };
+
+// The Comment create form under via: the Commentable field comes locked to the product.
+const creation = {
+  fields: [
+    { ...commentsField, key: 'commentable', attribute: 'commentable', label: 'Commentable', component: 'morph-to-field', readonly: true, value: { type: 'products', id: 1, display: 'Lamp' } },
+    { ...commentsField, key: 'body', attribute: 'body', label: 'Body', component: 'textarea-field', required: true, value: '' },
+  ],
+  defaults: {},
+  borderless: false,
+  layout: [{ ...panel, attribute: 'details', name: 'Details', fields: ['commentable', 'body'] }],
+};
+
+/**
+ * Answers the thread's pages by URL, the create form and the relate flags, and each write by
+ * `writes`; records every request as "METHOD url".
+ */
+function answer(pages: Record<string, { entries: ThreadEntry[]; hasEarlier: boolean }>, { add = true, writes = () => new Response(JSON.stringify({ id: 99, redirect: '/lathe/resources/comments/99' }), { status: 201 }) }: { add?: boolean; writes?: () => Response } = {}) {
+  return vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-    const body = pages[url] ?? { entries: [], hasEarlier: false };
+
+    if (init?.method === 'POST' || init?.method === 'DELETE') {
+      return Promise.resolve(writes());
+    }
+
+    const body = url.includes('/relate-authorization')
+      ? { comments: { add, attach: false, attachAny: false, detach: false } }
+      : url.includes('/creation-fields')
+        ? creation
+        : (pages[url] ?? { entries: [], hasEarlier: false });
 
     return Promise.resolve(new Response(JSON.stringify(body), { status: 200 }));
   });
+}
+
+function requests(fetch: ReturnType<typeof answer>): string[] {
+  return fetch.mock.calls.map(([input, init]) => `${init?.method ?? 'GET'} ${typeof input === 'string' ? input : ''}`);
 }
 
 function renderProduct() {
@@ -127,5 +160,70 @@ describe('thread', () => {
     });
     expect(screen.queryByRole('button', { name: 'Show earlier' })).toBeNull();
     expect(fetch.mock.calls.map(([input]) => input)).toContain('/lathe/api/resources/products/1/comments?before=11');
+  });
+
+  it('sends a typed comment under its product, shows it at the end and clears the composer', async () => {
+    const list = '/lathe/api/resources/products/1/comments';
+    const before = { entries: [entry(1, 'Editor User', 'First')], hasEarlier: false };
+    const after = { entries: [entry(1, 'Editor User', 'First'), own(entry(99, 'Admin User', 'Restock due Friday', 'just now'))], hasEarlier: false };
+    let sent = false;
+    const fetch = vi.spyOn(globalThis, 'fetch');
+    answer({ [list]: before });
+    const fallback = fetch.getMockImplementation();
+    fetch.mockImplementation((input, init) => {
+      if (init?.method === 'POST') {
+        sent = true;
+      }
+
+      return input === list && sent ? Promise.resolve(new Response(JSON.stringify(after), { status: 200 })) : (fallback as typeof globalThis.fetch)(input, init);
+    });
+    renderProduct();
+
+    const thread = await screen.findByRole('region', { name: 'Comments' });
+    const body = await within(thread).findByLabelText(/Body/);
+    const send = within(thread).getByRole('button', { name: 'Send' });
+
+    // The parent comes locked from the via, so the composer does not show it.
+    expect(within(thread).queryByLabelText(/Commentable/)).toBeNull();
+    expect(body.closest('form')?.hasAttribute('data-lathe-form')).toBe(true);
+    expect(send).toHaveProperty('disabled', true);
+
+    fireEvent.change(body, { target: { value: 'Restock due Friday' } });
+    expect(send).toHaveProperty('disabled', false);
+    fireEvent.click(send);
+
+    expect(await within(thread).findByText('Restock due Friday')).toBeTruthy();
+    expect(requests(fetch)).toContain('POST /lathe/api/resources/comments?via=products%2F1%2Fcomments');
+    expect(JSON.parse(fetch.mock.calls.find(([, init]) => init?.method === 'POST')?.[1]?.body as string)).toMatchObject({ body: 'Restock due Friday' });
+    await waitFor(() => {
+      expect(within(thread).getByLabelText<HTMLTextAreaElement>(/Body/).value).toBe('');
+    });
+  });
+
+  it('shows no composer to a user who may not add to the relation', async () => {
+    answer({ '/lathe/api/resources/products/1/comments': { entries: [entry(1, 'Admin User', 'First')], hasEarlier: false } }, { add: false });
+    renderProduct();
+
+    const thread = await screen.findByRole('region', { name: 'Comments' });
+    await within(thread).findByText('First');
+
+    expect(within(thread).queryByRole('button', { name: 'Send' })).toBeNull();
+  });
+
+  it('offers Delete only on the comments the user may delete, and deletes after a confirm', async () => {
+    const fetch = answer({ '/lathe/api/resources/products/1/comments': { entries: [entry(1, 'Admin User', 'Theirs'), own(entry(2, 'Editor User', 'Mine'))], hasEarlier: false } });
+    renderProduct();
+
+    const thread = await screen.findByRole('region', { name: 'Comments' });
+    const [theirs, mine] = await within(thread).findAllByRole('listitem');
+
+    expect(within(theirs as HTMLElement).queryByRole('button', { name: 'Delete' })).toBeNull();
+
+    fireEvent.click(within(mine as HTMLElement).getByRole('button', { name: 'Delete' }));
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete' }));
+
+    await waitFor(() => {
+      expect(requests(fetch)).toContain('DELETE /lathe/api/resources/comments/2');
+    });
   });
 });

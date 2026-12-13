@@ -2760,7 +2760,7 @@ Lathe\Http\Controllers\Resources\PeekController::peek(Lathe\Http\Requests\LatheR
 Lathe\Http\Controllers\Resources\PeekController::preview(Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization, Lathe\Http\Payloads\RecordPayload $payload, Lathe\Actions\ActionMenu $menu, string $resource, string $resourceId): Illuminate\Http\JsonResponse
 Lathe\Http\Controllers\Resources\PeekController::record(Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization, string $class, string $resourceId): Illuminate\Database\Eloquent\Model  [protected]
 Lathe\Http\Controllers\Resources\PreviewPreferenceController::update(Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization): Illuminate\Http\Response
-Lathe\Http\Controllers\Resources\RecordController::fillAndSave(Lathe\Http\Requests\LatheRequest $request, Illuminate\Database\Eloquent\Model $model, array $fields): void  [protected]
+Lathe\Http\Controllers\Resources\RecordController::fillAndSave(Lathe\Http\Requests\LatheRequest $request, Illuminate\Database\Eloquent\Model $model, array $fields, ?Closure $beforeSave = NULL): void  [protected]
 Lathe\Http\Controllers\Resources\RecordController::store(Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization, string $resource): Illuminate\Http\JsonResponse
 Lathe\Http\Controllers\Resources\RecordController::update(Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization, string $resource, string $resourceId): Illuminate\Http\JsonResponse
 Lathe\Http\Controllers\Resources\RelatableAuthorizationController::__invoke(Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization): Illuminate\Http\JsonResponse
@@ -3883,6 +3883,7 @@ Lathe\Resources\Via::invalid(): Illuminate\Validation\ValidationException  [prot
 Lathe\Resources\Via::locks(Lathe\Field\Field $field): bool
 Lathe\Resources\Via::match(string $child, Lathe\Http\Requests\LatheRequest $request, Illuminate\Database\Eloquent\Model $parent, string $relationship): Lathe\Field\Relations\BelongsToField|Lathe\Field\Relations\MorphToField|null  [protected static]
 Lathe\Resources\Via::parentKey(): mixed
+Lathe\Resources\Via::stampAuthor(Illuminate\Database\Eloquent\Model $child, ?Illuminate\Contracts\Auth\Authenticatable $user): void
 Lathe\Resources\Via::string $parent
 Lathe\Resources\Via::value(): ?array
 Lathe\Rules\DateBound::Closure $bound  [protected]

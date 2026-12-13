@@ -97,3 +97,58 @@ it('keeps a body with a script tag as text the page escapes', function () {
     expect($entry['fields'][0]['component'])->toBe('textarea-field')
         ->and($entry['fields'][0]['value'])->toBe('<script>alert(1)</script>');
 });
+
+function actAs(string $email): User
+{
+    $user = User::where('email', $email)->firstOrFail();
+    test()->actingAs($user);
+
+    return $user;
+}
+
+it("stores a comment written in the thread as the signed-in user's, whatever author the request names", function () {
+    $admin = actAs('admin@lathephp.com');
+    $editor = User::where('email', 'editor@lathephp.com')->firstOrFail();
+
+    $id = $this->postJson('/lathe/api/resources/comments?via=products/1/comments', ['body' => 'Restock due Friday', 'user_id' => $editor->id, 'user' => ['value' => $editor->id]])
+        ->assertCreated()->json('id');
+    $entries = $this->getJson('/lathe/api/resources/products/1/comments')->json('entries');
+
+    expect(Comment::findOrFail($id)->user_id)->toBe($admin->id)
+        ->and(end($entries)['author']['name'])->toBe('Admin User')
+        ->and(end($entries)['fields'][0]['value'])->toBe('Restock due Friday');
+});
+
+it('refuses a comment with an empty body', function () {
+    $this->postJson('/lathe/api/resources/comments?via=products/1/comments', ['body' => ''])->assertUnprocessable()->assertJsonValidationErrors('body');
+});
+
+it("offers Delete on the user's own comments only, and refuses a delete of another's", function () {
+    actAs('editor@lathephp.com');
+    $entries = collect($this->getJson('/lathe/api/resources/products/1/comments')->json('entries'));
+    $own = $entries->firstWhere('author.name', 'Editor User');
+    $admins = $entries->firstWhere('author.name', 'Admin User');
+
+    expect($entries->map(fn (array $entry) => [$entry['author']['name'], $entry['abilities']['delete']])->all())
+        ->toBe([['Admin User', false], ['Editor User', true], ['Admin User', false]]);
+
+    $this->deleteJson("/lathe/api/resources/comments/{$admins['id']}")->assertForbidden();
+    $this->deleteJson("/lathe/api/resources/comments/{$own['id']}")->assertOk();
+
+    expect(Comment::find($admins['id']))->not->toBeNull()
+        ->and(Comment::find($own['id']))->toBeNull();
+});
+
+it("tells the product's other commenters about a new comment, once each, and not its author", function () {
+    $admin = actAs('admin@lathephp.com');
+    $editor = User::where('email', 'editor@lathephp.com')->firstOrFail();
+
+    $this->postJson('/lathe/api/resources/comments?via=products/1/comments', ['body' => 'Restock due Friday'])->assertCreated();
+
+    $notes = $editor->notifications()->get();
+
+    expect($notes)->toHaveCount(1)
+        ->and($notes->first()->data['message'])->toBe('Admin User commented on '.Product::findOrFail(1)->name)
+        ->and($notes->first()->data['body'])->toBe('Restock due Friday')
+        ->and($admin->notifications()->count())->toBe(0);
+});
