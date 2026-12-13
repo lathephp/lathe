@@ -79,6 +79,9 @@ class ResourceQuery
 
     protected bool $lensOrdered = false;
 
+    /** Whether scoped() is building its query, so a read of it from inside fails fast. */
+    private bool $building = false;
+
     /** @var \Closure(LatheRequest, Builder<Model>): Builder<Model>|null A relation field's relatableQuery(). */
     protected ?\Closure $fieldHook = null;
 
@@ -176,40 +179,58 @@ class ResourceQuery
     public function scoped(): Builder
     {
         if ($this->scoped === null) {
-            $query = $this->relation !== null ? clone $this->relation->getQuery() : $this->resource::query();
-
-            foreach ($this->withoutScopes as $scope) {
-                $query->withoutGlobalScope($scope);
+            if ($this->building) {
+                throw new \LogicException('ResourceQuery::scoped() was called while it builds the query: code that runs inside it, such as a lens query() or applySort(), reads the Builder it was handed.');
             }
 
-            // A through relation joins its middle table, whose columns would mix into the row.
-            if ($this->relation instanceof HasOneOrManyThrough) {
-                $query->select($query->getModel()->getTable().'.*');
+            $this->building = true;
+
+            try {
+                $this->scoped = $this->buildScoped();
+            } finally {
+                $this->building = false;
             }
-
-            // The join of a pivot relation would mix the pivot's id into the row, so pick the columns.
-            if (($relation = $this->relation) instanceof BelongsToMany) {
-                $query->select([$query->getModel()->getTable().'.*', ...array_map(
-                    fn (string $column) => $relation->getTable().'.'.$column.' as pivot_'.$column,
-                    $this->pivotColumns(),
-                )]);
-            }
-
-            $query = $this->applyHook($this->applyTrashed($query));
-
-            // Tabs, filters and search are the index's view; a record lookup ignores them.
-            // A grouped lens keeps the Resource's tabs, as a WHERE before its GROUP BY.
-            $this->scoped = $this->lens !== null ? $this->applyLens($this->groupedRowKey() !== null ? $this->applyTab($query) : $query) : match ($this->context) {
-                // A relation panel has no tabs of its own: the related index's tabs never narrow it.
-                QueryContext::Index => $this->relation !== null
-                    ? $this->applyFilters($this->applySearch($query))
-                    : $this->applyFilters($this->applySearch($this->applySavedTab($this->applyTab($query)))),
-                QueryContext::Search => $this->applySearch($query),
-                default => $query,
-            };
         }
 
         return clone $this->scoped;
+    }
+
+    /**
+     * @return Builder<Model>
+     */
+    private function buildScoped(): Builder
+    {
+        $query = $this->relation !== null ? clone $this->relation->getQuery() : $this->resource::query();
+
+        foreach ($this->withoutScopes as $scope) {
+            $query->withoutGlobalScope($scope);
+        }
+
+        // A through relation joins its middle table, whose columns would mix into the row.
+        if ($this->relation instanceof HasOneOrManyThrough) {
+            $query->select($query->getModel()->getTable().'.*');
+        }
+
+        // The join of a pivot relation would mix the pivot's id into the row, so pick the columns.
+        if (($relation = $this->relation) instanceof BelongsToMany) {
+            $query->select([$query->getModel()->getTable().'.*', ...array_map(
+                fn (string $column) => $relation->getTable().'.'.$column.' as pivot_'.$column,
+                $this->pivotColumns(),
+            )]);
+        }
+
+        $query = $this->applyHook($this->applyTrashed($query));
+
+        // Tabs, filters and search are the index's view; a record lookup ignores them.
+        // A grouped lens keeps the Resource's tabs, as a WHERE before its GROUP BY.
+        return $this->lens !== null ? $this->applyLens($this->groupedRowKey() !== null ? $this->applyTab($query) : $query) : match ($this->context) {
+            // A relation panel has no tabs of its own: the related index's tabs never narrow it.
+            QueryContext::Index => $this->relation !== null
+                ? $this->applyFilters($this->applySearch($query))
+                : $this->applyFilters($this->applySearch($this->applySavedTab($this->applyTab($query)))),
+            QueryContext::Search => $this->applySearch($query),
+            default => $query,
+        };
     }
 
     /**
