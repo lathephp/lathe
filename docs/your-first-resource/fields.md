@@ -63,6 +63,17 @@ Field::make('Created', 'created_at')
 Field::text('Salary')->canSeeWhen('viewSalary');
 ```
 
+## A label for the record page
+
+`detailLabel()` gives the field another label on the record page. The closure gets the record and the request, and its answer is the label. The index, the forms, the preview panel, the peek, the filters and export headings keep the label you passed to the factory:
+
+```php
+Field::currency('Total', 'total_cents')
+    ->detailLabel(fn (Order $order) => "Total ({$order->items_count} items)");
+```
+
+The record page loads the counts of its `withCount()` relation panels before it asks the closure, so `items_count` holds the real count.
+
 ## Computed fields
 
 Pass a closure as the attribute to show a value that is not a column. The closure takes the model. A computed field is read-only, so it is off the forms and cannot be sorted.

@@ -116,6 +116,11 @@ class Field implements JsonSerializable
     /** The hideFromPreview() argument, kept apart because the preview panel ignores showOnPreview(). */
     protected bool|Closure|null $previewHide = null;
 
+    /** Its section's hideFromDetail() argument, checked on top of the field's own Detail rule. */
+    protected bool|Closure $sectionDetailHide = false;
+
+    protected ?Closure $detailLabel = null;
+
     protected ?Closure $seeCallback = null;
 
     /** @var \WeakMap<LatheRequest, bool>|null */
@@ -695,6 +700,18 @@ class Field implements JsonSerializable
         return $this->label;
     }
 
+    /**
+     * The label on the record page, from a closure given the record and the request. Every
+     * other place keeps label().
+     */
+    public function detailLabel(Closure $label): static
+    {
+        $this->mutate();
+        $this->detailLabel = $label;
+
+        return $this;
+    }
+
     // Visibility
 
     public function showOnIndex(bool|Closure $show = true): static
@@ -775,6 +792,21 @@ class Field implements JsonSerializable
         ], [$request, $model]);
     }
 
+    /**
+     * Take the hideFromDetail() rule of the section the field sits in.
+     *
+     * @internal
+     */
+    public function hideFromDetailWithSection(bool|Closure $hide): static
+    {
+        if ($this->sectionDetailHide !== $hide) {
+            $this->mutate();
+            $this->sectionDetailHide = $hide;
+        }
+
+        return $this;
+    }
+
     public function hideWhenPeeking(bool|Closure $hide = true): static
     {
         return $this->setVisibility(FieldContext::Peeking, $hide, hide: true);
@@ -811,6 +843,13 @@ class Field implements JsonSerializable
     public function isShownOn(FieldContext $context, ?LatheRequest $request = null, mixed $model = null): bool
     {
         if ($context->isForm() && $this->isComputed()) {
+            return false;
+        }
+
+        if ($context === FieldContext::Detail && $this->sectionDetailHide !== false && (
+            $this->sectionDetailHide === true
+            || (bool) Evaluator::for($request)->call($this->sectionDetailHide, ['record' => $model, 'request' => $request], [$model, $request])
+        )) {
             return false;
         }
 
@@ -1646,10 +1685,20 @@ class Field implements JsonSerializable
 
         return [
             ...$this->jsonSerialize(),
+            ...($context === FieldContext::Detail && $this->detailLabel !== null && $model !== null
+                ? ['label' => $this->resolveDetailLabel($this->detailLabel, $request, $model)]
+                : []),
             'readonly' => $immutable || $this->isReadonly($request, $model),
             'required' => $this->isRequired($request, $model),
             'immutable' => $immutable,
         ];
+    }
+
+    private function resolveDetailLabel(Closure $label, LatheRequest $request, Model $model): string
+    {
+        $text = Evaluator::for($request)->call($label, ['record' => $model, 'request' => $request], [$model, $request]);
+
+        return is_scalar($text) ? (string) $text : $this->label;
     }
 
     /**

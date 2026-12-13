@@ -89,10 +89,8 @@ class SectionPresenter
         $loose = $defaultHeading === null ? null : Section::make($defaultHeading, self::looseFields($items));
         $blocks = $presenter->blocks($items, $loose);
 
-        if ($context->isForm()) {
-            $blocks = self::filterLayoutForForm($blocks);
-        }
-
+        // An empty panel goes before the toolbar is placed, so it cannot take the toolbar with it.
+        $blocks = $context->isForm() ? self::filterLayoutForForm($blocks) : self::withoutEmptyPanels($blocks);
         $placed = false;
 
         return self::withToolbar($blocks, $placed);
@@ -130,6 +128,38 @@ class SectionPresenter
                     $kept[] = $block;
                 }
             }
+        }
+
+        return $kept;
+    }
+
+    /**
+     * Drop every panel left with no field for the record, inside grids and tabs too; a page
+     * draws no empty card.
+     *
+     * @param  list<Block>  $layout
+     * @return list<Block>
+     */
+    private static function withoutEmptyPanels(array $layout): array
+    {
+        $kept = [];
+
+        foreach ($layout as $block) {
+            if ($block['type'] === 'panel' && $block['fields'] === []) {
+                continue;
+            }
+
+            if ($block['type'] === 'grid') {
+                $block['items'] = self::withoutEmptyPanels(self::blocksIn($block['items']));
+            } elseif ($block['type'] === 'tab-group') {
+                $block['tabs'] = array_map(function (array $tab) {
+                    $tab['items'] = self::withoutEmptyPanels(self::blocksIn($tab['items'] ?? []));
+
+                    return $tab;
+                }, self::blocksIn($block['tabs']));
+            }
+
+            $kept[] = $block;
         }
 
         return $kept;
@@ -227,6 +257,11 @@ class SectionPresenter
 
                 foreach ($item->getFields() as $field) {
                     $this->collectField($field, $item->getAttribute(), true, $item->getColumns());
+
+                    // The field carries its section's rule, so every reader of the Detail fields drops it.
+                    if ($item->getHideFromDetail() !== false) {
+                        $field->hideFromDetailWithSection($item->getHideFromDetail());
+                    }
                 }
             } elseif ($item instanceof Grid) {
                 $this->collect($item->getItems(), null, $item->getColumns());

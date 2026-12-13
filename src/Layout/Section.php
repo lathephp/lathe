@@ -2,6 +2,7 @@
 
 namespace Lathe\Layout;
 
+use Closure;
 use Illuminate\Support\Str;
 use Lathe\Field\Field;
 use Lathe\Support\SafeHtml;
@@ -40,6 +41,8 @@ class Section
     protected ?int $columnSpan = null;
 
     protected bool $borderless = false;
+
+    protected bool|Closure $hideFromDetail = false;
 
     /**
      * @param  list<mixed>  $fields
@@ -157,6 +160,22 @@ class Section
         $this->borderless = $borderless;
 
         return $this;
+    }
+
+    /**
+     * Hide the section on the record page: true, or a closure given the record and the request.
+     * Its fields leave the page with it; the forms ignore this.
+     */
+    public function hideFromDetail(bool|Closure $hide = true): static
+    {
+        $this->hideFromDetail = $hide;
+
+        return $this;
+    }
+
+    public function getHideFromDetail(): bool|Closure
+    {
+        return $this->hideFromDetail;
     }
 
     public function getName(): string

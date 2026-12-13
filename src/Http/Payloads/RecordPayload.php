@@ -54,11 +54,12 @@ class RecordPayload
         $title = $resource->definition()->getTitle();
         // One query counts every withCount relation, so a relation tab shows its count before its panel loads.
         $counted = array_values(array_filter($fields, fn (Field $field) => $field instanceof RelationField && $field->showsCount()));
+        // Counted before the cells, so a detailLabel() closure reads them.
+        ResourceRelationCountPreloader::preload(collect([$model]), array_map(fn (Field $field) => $field->attribute(), $counted));
         $cells = array_map(
             fn (Field $field) => [...$field->schema(FieldContext::Detail, $this->request, $model), ...$field->cell($model)],
             $fields,
         );
-        ResourceRelationCountPreloader::preload(collect([$model]), array_map(fn (Field $field) => $field->attribute(), $counted));
         $counts = [];
 
         foreach ($counted as $field) {

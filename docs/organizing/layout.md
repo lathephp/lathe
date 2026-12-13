@@ -109,6 +109,19 @@ Section::make('Address', [
 
 Inside a grid, `columnSpan()` sets how many of the grid's columns the section covers.
 
+### Hide a section on the record page
+
+`hideFromDetail()` hides a section on the record page. Give it `true`, or a closure that gets the record and the request and returns true to hide. The section's fields leave the page with it, values included, and the create and edit forms still show them under their own rules:
+
+```php
+Section::make('Cancellation', [
+    Field::dateTime('Cancelled at', 'cancelled_at'),
+    Field::text('Reason', 'cancellation_reason'),
+])->hideFromDetail(fn (Order $order) => $order->status !== 'cancelled'),
+```
+
+A section whose fields all hide for the record, by `hideFromDetail()`, `canSee()` or the section's own rule, draws no card on the record page. When that section is the first, the toolbar moves to the next section.
+
 ## Tabs
 
 Tabs split a page into views, such as Details, Settings and Relations. Create a group with `Tab::group()` and put `Tab::make()` objects in it:

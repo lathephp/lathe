@@ -1609,6 +1609,7 @@ Lathe\Field\Evaluator::namesRecord(Closure $callback): bool
 Lathe\Field\Evaluator::recordClass(Closure $callback): ?string
 Lathe\Field\Field::$macros  [protected]
 Lathe\Field\Field::?Closure $computed  [protected]
+Lathe\Field\Field::?Closure $detailLabel  [protected]
 Lathe\Field\Field::?Closure $displayCallback  [protected]
 Lathe\Field\Field::?Closure $fillCallback  [protected]
 Lathe\Field\Field::?Closure $filterCallback  [protected]
@@ -1635,6 +1636,7 @@ Lathe\Field\Field::Closure|bool $cellBold  [protected]
 Lathe\Field\Field::Closure|bool $immutable  [protected]
 Lathe\Field\Field::Closure|bool $readonly  [protected]
 Lathe\Field\Field::Closure|bool $required  [protected]
+Lathe\Field\Field::Closure|bool $sectionDetailHide  [protected]
 Lathe\Field\Field::Closure|bool|null $previewHide  [protected]
 Lathe\Field\Field::Closure|string|null $cellTone  [protected]
 Lathe\Field\Field::Closure|string|null $inlineToast  [protected]
@@ -1680,6 +1682,7 @@ Lathe\Field\Field::dependencies(): array
 Lathe\Field\Field::dependsOn(array|string $attributes, ?Closure $callback = NULL): static
 Lathe\Field\Field::dependsOnCreating(array|string $attributes, Closure $callback): static
 Lathe\Field\Field::dependsOnUpdating(array|string $attributes, Closure $callback): static
+Lathe\Field\Field::detailLabel(Closure $label): static
 Lathe\Field\Field::displayUsing(Closure $callback): static
 Lathe\Field\Field::evaluate(Closure $callback, array $values = array ( ), array $positional = array ( )): mixed  [protected]
 Lathe\Field\Field::exceptOnForms(): static
@@ -3044,6 +3047,7 @@ Lathe\Layout\Section::?int $columnSpan  [protected]
 Lathe\Layout\Section::?int $columns  [protected]
 Lathe\Layout\Section::?int $limit  [protected]
 Lathe\Layout\Section::?string $help  [protected]
+Lathe\Layout\Section::Closure|bool $hideFromDetail  [protected]
 Lathe\Layout\Section::__construct(Stringable|string $name, array $fields = array ( ), ?string $attribute = NULL)
 Lathe\Layout\Section::array $fields  [protected]
 Lathe\Layout\Section::bool $borderless  [protected]
@@ -3063,9 +3067,11 @@ Lathe\Layout\Section::getAttribute(): string
 Lathe\Layout\Section::getColumnSpan(): ?int
 Lathe\Layout\Section::getColumns(): ?int
 Lathe\Layout\Section::getFields(): array
+Lathe\Layout\Section::getHideFromDetail(): Closure|bool
 Lathe\Layout\Section::getName(): string
 Lathe\Layout\Section::headingInCard(bool $inCard = true): static
 Lathe\Layout\Section::help(string $html): static
+Lathe\Layout\Section::hideFromDetail(Closure|bool $hide = true): static
 Lathe\Layout\Section::hideHeading(bool $hide = true): static
 Lathe\Layout\Section::limit(int $limit): static
 Lathe\Layout\Section::make(Stringable|string $name, array $fields = array ( ), ?string $attribute = NULL): static  [static]
