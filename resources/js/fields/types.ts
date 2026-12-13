@@ -135,6 +135,8 @@ export interface RelationFieldSchema extends FieldSchema {
   perPageOptions: number[] | null;
   /** A save, attach or detach in the panel reloads the record page's own fields. */
   refreshesRecord?: boolean;
+  /** Set by asThread(): the panel draws as a thread, its entries by the related model's author relation. */
+  thread?: { author: string } | null;
 }
 
 export type LayoutBlock = PanelBlock | GridBlock | TabGroupBlock | RelationBlock;

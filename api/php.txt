@@ -2085,9 +2085,12 @@ Lathe\Field\Relations\BelongsToManyField::pivotFieldsFor(Lathe\Http\Requests\Lat
 Lathe\Field\Relations\BelongsToManyField::resolve(object $record, ?string $attribute = NULL): mixed
 Lathe\Field\Relations\BelongsToManyField::string $component  [protected]
 Lathe\Field\Relations\HasManyField::__construct(string $label, Closure|string|null $attribute = NULL, ?Closure $resolver = NULL)
+Lathe\Field\Relations\HasManyField::asThread(string $author): static
 Lathe\Field\Relations\HasManyField::createsThroughPanel(): bool
+Lathe\Field\Relations\HasManyField::isThread(): bool
 Lathe\Field\Relations\HasManyField::kind(): string
 Lathe\Field\Relations\HasManyField::string $component  [protected]
+Lathe\Field\Relations\HasManyField::threadAuthor(): ?string
 Lathe\Field\Relations\HasManyThroughField::__construct(string $label, Closure|string|null $attribute = NULL, ?Closure $resolver = NULL)
 Lathe\Field\Relations\HasManyThroughField::kind(): string
 Lathe\Field\Relations\HasManyThroughField::string $component  [protected]

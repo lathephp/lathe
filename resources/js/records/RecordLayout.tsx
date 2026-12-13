@@ -12,6 +12,8 @@ import { Button, CollapsibleTrigger } from '../components/ui/Button';
 
 // Panels draw only on detail pages, so a form never loads the table code they share with the index.
 const RelationPanel = lazy(() => import('../relations/RelationPanel').then((module) => ({ default: module.RelationPanel })));
+// A thread is a chunk of its own, so a record page without one never loads it.
+const Thread = lazy(() => import('../relations/Thread').then((module) => ({ default: module.Thread })));
 
 const columnClass: Record<number, string> = {
   1: 'md:grid-cols-1',
@@ -108,7 +110,7 @@ function Block({ block, ...props }: RecordLayoutProps & { block: LayoutBlock; lo
   if (block.type === 'relation-field') {
     return props.parent !== undefined && panelKinds.includes(field.kind) ? (
       <Suspense fallback={null}>
-        <RelationPanel parent={props.parent} field={field} />
+        {field.thread != null ? <Thread parent={props.parent} field={field} /> : <RelationPanel parent={props.parent} field={field} />}
       </Suspense>
     ) : null;
   }

@@ -7,8 +7,10 @@ use Illuminate\Http\JsonResponse;
 use Lathe\Auth\ResourceAuthorization;
 use Lathe\Field\Field;
 use Lathe\Field\FieldContext;
+use Lathe\Field\Relations\HasManyField;
 use Lathe\Field\Relations\RelationField;
 use Lathe\Http\Payloads\RelationIndexPayload;
+use Lathe\Http\Payloads\ThreadPayload;
 use Lathe\Http\Requests\LatheRequest;
 use Lathe\Query\QueryContext;
 use Lathe\Query\ResourceQuery;
@@ -42,6 +44,11 @@ class RelationIndexController
 
         abort_unless($related !== null && $relation instanceof Relation, 404);
         abort_unless($authorization->allows($request->user(), $related, 'viewAny'), 403, $authorization->denialMessage($related));
+
+        // A thread reads its newest entries, oldest first, by the server's page and order.
+        if ($field instanceof HasManyField && $field->isThread()) {
+            return new JsonResponse(app(ThreadPayload::class)->build($related, $parent, $field, $relation));
+        }
 
         return new JsonResponse($payload->build($related, $parent, $field, $relation));
     }

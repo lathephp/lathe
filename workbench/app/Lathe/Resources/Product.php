@@ -48,7 +48,8 @@ class Product extends Resource
             // Read from the Tags, so the Tags panel reloads it after each save there.
             Field::text('First tag', fn (ProductModel $product) => $product->tags()->orderByPivot('position')->orderBy('tags.id')->value('name'))->onlyOnDetail(),
             Field::morphToMany('Tags')->pivotFields([Field::number('Position')->min(0)->max(1000)->step(1)->rules('integer')->required()->inline()])->pivotActions(fn () => [MoveToFirst::make()])->refreshesRecord(),
-            Field::morphMany('Comments'),
+            // The product's conversation: each comment with its author, newest last, and a composer.
+            Field::morphMany('Comments')->asThread(author: 'user'),
         ];
     }
 

@@ -311,6 +311,15 @@ Field::text('First tag', fn (Product $product) => $product->tags()->orderByPivot
 Field::morphToMany('Tags')->refreshesRecord(),
 ```
 
+### Threads
+
+`asThread(author: ...)` draws a hasMany or morphMany panel as a conversation instead of a table. Each record is an entry with its author's avatar and name, its time ("2 hours ago", the full date on hover) and the related Resource's own detail fields as its body. The newest 50 entries show, oldest first, and Show earlier loads the ones before them. `author` names the related model's belongsTo relation to the user who wrote it; the author's name and avatar come from the Resource that lists that model, else from its `name`.
+
+```php
+// On Product: comments belong to a user through Comment::user().
+Field::morphMany('Comments')->asThread(author: 'user'),
+```
+
 ## Pickers
 
 ### Search

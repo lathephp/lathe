@@ -10,6 +10,8 @@ import { RecordLayout } from './RecordLayout';
 
 // The panels load their table code only when a tab opens, as they did inside RecordLayout.
 const RelationPanel = lazy(() => import('../relations/RelationPanel').then((module) => ({ default: module.RelationPanel })));
+// A thread is a chunk of its own, so a record page without one never loads it.
+const Thread = lazy(() => import('../relations/Thread').then((module) => ({ default: module.Thread })));
 // The History card and its request wait until a record that keeps a log shows it.
 const HistoryCard = lazy(() => import('./HistoryCard').then((module) => ({ default: module.HistoryCard })));
 
@@ -267,16 +269,20 @@ function RelationTabs({ parent, tabs, counts, active, opened, onSelect }: { pare
           {opened.has(index) ? (
             <Suspense fallback={null}>
               {/* A tab shows its panel open; collapsed() folds it only outside a tab. */}
-              <RelationPanel
-                parent={parent}
-                field={{ ...field, collapsed: false }}
-                tab={{
-                  actions: index === active ? actions : null,
-                  onCount: (count) => {
-                    setLoaded((current) => (current[field.key] === count ? current : { ...current, [field.key]: count }));
-                  },
-                }}
-              />
+              {field.thread != null ? (
+                <Thread parent={parent} field={field} />
+              ) : (
+                <RelationPanel
+                  parent={parent}
+                  field={{ ...field, collapsed: false }}
+                  tab={{
+                    actions: index === active ? actions : null,
+                    onCount: (count) => {
+                      setLoaded((current) => (current[field.key] === count ? current : { ...current, [field.key]: count }));
+                    },
+                  }}
+                />
+              )}
             </Suspense>
           ) : null}
         </div>
