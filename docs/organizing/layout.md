@@ -111,7 +111,7 @@ Inside a grid, `columnSpan()` sets how many of the grid's columns the section co
 
 ### Hide a section on the record page
 
-`hideFromDetail()` hides a section on the record page. Give it `true`, or a closure that gets the record and the request and returns true to hide. The section's fields leave the page with it, values included, and the create and edit forms still show them under their own rules:
+`hideFromDetail()` hides a section on the record page. Give it `true`, or a closure that gets the record and the request and returns true to hide. The section's fields leave the page with it, values included, and the create and edit forms still show them under their own rules. Where it shows, the record page draws the section as a card of its own under its name, beside Details:
 
 ```php
 Section::make('Cancellation', [

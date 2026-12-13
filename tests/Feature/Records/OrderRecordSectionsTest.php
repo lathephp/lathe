@@ -36,7 +36,10 @@ it('shows the Cancellation section with its two fields on a cancelled order page
     $panel = collect($record['layout'])->firstWhere('name', 'Cancellation');
     $values = array_column($record['fields'], 'value', 'key');
 
+    // A section that fits the record draws as a card of its own; the others fold into Details.
     expect($panel['fields'])->toBe(['cancelled_at', 'cancellation_reason'])
+        ->and($panel['ownCard'])->toBeTrue()
+        ->and(collect($record['layout'])->firstWhere('name', 'Order')['ownCard'])->toBeFalse()
         ->and($values['cancellation_reason'])->toBe($order->cancellation_reason)
         ->and($values['cancelled_at'])->not->toBeNull();
 });

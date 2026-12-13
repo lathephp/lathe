@@ -83,6 +83,8 @@ export interface PanelBlock {
   columns: number | null;
   columnSpan: number | null;
   borderless: boolean;
+  /** The section fits the record (hideFromDetail()): the record page draws it as a card of its own. */
+  ownCard?: boolean;
 }
 
 export interface GridBlock {

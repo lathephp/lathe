@@ -36,6 +36,8 @@ interface Columns {
   tabs: RelationFieldSchema[];
   wide: DetailFieldData[];
   details: DetailFieldData[];
+  /** The sections that fit the record, each a card of its own under its name. */
+  cards: { name: string; fields: DetailFieldData[] }[];
   singular: SingularCard[];
 }
 
@@ -61,7 +63,7 @@ function relationKeys(blocks: LayoutBlock[]): string[] {
 function columns(record: DetailRecord): Columns {
   const byKey = new Map(record.fields.map((field) => [field.key, field]));
   const left = new Set([record.header?.badge, record.header?.meta, record.titleKey, ...relationKeys(record.layout)]);
-  const result: Columns = { tabs: [], wide: [], details: [], singular: [] };
+  const result: Columns = { tabs: [], wide: [], details: [], cards: [], singular: [] };
 
   function walk(blocks: LayoutBlock[]) {
     for (const block of blocks) {
@@ -72,6 +74,12 @@ function columns(record: DetailRecord): Columns {
           walk(tab.items);
         });
       } else if (block.type === 'panel') {
+        const card = block.ownCard === true ? { name: block.name, fields: [] as DetailFieldData[] } : null;
+
+        if (card !== null) {
+          result.cards.push(card);
+        }
+
         for (const key of block.fields) {
           const field = byKey.get(key);
 
@@ -84,7 +92,7 @@ function columns(record: DetailRecord): Columns {
           } else if (field.stacked) {
             result.wide.push(field);
           } else {
-            result.details.push(field);
+            (card?.fields ?? result.details).push(field);
           }
         }
       } else if (block.type === 'relation-field') {
@@ -115,7 +123,7 @@ function columns(record: DetailRecord): Columns {
  */
 export function RecordColumns({ record, parent }: { record: DetailRecord; parent: Parent }) {
   const { __ } = useTranslation();
-  const { tabs, wide, details, singular } = columns(record);
+  const { tabs, wide, details, cards, singular } = columns(record);
   const [active, setActive] = useState(() => initialTab(tabs));
   // A tab mounts when it first opens, so its panel loads then.
   const [opened, setOpened] = useState<ReadonlySet<number>>(() => new Set([active]));
@@ -131,21 +139,8 @@ export function RecordColumns({ record, parent }: { record: DetailRecord; parent
 
   // The full log is the Action Events panel the server adds to a record that keeps one.
   const log = tabs.findIndex((field) => field.relationship === 'actions');
-  const detailsCard =
-    details.length === 0 ? null : (
-      <FieldCard label={__('Details')}>
-        <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2.5 px-5 py-4 text-[13px] leading-[18px]">
-          {details.map((field) => (
-            <div key={field.key} className="contents">
-              <dt className="text-muted-foreground">{field.label}</dt>
-              <dd className={cn('min-w-0 break-words', field.textAlign === 'right' && 'text-end', field.textAlign === 'center' && 'text-center')}>
-                <DetailField field={field} />
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </FieldCard>
-    );
+  const detailsCard = details.length === 0 ? null : <FieldList label={__('Details')} fields={details} />;
+  const ownCards = cards.filter((card) => card.fields.length > 0).map((card) => <FieldList key={card.name} label={card.name} fields={card.fields} />);
   // With nothing else to show, the Details card takes the main column.
   const mainHolds = tabs.length > 0 || wide.length > 0;
 
@@ -168,6 +163,7 @@ export function RecordColumns({ record, parent }: { record: DetailRecord; parent
       </div>
       <div data-detail-column="side" className="min-w-0 space-y-6">
         {mainHolds ? detailsCard : null}
+        {ownCards}
         {singular.map((card) =>
           card.block !== null ? (
             // RecordLayout draws a hasOne block as SingularRelationPanel, which then stays in the chunk forms share.
@@ -200,6 +196,24 @@ export function RecordColumns({ record, parent }: { record: DetailRecord; parent
 }
 
 /** A card of the record page: its heading in a header row over a bottom border, then its body. */
+/** A card of labelled field values, as Details lists them. */
+function FieldList({ label, fields }: { label: string; fields: DetailFieldData[] }) {
+  return (
+    <FieldCard label={label}>
+      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2.5 px-5 py-4 text-[13px] leading-[18px]">
+        {fields.map((field) => (
+          <div key={field.key} className="contents">
+            <dt className="text-muted-foreground">{field.label}</dt>
+            <dd className={cn('min-w-0 break-words', field.textAlign === 'right' && 'text-end', field.textAlign === 'center' && 'text-center')}>
+              <DetailField field={field} />
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </FieldCard>
+  );
+}
+
 function FieldCard({ label, children }: { label: string; children: ReactNode }) {
   return (
     <Card role="region" aria-label={label} className="gap-0 overflow-visible py-0 text-base">
@@ -270,7 +284,10 @@ function RelationTabs({ parent, tabs, counts, active, opened, onSelect }: { pare
             <Suspense fallback={null}>
               {/* A tab shows its panel open; collapsed() folds it only outside a tab. */}
               {field.thread != null ? (
-                <Thread parent={parent} field={field} />
+                // The tab's card draws no inset of its own; a table runs edge to edge, a thread does not.
+                <div className="px-5 py-4">
+                  <Thread parent={parent} field={field} />
+                </div>
               ) : (
                 <RelationPanel
                   parent={parent}

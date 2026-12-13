@@ -98,12 +98,12 @@ it('builds panel, grid and tab-group blocks, with a first Details panel carrying
     expect($layout[0])->toBe([
         'type' => 'panel', 'attribute' => 'details', 'name' => 'Details', 'fields' => ['number'], 'toolbar' => true,
         'collapsible' => false, 'collapsed' => false, 'hideHeading' => false, 'headingInCard' => false,
-        'help' => null, 'limit' => null, 'columns' => null, 'columnSpan' => null, 'borderless' => false,
+        'help' => null, 'limit' => null, 'columns' => null, 'columnSpan' => null, 'borderless' => false, 'ownCard' => false,
     ])
         ->and($layout[1])->toBe([
             'type' => 'panel', 'attribute' => 'money', 'name' => 'Money', 'fields' => ['total_cents'], 'toolbar' => false,
             'collapsible' => false, 'collapsed' => false, 'hideHeading' => false, 'headingInCard' => false,
-            'help' => ['__html' => '<b>ok</b>'], 'limit' => 3, 'columns' => 2, 'columnSpan' => 2, 'borderless' => true,
+            'help' => ['__html' => '<b>ok</b>'], 'limit' => 3, 'columns' => 2, 'columnSpan' => 2, 'borderless' => true, 'ownCard' => false,
         ])
         ->and($layout[2]['type'])->toBe('grid')
         ->and($layout[2]['columns'])->toBe(2)
@@ -119,7 +119,7 @@ it('builds panel, grid and tab-group blocks, with a first Details panel carrying
                 'items' => [[
                     'type' => 'panel', 'attribute' => 'notes-fields', 'name' => 'Notes', 'fields' => ['updated_at'], 'toolbar' => false,
                     'collapsible' => false, 'collapsed' => false, 'hideHeading' => true, 'headingInCard' => false,
-                    'help' => null, 'limit' => null, 'columns' => 3, 'columnSpan' => null, 'borderless' => false,
+                    'help' => null, 'limit' => null, 'columns' => 3, 'columnSpan' => null, 'borderless' => false, 'ownCard' => false,
                 ]],
             ]],
         ]);

@@ -192,6 +192,20 @@ describe('record columns', () => {
     expect(details.queryByText('Customer')).toBeNull();
   });
 
+  it('draws a section that fits the record as a card of its own, under its name', () => {
+    renderOrder({ items: 1 }, {
+      fields: [...orderFields, field('cancellation_reason', 'Reason', 'Duplicate order')],
+      layout: [...orderLayout, panel('cancellation', 'Cancellation', ['cancellation_reason'], { ownCard: true })],
+    });
+
+    const side = within(document.querySelector<HTMLElement>('[data-detail-column="side"]') as HTMLElement);
+    const card = within(side.getByRole('region', { name: 'Cancellation' }));
+
+    expect(card.getByText('Reason')).toBeTruthy();
+    expect(card.getByText('Duplicate order')).toBeTruthy();
+    expect(within(screen.getByRole('region', { name: 'Details' })).queryByText('Reason')).toBeNull();
+  });
+
   it('shows the customer in a card of its own, linked to its page', () => {
     renderOrder({ items: 1 });
 

@@ -229,6 +229,8 @@ class Section
             'columns' => $this->columns,
             'columnSpan' => $this->columnSpan,
             'borderless' => $this->borderless,
+            // A section that fits the record draws as a card of its own on the record page.
+            'ownCard' => $this->hideFromDetail !== false,
         ];
     }
 }
