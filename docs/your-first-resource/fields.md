@@ -672,6 +672,21 @@ Field::number('Total')->dependsOn(['quantity', 'price'], function (FieldPatch $f
 
 A patch has `show()`, `hide()`, `setValue()`, `options()`, `readonly()`, `required()`, and `min()` and `max()`, which bound a date picker (null lifts the bound). Without a callback, `dependsOn()` only names the fields the lookup watches, for what the field works out itself, such as a date's Closure bound. `FormData` has `get()`, `has()`, `boolean()`, `file()`, `all()`, `resource()` and `request()`. For a `belongsTo` field, `get()` returns the picked record's key, so `Product::find($formData->get('product'))` finds it. A patch never overwrites a value the user typed. A cascade stops at depth five, and a closure that throws keeps the previous state and shows a retry toast.
 
+A sub-field of a repeater can depend on a sibling in the same row. Its closure gets that row's values as the form data, so `get()` reads the row and never another row or the rest of the form. Its patch changes only that row. Here a Product pick fills the row's Price:
+
+```php
+Field::repeater('Items')->asHasMany('items')->fields([
+    Field::select('Product', 'product_id')->required()->searchable()
+        ->options(fn () => Product::query()->orderBy('name')->pluck('name', 'id')->all()),
+    Field::currency('Price', 'price_cents')->asMinorUnits()->required()
+        ->dependsOn('product_id', fn (FieldPatch $field, FormData $row) => ($product = Product::find($row->get('product_id')))
+            ? $field->setValue(number_format($product->price_cents / 100, 2, '.', ''))
+            : null),
+]);
+```
+
+Set the value as the form holds it: a currency field with `asMinorUnits()` shows 24.99 for 2499. A Price the user typed in one row stays as typed, whatever is picked in that row or another. A row cascades inside itself, at most five rounds deep. The same works in an action's form. In a row, the browser applies only `setValue()`; the other patch methods have no effect there yet.
+
 ## Filterable fields
 
 `filterable()` builds a filter for the field and adds it to the index.
