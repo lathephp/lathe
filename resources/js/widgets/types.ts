@@ -71,6 +71,8 @@ export interface ValueResult extends NumberDisplay {
   lowerIsBetter?: boolean;
   /** The line under the figure, sent only when the card has one. */
   description?: string;
+  /** The numbers of the line under the figure, sent only when the card has one. */
+  sparkline?: number[];
 }
 
 export interface ProgressResult extends NumberDisplay {

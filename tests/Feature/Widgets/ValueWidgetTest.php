@@ -307,3 +307,10 @@ it('sends the description under the figure, from a string or from the result and
 it('sends no description when the card has none', function () {
     expect(valueOf(new ValueOrders, ['range' => 30]))->not->toHaveKey('description');
 });
+
+it('sends the sparkline the closure returns, and no key when the card has none', function () {
+    $drawn = (new ValueOrders)->sparkline(fn (LatheRequest $request) => [1, 2.5, 3]);
+
+    expect(valueOf($drawn, ['range' => 30])['sparkline'])->toBe([1, 2.5, 3])
+        ->and(valueOf(new ValueOrders, ['range' => 30]))->not->toHaveKey('sparkline');
+});

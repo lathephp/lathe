@@ -26,6 +26,13 @@ class ValueResult implements JsonSerializable
     /** The line under the figure, which ValueWidget::description() sets. */
     public ?string $description = null;
 
+    /**
+     * The numbers of the line under the figure, which ValueWidget::sparkline() sets.
+     *
+     * @var list<int|float>|null
+     */
+    public ?array $sparkline = null;
+
     protected ?Closure $transformCallback = null;
 
     /** @var (Closure(int|float): (int|float))|null */
@@ -144,6 +151,7 @@ class ValueResult implements JsonSerializable
             'precision' => $this->roundedTo,
             'roundingMode' => $this->roundedBy,
             ...($this->description === null ? [] : ['description' => $this->description]),
+            ...($this->sparkline === null ? [] : ['sparkline' => $this->sparkline]),
         ];
     }
 

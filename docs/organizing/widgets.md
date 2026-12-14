@@ -305,6 +305,21 @@ Revenue::make()->description(fn (ValueResult $result, LatheRequest $request) => 
 
 A card with no description draws no empty line.
 
+`sparkline()` draws a line under the number. Pass a Closure that gets the request and returns the numbers to draw, one point each, so the line can follow the selected range:
+
+```php
+use Lathe\Widgets\AggregateQuery;
+
+Revenue::make()->sparkline(fn (LatheRequest $request) => array_values(AggregateQuery::for(Order::query())
+    ->sum('total_cents')
+    ->dateColumn('placed_at')
+    ->byDays(30)
+    ->trend()
+    ->data));
+```
+
+The line fills the width of the card, at 2 rem high, between the number and the change. The Closure runs with the value, so a cached card holds its line. A query that reads through `AggregateQuery` adds its table to the card's cache tags; for a plain query, name the tables with `cacheTags()`. A card with no sparkline draws no empty space.
+
 The helpers return a `ValueResult`. To build one by hand, use `new ValueResult($current, $previous)`. Its methods:
 
 | Method | Effect |

@@ -4,6 +4,7 @@ import { cn } from '../lib/cn';
 import { formatMetric } from './number';
 import type { ValueResult, WidgetRendererProps } from './types';
 import { Button } from '../components/ui/Button';
+import { seriesOf, Sparkline } from '../fields/display/Sparkline';
 
 /** One number, the number before it and the change between them. */
 export function ValueCard({ value }: WidgetRendererProps) {
@@ -24,6 +25,8 @@ export function ValueCard({ value }: WidgetRendererProps) {
   const short = formatMetric(number, result);
   // A rise is good unless the result says lower is better.
   const good = direction === 'flat' ? null : (direction === 'up') !== (result.lowerIsBetter === true);
+
+  const trend = seriesOf(result.sparkline);
 
   return (
     // A container, so the headline's type follows the card's width.
@@ -61,6 +64,8 @@ export function ValueCard({ value }: WidgetRendererProps) {
           </Button>
         )}
       </div>
+      {/* Under the figure's line and as wide as the card, so a quarter-width card keeps its figure whole. */}
+      {trend.length > 0 && <Sparkline series={trend} width={120} height={32} bars={false} label={__('Trend over the range')} fluid />}
       <div className="flex flex-wrap items-center gap-2 text-xs">
         {change !== null && (
           // A phone shows the change as coloured text alone, without the badge and the previous value.

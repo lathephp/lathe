@@ -39,6 +39,9 @@ abstract class ValueWidget extends Widget
     /** @var string|(Closure(ValueResult, LatheRequest): ?string)|null */
     protected string|Closure|null $description = null;
 
+    /** @var (Closure(LatheRequest): list<int|float>)|null */
+    protected ?Closure $sparkline = null;
+
     protected string|int|null $defaultRange = null;
 
     /**
@@ -67,6 +70,19 @@ abstract class ValueWidget extends Widget
     public function description(string|Closure $description): static
     {
         $this->description = $description;
+
+        return $this;
+    }
+
+    /**
+     * A line under the figure. The Closure gets the request and returns the numbers to draw, so
+     * it can follow the range. It runs with the value, so the cached card holds its line.
+     *
+     * @param  Closure(LatheRequest): list<int|float>  $series
+     */
+    public function sparkline(Closure $series): static
+    {
+        $this->sparkline = $series;
 
         return $this;
     }
@@ -104,6 +120,10 @@ abstract class ValueWidget extends Widget
 
         if ($value instanceof ValueResult && $this->description !== null) {
             $value->description = $this->description instanceof Closure ? ($this->description)($value, $request) : $this->description;
+        }
+
+        if ($value instanceof ValueResult && $this->sparkline !== null) {
+            $value->sparkline = ($this->sparkline)($request);
         }
 
         return $value;

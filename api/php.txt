@@ -4706,6 +4706,7 @@ Lathe\Widgets\Results\TrendResult::trend(array $trend): static
 Lathe\Widgets\Results\TrendResult::withSeries(array $series): static
 Lathe\Widgets\Results\ValueResult::?Closure $roundCallback  [protected]
 Lathe\Widgets\Results\ValueResult::?Closure $transformCallback  [protected]
+Lathe\Widgets\Results\ValueResult::?array $sparkline
 Lathe\Widgets\Results\ValueResult::?int $roundedBy  [protected]
 Lathe\Widgets\Results\ValueResult::?int $roundedTo  [protected]
 Lathe\Widgets\Results\ValueResult::?string $description
@@ -4820,6 +4821,7 @@ Lathe\Widgets\TrendWidget::sumByMinutes(Lathe\Http\Requests\LatheRequest $reques
 Lathe\Widgets\TrendWidget::sumByMonths(Lathe\Http\Requests\LatheRequest $request, Illuminate\Database\Eloquent\Builder|Illuminate\Database\Eloquent\Model|string $model, Illuminate\Contracts\Database\Query\Expression|string $column, ?string $dateColumn = NULL): Lathe\Widgets\Results\TrendResult  [protected]
 Lathe\Widgets\TrendWidget::sumByWeeks(Lathe\Http\Requests\LatheRequest $request, Illuminate\Database\Eloquent\Builder|Illuminate\Database\Eloquent\Model|string $model, Illuminate\Contracts\Database\Query\Expression|string $column, ?string $dateColumn = NULL): Lathe\Widgets\Results\TrendResult  [protected]
 Lathe\Widgets\TrendWidget::twelveHourTime(bool $on = true): static
+Lathe\Widgets\ValueWidget::?Closure $sparkline  [protected]
 Lathe\Widgets\ValueWidget::?string $component  [protected]
 Lathe\Widgets\ValueWidget::?string $icon  [protected]
 Lathe\Widgets\ValueWidget::ALL
@@ -4841,6 +4843,7 @@ Lathe\Widgets\ValueWidget::max(Lathe\Http\Requests\LatheRequest $request, Illumi
 Lathe\Widgets\ValueWidget::min(Lathe\Http\Requests\LatheRequest $request, Illuminate\Database\Eloquent\Builder|Illuminate\Database\Eloquent\Model|string $model, Illuminate\Contracts\Database\Query\Expression|string $column, ?string $dateColumn = NULL): Lathe\Widgets\Results\ValueResult  [protected]
 Lathe\Widgets\ValueWidget::ranges(): array
 Lathe\Widgets\ValueWidget::resolve(Lathe\Http\Requests\LatheRequest $request): mixed
+Lathe\Widgets\ValueWidget::sparkline(Closure $series): static
 Lathe\Widgets\ValueWidget::string|int|null $defaultRange  [protected]
 Lathe\Widgets\ValueWidget::sum(Lathe\Http\Requests\LatheRequest $request, Illuminate\Database\Eloquent\Builder|Illuminate\Database\Eloquent\Model|string $model, Illuminate\Contracts\Database\Query\Expression|string $column, ?string $dateColumn = NULL): Lathe\Widgets\Results\ValueResult  [protected]
 Lathe\Widgets\Widget::?Closure $listView  [protected]

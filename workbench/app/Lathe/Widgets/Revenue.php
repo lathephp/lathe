@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Lathe\Enums\Icon;
 use Lathe\Http\Requests\LatheRequest;
+use Lathe\Support\Timezone;
+use Lathe\Widgets\AggregateQuery;
 use Lathe\Widgets\Results\ValueResult;
 use Lathe\Widgets\ValueWidget;
 use Workbench\App\Lathe\Widgets\Concerns\FollowsDashboardFilters;
@@ -32,6 +34,21 @@ class Revenue extends ValueWidget
             $count = (int) $this->count($request, $this->orders($request), null, 'placed_at')->value;
 
             return 'From '.number_format($count).' '.Str::plural('order', $count);
+        });
+
+        // Dollars on each day of the range, 0 for a day with no orders, over the orders the figure adds up.
+        $this->sparkline(function (LatheRequest $request) {
+            $range = $request->query('range', 30);
+            $days = is_numeric($range) && $range >= 1 && $range <= AggregateQuery::MAX_POINTS ? (int) $range : 30;
+
+            $trend = $this->aggregateQuery($this->orders($request))
+                ->sum('total_cents')
+                ->dateColumn('placed_at')
+                ->timezone(app(Timezone::class)->forRequest($request))
+                ->byDays($days)
+                ->trend();
+
+            return array_values(array_map(fn (int|float $cents) => round($cents / 100, 2), $trend->data));
         });
     }
 
