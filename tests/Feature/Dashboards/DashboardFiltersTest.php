@@ -99,6 +99,17 @@ it('answers 422 for a forged value and saves nothing', function () {
     expect(UserPreference::count())->toBe(0);
 });
 
+it('answers 422 for a dotted unknown key and for a status map', function () {
+    filtersAs('admin@lathephp.com');
+
+    $this->get(FILTERS_PAGE.'?dashboard[evil.x]=1')->assertStatus(422);
+    $this->get(FILTERS_PAGE.'?dashboard[status][x]=paid')->assertStatus(422);
+    $this->putJson(FILTERS_URL, ['filters' => ['evil.x' => '1']])->assertStatus(422);
+    $this->putJson(FILTERS_URL, ['filters' => ['status' => ['x' => 'paid']]])->assertStatus(422);
+
+    expect(UserPreference::count())->toBe(0);
+});
+
 it('ignores a saved value the dashboard no longer accepts', function () {
     $user = filtersAs('admin@lathephp.com');
     UserPreference::create(['user_id' => (string) $user->getKey(), 'key' => 'dashboard-filters:filtered', 'value' => ['country' => 'XX']]);

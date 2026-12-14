@@ -104,7 +104,8 @@ class DashboardFilters
 
     /**
      * The inputs that hold a value, in the order of the fields, each checked by its field's rules.
-     * A key no field owns, or a list where the field takes one value, fails.
+     * A key no field owns, a list where the field takes one value, or a map where it takes a
+     * list, fails.
      *
      * @param  array<array-key, mixed>  $input
      * @return array<string, mixed>
@@ -121,14 +122,18 @@ class DashboardFilters
             $field = $fields[$key] ?? null;
 
             if ($field === null) {
-                $rules[$key] = ['prohibited'];
+                // Escaped, so a key such as evil.x names itself and not a path that holds nothing.
+                $rules[str_replace('.', '\.', (string) $key)] = ['prohibited'];
 
                 continue;
             }
 
             $rules = [...$rules, ...$field->getRules(FieldContext::Create, $this->request)];
 
-            if (is_array($value) && ! $field instanceof MultiSelectField) {
+            if ($field instanceof MultiSelectField) {
+                // A list, so the page never hands the bar a map such as {x: 'paid'}.
+                $rules[$key][] = 'list';
+            } elseif (is_array($value)) {
                 $rules[$key][] = $this->singleValue(...);
             }
         }
