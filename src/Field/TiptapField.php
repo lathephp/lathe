@@ -66,7 +66,7 @@ class TiptapField extends Field implements FilterableField, PreviewsContent
             }
         }
 
-        return $this->option('toolbar', array_values($buttons));
+        return $this->option('toolbar', $buttons);
     }
 
     public function previewFor(string $value): SafeHtml

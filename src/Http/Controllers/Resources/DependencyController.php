@@ -84,9 +84,14 @@ class DependencyController
         $rows = [];
 
         foreach ((array) $request->input('rows') as $entry) {
+            if (! is_array($entry) || ! is_string($entry['field']) || ! is_numeric($entry['index']) || ! is_array($entry['fields'])) {
+                continue;
+            }
+
             $repeater = $fields[$entry['field']] ?? null;
             $index = (int) $entry['index'];
-            $row = $repeater instanceof RepeaterField ? ($values[$repeater->attribute()][$index] ?? null) : null;
+            $list = $repeater instanceof RepeaterField ? ($values[$repeater->attribute()] ?? null) : null;
+            $row = is_array($list) ? ($list[$index] ?? null) : null;
 
             if (! $repeater instanceof RepeaterField || ! is_array($row)) {
                 continue;

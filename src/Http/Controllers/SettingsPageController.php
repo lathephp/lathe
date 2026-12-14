@@ -30,13 +30,13 @@ class SettingsPageController
         $request = LatheRequest::createFrom($request);
         $items = $found->fields($request);
         $fields = $this->visible($items, $request);
-        $attributes = array_flip($fields->map(fn (Field $field) => $field->attribute())->all());
+        $attributes = array_flip(array_map(fn (Field $field) => $field->attribute(), $fields->all()));
 
         return new JsonResponse([
             'fields' => $fields->map(fn (Field $field) => $field->schema(FieldContext::Update, $request))->all(),
             'layout' => SectionPresenter::layout($items, $fields, $request, FieldContext::Update),
             // A value whose field this user may not see stays on the server.
-            'values' => (object) array_intersect_key([...$this->defaults($fields->all(), $request), ...$found->load()], $attributes),
+            'values' => (object) array_intersect_key([...$this->defaults($fields, $request), ...$found->load()], $attributes),
         ]);
     }
 
@@ -99,10 +99,9 @@ class SettingsPageController
      * Each field's default, so the form shows it until a value is saved. A checkbox's implicit
      * false draws the same as no value, so it is left out.
      *
-     * @param  list<Field>  $fields
      * @return array<string, mixed>
      */
-    private function defaults(array $fields, LatheRequest $request): array
+    private function defaults(FieldCollection $fields, LatheRequest $request): array
     {
         $defaults = [];
 

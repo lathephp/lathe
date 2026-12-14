@@ -27,10 +27,11 @@ class StoreSettings extends SettingsPage
 
     public function load(): array
     {
+        $saved = DB::table('settings')->pluck('value', 'key');
+
         return [
-            'store_name' => 'Lathe Store',
-            'support_email' => 'support@lathephp.com',
-            ...DB::table('settings')->pluck('value', 'key')->all(),
+            'store_name' => $saved->get('store_name', 'Lathe Store'),
+            'support_email' => $saved->get('support_email', 'support@lathephp.com'),
         ];
     }
 
