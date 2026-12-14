@@ -5,9 +5,11 @@ namespace Lathe\Tests\Feature\Field\Types;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use InvalidArgumentException;
 use Lathe\Field\Contracts\PreviewsContent;
 use Lathe\Field\Field;
 use Lathe\Field\FieldContext;
+use Lathe\Field\MarkdownField;
 use Lathe\Field\TiptapField;
 use Lathe\Http\Requests\LatheRequest;
 use Lathe\Lathe;
@@ -106,3 +108,22 @@ it('answers the field preview endpoint with sanitized HTML', function (string $p
         ->assertOk()
         ->assertExactJson(['preview' => ['__html' => $clean]]);
 })->with('xss_payloads');
+
+it('sends toolbar as null by default and the named buttons in order when set', function () {
+    expect(Field::tiptap('Body')->jsonSerialize()['toolbar'])->toBeNull()
+        ->and(Field::tiptap('Body')->toolbar(['bold', 'strike'])->jsonSerialize()['toolbar'])->toBe(['bold', 'strike'])
+        ->and(Field::tiptap('Body')->toolbar(['redo', 'undo', 'underline', 'link', 'bulletList', 'orderedList', 'blockquote', 'codeBlock', 'horizontalRule', 'italic'])->jsonSerialize()['toolbar'])
+        ->toBe(['redo', 'undo', 'underline', 'link', 'bulletList', 'orderedList', 'blockquote', 'codeBlock', 'horizontalRule', 'italic']);
+});
+
+it('refuses an unknown, an empty or a repeated toolbar button when the toolbar is set', function (array $buttons, string $message) {
+    expect(fn () => Field::tiptap('Body')->toolbar($buttons))->toThrow(InvalidArgumentException::class, $message);
+})->with([
+    'unknown' => [['bold', 'fancy'], 'The toolbar of the field [Body] has no button [fancy].'],
+    'empty' => [[], 'The toolbar of the field [Body] needs at least one button.'],
+    'repeated' => [['bold', 'italic', 'bold'], 'The toolbar of the field [Body] lists the button [bold] twice.'],
+]);
+
+it('gives the markdown field no toolbar method', function () {
+    expect(method_exists(MarkdownField::class, 'toolbar'))->toBeFalse();
+});

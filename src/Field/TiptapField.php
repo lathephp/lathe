@@ -4,6 +4,7 @@ namespace Lathe\Field;
 
 use Closure;
 use Illuminate\Database\Eloquent\Model;
+use InvalidArgumentException;
 use Lathe\Field\Concerns\HasAttachments;
 use Lathe\Field\Contracts\FilterableField;
 use Lathe\Field\Contracts\PreviewsContent;
@@ -19,12 +20,16 @@ class TiptapField extends Field implements FilterableField, PreviewsContent
 {
     use HasAttachments;
 
+    /** The toolbar buttons the editor can draw, by the name toolbar() takes. */
+    public const array BUTTONS = ['bold', 'italic', 'strike', 'underline', 'link', 'bulletList', 'orderedList', 'blockquote', 'codeBlock', 'horizontalRule', 'undo', 'redo'];
+
     protected string $component = 'tiptap-field';
 
     public function __construct(string $label, string|Closure|null $attribute = null, ?Closure $resolver = null)
     {
         parent::__construct($label, $attribute, $resolver);
         $this->hideFromIndex();
+        $this->options += ['toolbar' => null];
 
         // Cleaned on parse, so nullable() compares the clean value and persist() stores it.
         $this->lifecycle = new class extends DefaultLifecycle
@@ -36,6 +41,32 @@ class TiptapField extends Field implements FilterableField, PreviewsContent
                 return is_string($value) ? HtmlSanitizer::clean($value) : $value;
             }
         };
+    }
+
+    /**
+     * The buttons the editor shows, in this order. Without it the field shows bold, italic,
+     * bulletList and horizontalRule. The names are in BUTTONS: an unknown, empty or repeated
+     * list throws here, when fields() builds.
+     *
+     * @param  list<string>  $buttons
+     */
+    public function toolbar(array $buttons): static
+    {
+        if ($buttons === []) {
+            throw new InvalidArgumentException("The toolbar of the field [{$this->label}] needs at least one button.");
+        }
+
+        foreach ($buttons as $index => $button) {
+            if (! in_array($button, self::BUTTONS, true)) {
+                throw new InvalidArgumentException("The toolbar of the field [{$this->label}] has no button [{$button}].");
+            }
+
+            if (in_array($button, array_slice($buttons, 0, $index), true)) {
+                throw new InvalidArgumentException("The toolbar of the field [{$this->label}] lists the button [{$button}] twice.");
+            }
+        }
+
+        return $this->option('toolbar', array_values($buttons));
     }
 
     public function previewFor(string $value): SafeHtml

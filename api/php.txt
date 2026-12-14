@@ -2407,11 +2407,13 @@ Lathe\Field\TextareaField::shouldShow(Closure $callback): static
 Lathe\Field\TextareaField::string $component  [protected]
 Lathe\Field\TextareaField::supportsInline(): bool  [protected]
 Lathe\Field\TiptapField::?string $attachmentDisk  [protected]
+Lathe\Field\TiptapField::BUTTONS
 Lathe\Field\TiptapField::__construct(string $label, Closure|string|null $attribute = NULL, ?Closure $resolver = NULL)
 Lathe\Field\TiptapField::bool $withFiles  [protected]
 Lathe\Field\TiptapField::cell(Illuminate\Database\Eloquent\Model $model): array
 Lathe\Field\TiptapField::previewFor(string $value): Lathe\Support\SafeHtml
 Lathe\Field\TiptapField::string $component  [protected]
+Lathe\Field\TiptapField::toolbar(array $buttons): static
 Lathe\Field\TokenField::?int $maskLength  [protected]
 Lathe\Field\TokenField::int $maskStart  [protected]
 Lathe\Field\TokenField::mask(int $start, ?int $length = NULL, string $char = '*'): static
