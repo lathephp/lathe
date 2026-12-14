@@ -115,7 +115,7 @@ describe('settings page', () => {
     expect(JSON.parse(put?.[1]?.body as string)).toEqual({ store_name: 'Lathe Outlet', support_email: 'support@lathephp.com' });
   });
 
-  it('shows a 422 under the field and in the summary, focuses the field and keeps what was typed', async () => {
+  it('shows a 422 under the field and in the summary with no toast over Save, focuses the field and keeps what was typed', async () => {
     serve(json(422, { message: 'The store name field is required.', errors: { store_name: ['The store name field is required.'] } }));
     renderSettings();
     fireEvent.change(await name(), { target: { value: '' } });
@@ -125,6 +125,8 @@ describe('settings page', () => {
     const title = await screen.findByText('1 field needs a change before you can save');
     expect(within(title.parentElement as HTMLElement).getByRole('link', { name: 'Store name' })).toBeTruthy();
     expect(title.parentElement?.textContent).toContain('Store name: The store name field is required.');
+    // A short form's bar sits above the shell's footer, where a toast raised over the viewport's foot covers Save.
+    expect(__panel.toasts.get().map((toast) => toast.message)).not.toContain('Please fix the highlighted fields.');
     await waitFor(() => {
       expect(document.activeElement).toBe(screen.getByLabelText(/Store name/));
     });

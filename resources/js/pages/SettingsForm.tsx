@@ -68,9 +68,10 @@ export default function SettingsForm({ pageKey, title }: { pageKey: string; titl
       toast.success(__('Settings saved.'));
     } catch (error) {
       if (error instanceof ApiError && error.status === 422) {
+        // The summary lists the fields, so no toast repeats it: on a short page the bar sits above
+        // the shell's footer, and the toast, raised to clear a bar at the viewport's foot, covers Save.
         setErrors(firstErrors(error.data));
         setFailures((count) => count + 1);
-        toast.error(__('Please fix the highlighted fields.'));
       } else {
         toast.error(__('Something went wrong. Please try again.'));
       }
