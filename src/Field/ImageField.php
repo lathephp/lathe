@@ -130,7 +130,8 @@ class ImageField extends FileField implements Cover
 
     /**
      * A multiple field submits the whole list in order: a file object kept from the stored list or
-     * the id of a finished upload. A key left out keeps the list, and an empty list clears it.
+     * the id of a finished upload. A key left out or null keeps the list, and an empty list clears
+     * it unless the field is not deletable.
      */
     public function fill(LatheRequest $request, object $model, ?string $requestAttribute = null): ?Closure
     {
@@ -163,6 +164,11 @@ class ImageField extends FileField implements Cover
                 is_array($item) && is_string($item['path'] ?? null) && in_array($item['path'], $stored, true) => $item['path'],
                 default => throw $refused(),
             };
+        }
+
+        // A field that is not deletable offers no Remove, so a list that leaves a stored photo out is forged.
+        if (! $this->deletable && array_diff($stored, array_filter($entries, is_string(...))) !== []) {
+            throw $refused();
         }
 
         $paths = array_map(fn (mixed $entry) => is_string($entry) ? $entry : $this->storeFile($request, $model, $uploads->file($entry)), $entries);
@@ -261,7 +267,8 @@ class ImageField extends FileField implements Cover
      */
     protected function impliedRules(): array
     {
-        return $this->isMultiple() ? ['array', 'max:'.$this->maxFiles] : parent::impliedRules();
+        // Null passes, since it keeps the stored list as a missing key does.
+        return $this->isMultiple() ? ['nullable', 'array', 'max:'.$this->maxFiles] : parent::impliedRules();
     }
 
     /**

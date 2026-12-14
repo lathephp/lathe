@@ -28,7 +28,7 @@ beforeEach(function () {
         $table->string('cover')->nullable();
         $table->softDeletes();
     });
-    Lathe::registerResources(PrunedGalleries::class, KeptGalleries::class, HardGalleries::class, CoverGalleries::class);
+    Lathe::registerResources(PrunedGalleries::class, KeptGalleries::class, HardGalleries::class, CoverGalleries::class, FixedGalleries::class);
     Storage::fake('local');
     Storage::fake('public');
     GalleryLog::$entries = [];
@@ -100,6 +100,20 @@ class KeptGalleries extends PrunedGalleries
     public function fields(LatheRequest $request): array
     {
         return [Field::make('Name'), Field::image('Photos', 'photos')->multiple(max: 5)];
+    }
+}
+
+/** A gallery whose photos may be added but not taken off. */
+class FixedGalleries extends PrunedGalleries
+{
+    public static function uriKey(): string
+    {
+        return 'fixed-galleries';
+    }
+
+    public function fields(LatheRequest $request): array
+    {
+        return [Field::make('Name'), Field::image('Photos', 'photos')->multiple(max: 5)->deletable(false)->prunable()];
     }
 }
 
@@ -314,6 +328,34 @@ it('keeps the list when the key is absent and clears it, deleting the files, for
 
     expect(miStored($doc))->toBe([])
         ->and(Storage::disk('public')->allFiles())->toBe([]);
+});
+
+it('keeps the list when the request sends null for it', function () {
+    $doc = miGallery(2);
+
+    LatheTest::resource('pruned-galleries')->update($doc->getKey(), ['name' => 'Renamed', 'photos' => null])->assertOk();
+
+    expect(miStored($doc))->toBe(['gallery/p1.png', 'gallery/p2.png'])
+        ->and(Storage::disk('public')->allFiles())->toHaveCount(2);
+});
+
+it('refuses to take a photo off a field that is not deletable, and still adds one', function () {
+    $doc = miGallery(3);
+    $value = miPhotosValue($doc, 'fixed-galleries');
+
+    LatheTest::resource('fixed-galleries')->update($doc->getKey(), ['photos' => [$value[0], $value[2]]])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('photos');
+    LatheTest::resource('fixed-galleries')->update($doc->getKey(), ['photos' => []])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('photos');
+
+    expect(miStored($doc))->toBe(['gallery/p1.png', 'gallery/p2.png', 'gallery/p3.png'])
+        ->and(Storage::disk('public')->allFiles())->toHaveCount(3);
+
+    LatheTest::resource('fixed-galleries')->update($doc->getKey(), ['photos' => [...$value, miUpload()->id]])->assertOk();
+
+    expect(miStored($doc))->toHaveCount(4);
 });
 
 // Files the request may not attach
