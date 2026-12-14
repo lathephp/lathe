@@ -250,3 +250,17 @@ it('immutable_boolean_and_currency_survive_update', function () {
         ->and((bool) $row->active)->toBeTrue()
         ->and($row->total_cents)->toBe(123450);
 })->group('regression');
+
+it('sends a number prefix and suffix, null by default, and keeps them out of the cell', function () {
+    $model = new NumberThing(['reorder_level' => 4]);
+    $plain = Field::number('Level', 'reorder_level');
+    $field = Field::number('Level', 'reorder_level')->prefix('~')->suffix('units');
+
+    expect($plain->jsonSerialize()['prefix'])->toBeNull()
+        ->and($plain->jsonSerialize()['suffix'])->toBeNull()
+        ->and($field->schema(FieldContext::Update, numberRequest(), $model))->toMatchArray(['prefix' => '~', 'suffix' => 'units'])
+        ->and($field->cell($model))->toBe(['value' => 4, 'display' => '4'])
+        ->and(Field::currency('Price')->jsonSerialize())->not->toHaveKey('suffix');
+
+    expect(fn () => Field::number('Level')->prefix(['~']))->toThrow(\TypeError::class);
+});

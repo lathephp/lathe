@@ -4,6 +4,7 @@ namespace Lathe\Field;
 
 use Closure;
 use Illuminate\Database\Eloquent\Model;
+use Lathe\Field\Concerns\HasAffixes;
 use Lathe\Field\Contracts\FilterableField;
 use Lathe\Http\Requests\LatheRequest;
 use Lathe\Support\SafeHtml;
@@ -14,6 +15,8 @@ use Lathe\Support\SafeHtml;
  */
 class TextField extends Field implements FilterableField
 {
+    use HasAffixes;
+
     /** The most suggestions a field sends. */
     protected const int SUGGESTION_LIMIT = 50;
 
@@ -33,6 +36,8 @@ class TextField extends Field implements FilterableField
             'asHtml' => false,
             'asEncodedHtml' => false,
             'translatable' => null,
+            'prefix' => null,
+            'suffix' => null,
         ];
     }
 

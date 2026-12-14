@@ -252,3 +252,16 @@ it('sends revealable on a password field only when asked', function () {
         ->and(Field::passwordConfirmation('Confirm')->revealable()->jsonSerialize())->toMatchArray(['revealable' => true])
         ->and(Field::password()->jsonSerialize()['revealable'] ?? false)->toBeFalse();
 });
+
+it('sends a text prefix and suffix, null by default, and keeps them out of the cell', function () {
+    $sample = TextSample::create(['name' => '4']);
+    $plain = Field::text('Name');
+    $field = Field::text('Name')->prefix('$')->suffix('kg');
+
+    expect($plain->jsonSerialize()['prefix'])->toBeNull()
+        ->and($plain->jsonSerialize()['suffix'])->toBeNull()
+        ->and($field->schema(FieldContext::Update, textRequest(), $sample))->toMatchArray(['prefix' => '$', 'suffix' => 'kg'])
+        ->and($field->cell($sample))->toBe(['value' => '4', 'display' => '4']);
+
+    expect(fn () => Field::text('Name')->suffix(['kg']))->toThrow(\TypeError::class);
+});

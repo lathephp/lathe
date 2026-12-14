@@ -305,16 +305,20 @@ Field::color('Brand colour');
 
 `asHtml()` shows the value as HTML after Lathe cleans it, and `asEncodedHtml()` shows the markup as text. `translatable(['en', 'fr'])` stores one value per locale in a JSON column with an `array` cast.
 
+`prefix()` and `suffix()` put a short text beside a text value, such as `->suffix('kg')`. The form draws it inside the input, and the index and detail page draw it next to the value ("4 kg"). It is only drawn: the stored value and the export stay as they were. A textarea, password, color, email or URL form shows none.
+
 `Field::email()` sets the `email` autocomplete token. `Field::url()` renders a link on the index and the detail page.
 
 ### Number and currency
 
 ```php
-Field::number('Reorder level')->min(0)->max(10)->step(1);
+Field::number('Reorder level')->min(0)->max(10)->step(1)->suffix('units');
 Field::currency('Price', 'price_cents')->currencyCode('USD')->asMinorUnits();
 ```
 
 Number and currency fields add the `numeric`, `min` and `max` rules on the server. A currency field reads the default code from the `currency` key of `config/lathe.php`, uses the app locale and takes its step from the currency. `asMinorUnits()` means the column holds cents, while the form shows `12.50`. `locale()`, `symbol()` and `asMajorUnits()` adjust the display.
+
+A number field takes `prefix()` and `suffix()` too, as a text field does. The suffix of `->suffix('%')` reads "15 %" beside a value and sits inside the input on the form. A currency field has none: its symbol comes from the currency.
 
 ### Date and date time
 

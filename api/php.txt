@@ -1458,6 +1458,8 @@ Lathe\Field\Concerns\DisplayFactories::line(string $name, Closure|string|null $a
 Lathe\Field\Concerns\DisplayFactories::sparkline(string $name, ?string $attribute = NULL): Lathe\Field\SparklineField  [static]
 Lathe\Field\Concerns\DisplayFactories::stack(string $name, ?string $attribute = NULL, array $lines = array ( )): Lathe\Field\StackField  [static]
 Lathe\Field\Concerns\DisplayFactories::status(string $name, Closure|string|null $attribute = NULL): Lathe\Field\StatusField  [static]
+Lathe\Field\Concerns\HasAffixes::prefix(string $prefix): static
+Lathe\Field\Concerns\HasAffixes::suffix(string $suffix): static
 Lathe\Field\Concerns\HasAttachments::?string $attachmentDisk  [protected]
 Lathe\Field\Concerns\HasAttachments::acceptsAttachment(string $mime): bool
 Lathe\Field\Concerns\HasAttachments::bool $withFiles  [protected]
@@ -2014,6 +2016,7 @@ Lathe\Field\MultiSelectField::impliedRules(): array  [protected]
 Lathe\Field\MultiSelectField::string $component  [protected]
 Lathe\Field\MultiSelectField::supportsInline(): bool  [protected]
 Lathe\Field\MultiSelectField::withSelectedTags(bool $show = true): static
+Lathe\Field\NumberField::__construct(string $label, Closure|string|null $attribute = NULL, ?Closure $resolver = NULL)
 Lathe\Field\NumericField::__construct(string $label, Closure|string|null $attribute = NULL, ?Closure $resolver = NULL)
 Lathe\Field\NumericField::impliedRules(): array  [protected]
 Lathe\Field\NumericField::max(float $max): static
@@ -5386,6 +5389,7 @@ trait Lathe\Auth\Impersonatable
 trait Lathe\Field\Concerns\ChoiceFactories
 trait Lathe\Field\Concerns\DateFactories
 trait Lathe\Field\Concerns\DisplayFactories
+trait Lathe\Field\Concerns\HasAffixes
 trait Lathe\Field\Concerns\HasAttachments
 trait Lathe\Field\Concerns\NumberFactories
 trait Lathe\Field\Concerns\RelationFactories
