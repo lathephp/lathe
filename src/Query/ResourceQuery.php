@@ -700,6 +700,21 @@ class ResourceQuery
     }
 
     /**
+     * The record for the id as a list row reads it: through the Resource's indexQuery() with the
+     * list's eager loads and counts, so aggregates such as a withSum() column are on it, but
+     * without the list's tab, search and filters, which a save may have taken it out of. Null
+     * when the index query leaves the record out.
+     */
+    public function indexRow(string|int $id): ?Model
+    {
+        if (! static::holdsKey($this->resource::newModel(), $id)) {
+            return null;
+        }
+
+        return $this->withRelations($this->applyHook($this->applyTrashed($this->resource::query())))->whereKey($id)->first();
+    }
+
+    /**
      * Whether the id can be a key of the model. PostgreSQL answers 500 for "abc" against a
      * bigint or uuid column, so a caller checks this and answers 404 before any query.
      */

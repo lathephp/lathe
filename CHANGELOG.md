@@ -109,6 +109,7 @@ All notable changes to Lathe are listed here. The format follows [Keep a Changel
 - A refused inline save's message shows over the rows below it, where the next row's pinned cell covered it, and above the cell on a page's last row, where the table's edge cut it off; and a record's rich text reads in dark mode, where its body was the typography plugin's light-page grey at 1.67:1 and now takes the theme's colours.
 - Escape closes the Views popover while the keyboard is on the Views button, and the focus stays on the button; before, Escape worked only from inside the popover.
 - A searchable select takes a second pick made while its search hides the option it held, where it fell back to the option it opened with, or to empty in a row that opened empty: Refund items' Amounts rows sent no product to the price lookup, and an order's Items row snapped back to its first product.
+- [api] An inline save answers with the row's aggregate and count cells, such as Customers' Spent and Orders, where they came back empty until a reload. The reply reads the record through the new `ResourceQuery::indexRow()`: the Resource's `indexQuery()` with the list's eager loads and counts, without the list's tab, search and filters.
 
 ## [1.0.0-beta.17] - 2026-12-10
 

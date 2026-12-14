@@ -5,6 +5,7 @@ namespace Lathe\Http\Controllers\Resources;
 use BackedEnum;
 use Closure;
 use Illuminate\Contracts\Encryption\DecryptException;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Http\JsonResponse;
@@ -12,6 +13,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Validation\ValidationException;
 use Lathe\Auth\ResourceAuthorization;
 use Lathe\Events\ResourceUpdated;
+use Lathe\Field\Contracts\PrimesForPage;
 use Lathe\Field\Field;
 use Lathe\Field\FieldCollection;
 use Lathe\Field\FieldContext;
@@ -112,10 +114,19 @@ class InlineUpdateController
         $toast = $target->inlineToastFor($request, $model);
 
         $tone = RowTone::of($class, $class::make($model), $model);
+        // The saved model lacks the list's aggregates and counts, such as Customers' Spent and
+        // Orders, so the cells come from the record read and primed as a list row.
+        $row = (new ResourceQuery($class::make(), $request))->indexRow($resourceId) ?? $model;
+
+        foreach ($columns as $column) {
+            if ($column instanceof PrimesForPage) {
+                $column->primeForPage((new Collection)->push($row));
+            }
+        }
 
         return new JsonResponse([
             'field' => $target->key(),
-            'fields' => FieldResolver::cells($model, $columns),
+            'fields' => FieldResolver::cells($row, $columns),
             'updatedAt' => TrafficCop::token($model),
             // The save may change the row's tone, as a cancelled order turns muted.
             ...($tone === null ? [] : ['tone' => $tone]),

@@ -87,6 +87,7 @@ It covers every release, newest first: each section holds the changes between a 
 - An action form run on one record hands the record to a field's `schema()` and `getRules()` only when the field's `buildsFromRecord(): bool` says so: a select or multi-select whose `options()` closure takes `$record`, and a repeater with a Closure `max()`, return true; every other field gets no record and is drawn and checked as on a form with no record. A custom field that reads the record in an action form overrides `buildsFromRecord()` to return true.
 - New route names: `lathe.api.resources.action.check` and `lathe.api.resources.lenses.action.check` for an action step's check, and `lathe.api.resources.lenses.inline` for a lens cell's save to its record.
 - An inline save sends the list's search, filters, tab, page and group as its query, so the row's closures that read `$request` give the cells the list drew: Orders grouped by Placed keeps each Placed cell at its time after a Status save. The record the save finds is the same as before.
+- An inline save answers with the row's aggregate and count cells, such as Customers' Spent and Orders, where they came back empty until a reload. The reply reads the record through the new `ResourceQuery::indexRow()`: the Resource's `indexQuery()` with the list's eager loads and counts, without the list's tab, search and filters.
 
 ### Behaviour changes
 

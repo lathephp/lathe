@@ -3558,6 +3558,7 @@ Lathe\Query\ResourceQuery::holdsAll(array $keys): bool
 Lathe\Query\ResourceQuery::holdsKey(Illuminate\Database\Eloquent\Model $model, string|int $id): bool  [static]
 Lathe\Query\ResourceQuery::holdsMoreThan(int $count): bool
 Lathe\Query\ResourceQuery::inColumn(Illuminate\Database\Eloquent\Builder $query, string $attribute, ?string $value): Illuminate\Database\Eloquent\Builder  [protected]
+Lathe\Query\ResourceQuery::indexRow(string|int $id): ?Illuminate\Database\Eloquent\Model
 Lathe\Query\ResourceQuery::offersAll(): bool
 Lathe\Query\ResourceQuery::onlyTrashed(): static
 Lathe\Query\ResourceQuery::option(string $key): ?Illuminate\Database\Eloquent\Model

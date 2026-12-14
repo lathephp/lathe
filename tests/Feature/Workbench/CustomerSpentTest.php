@@ -44,3 +44,17 @@ it('shows Spent as a sortable column and counts every customer with and without 
     $this->getJson('/lathe/api/resources/customers/count')->assertOk()->assertJsonPath('value', 1000);
     $this->getJson('/lathe/api/resources/customers/count?sort=-orders_sum_total_cents')->assertOk()->assertJsonPath('value', 1000);
 });
+
+it('keeps a customer\'s Spent and Orders cells after an inline save of another cell', function () {
+    $id = array_key_first(spentByCustomer());
+    $row = collect($this->getJson('/lathe/api/resources/customers?perPage=100&sort=-orders_sum_total_cents')->assertOk()->json('table.rows'))
+        ->firstWhere('id', $id);
+
+    $fields = $this->patchJson("/lathe/api/resources/customers/{$id}/field/".rawurlencode('details->vat'), ['value' => 'GB111'])
+        ->assertOk()->json('fields');
+
+    expect($row['cells']['orders_sum_total_cents']['display'])->not->toBe('')
+        ->and($fields['details->vat']['value'])->toBe('GB111')
+        ->and($fields['orders_sum_total_cents'])->toBe($row['cells']['orders_sum_total_cents'])
+        ->and($fields['orders'])->toBe($row['cells']['orders']);
+});
