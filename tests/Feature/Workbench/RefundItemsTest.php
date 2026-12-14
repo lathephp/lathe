@@ -96,8 +96,8 @@ it("fills the Amount of the Amounts row whose Product changed with that product'
     expect(array_column($fields['amounts']['fields'], 'attribute'))->toBe(['product_id', 'amount'])
         ->and($fields['amounts']['max'])->toBe(3);
 
+    // The body the action modal sends: no selection, so no record reaches the lookup.
     $json = $this->patchJson('/lathe/api/resources/orders/action?action=refund-items&field=', [
-        'selection' => ['mode' => 'ids', 'ids' => [$order->id]],
         'values' => ['items' => [], 'notes' => [], 'amounts' => [['product_id' => 4, 'amount' => '3.00'], ['product_id' => 3, 'amount' => '']]],
         'dirty' => [], 'fields' => [], 'rows' => [['field' => 'amounts', 'index' => 1, 'fields' => ['amount']]],
     ])->assertOk()->json();
