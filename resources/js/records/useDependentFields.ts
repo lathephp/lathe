@@ -139,6 +139,10 @@ export function useDependentFields({ request: build, fields, values, dirty, appl
   // Each repeater counts the moves and removals of its rows: a row's answer is dropped once its
   // rows moved after it was asked, since the index it names may hold another row by then.
   const reshaped = useRef(new Map<string, number>());
+  // What the changes inside the current wait asked about, so a later edit in the same wait adds
+  // to the lookup instead of replacing it: watched attributes that moved, and rows by repeater
+  // key and index.
+  const waiting = useRef({ moved: new Set<string>(), rows: new Map<string, RowTarget>() });
 
   useLayoutEffect(() => {
     latest.current = { fields, dirty, apply, applyRow, values, build };
@@ -154,12 +158,10 @@ export function useDependentFields({ request: build, fields, values, dirty, appl
 
     const watches = (field: FormFieldData, attribute: string) => Array.isArray(field.dependsOn) && (field.dependsOn as string[]).includes(attribute);
     // Only the moved values some field watches: another field typed in the same wait asks nothing.
-    const moved = Object.keys(values).filter((attribute) => values[attribute] !== before[attribute] && latest.current.fields.some((field) => watches(field, attribute)));
-    const targets = latest.current.fields
-      .filter((field) => moved.some((attribute) => watches(field, attribute)))
-      .map((field) => field.key)
-      .slice(0, MAX_FIELDS);
-    const rows: RowTarget[] = [];
+    Object.keys(values)
+      .filter((attribute) => values[attribute] !== before[attribute] && latest.current.fields.some((field) => watches(field, attribute)))
+      .forEach((attribute) => waiting.current.moved.add(attribute));
+    const rows = waiting.current.rows;
 
     // A row asks when an edit changed a sibling one of its sub-fields watches. An added, moved
     // or removed row asks nothing: its cells are as they were.
@@ -173,6 +175,8 @@ export function useDependentFields({ request: build, fields, values, dirty, appl
 
       if (after.length !== prior.length || after.some((row: unknown, index) => row !== prior[index] && prior.includes(row))) {
         reshaped.current.set(field.attribute, (reshaped.current.get(field.attribute) ?? 0) + 1);
+        // A row waiting to ask may sit at another index now.
+        [...rows.keys()].filter((at) => rows.get(at)?.field === field.key).forEach((at) => rows.delete(at));
         continue;
       }
 
@@ -183,22 +187,20 @@ export function useDependentFields({ request: build, fields, values, dirty, appl
           const subs = subFieldsOf(field, row).filter((sub) => watched(sub).some((attribute) => row[attribute] !== was[attribute]));
 
           if (subs.length > 0) {
-            rows.push({ field: field.key, index, fields: subs.map((sub) => sub.key) });
+            const at = `${field.key}.${String(index)}`;
+            const asking = new Set([...(rows.get(at)?.fields ?? []), ...subs.map((sub) => sub.key)]);
+            rows.set(at, { field: field.key, index, fields: [...asking] });
           }
         }
       });
     }
 
-    rows.splice(MAX_FIELDS);
-
-    if (targets.length === 0 && rows.length === 0) {
+    if (waiting.current.moved.size === 0 && rows.size === 0) {
       return undefined;
     }
 
-    const shapes = new Map(latest.current.fields.map((field) => [field.key, reshaped.current.get(field.attribute) ?? 0]));
-
-    // A Retry asks with the values the form holds when it is clicked.
-    function lookup() {
+    // A Retry asks again about the same fields and rows, with the values the form holds when it is clicked.
+    function lookup(moved: string[], targets: string[], rows: RowTarget[], shapes: Map<string, number>) {
       const byKey = new Map(latest.current.fields.map((field) => [field.key, field.attribute]));
       const number = ++sent.current;
       targets.forEach((key) => asked.current.set(key, number));
@@ -273,12 +275,29 @@ export function useDependentFields({ request: build, fields, values, dirty, appl
           });
         },
         () => {
-          toast.error(__('Something went wrong. Please try again.'), { action: { label: __('Retry'), onClick: lookup } });
+          toast.error(__('Something went wrong. Please try again.'), {
+            action: {
+              label: __('Retry'),
+              onClick: () => {
+                lookup(moved, targets, rows, shapes);
+              },
+            },
+          });
         },
       );
     }
 
-    const timer = setTimeout(lookup, DEPENDENCY_DEBOUNCE);
+    const timer = setTimeout(() => {
+      const moved = [...waiting.current.moved];
+      const targets = latest.current.fields
+        .filter((field) => moved.some((attribute) => watches(field, attribute)))
+        .map((field) => field.key)
+        .slice(0, MAX_FIELDS);
+      const asking = [...waiting.current.rows.values()].slice(0, MAX_FIELDS);
+      const shapes = new Map(latest.current.fields.map((field) => [field.key, reshaped.current.get(field.attribute) ?? 0]));
+      waiting.current = { moved: new Set(), rows: new Map() };
+      lookup(moved, targets, asking, shapes);
+    }, DEPENDENCY_DEBOUNCE);
 
     return () => {
       clearTimeout(timer);

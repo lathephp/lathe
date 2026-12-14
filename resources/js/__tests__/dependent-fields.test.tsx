@@ -84,6 +84,28 @@ describe('dependent fields', () => {
     expect(screen.getByLabelText<HTMLInputElement>(/Code/).value).toBe('typed');
   });
 
+  it('still asks about a Type change when another field is typed in the same wait', async () => {
+    vi.useFakeTimers();
+    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ patches: { company_name: { visible: true } }, changed: { company_name: 'Acme Ltd' } }), { status: 200 }));
+    renderCustomers();
+
+    fireEvent.change(screen.getByLabelText(/^Type/), { target: { value: 'company' } });
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+    fireEvent.change(screen.getByLabelText(/Code/), { target: { value: 'typed' } });
+    await act(async () => {
+      vi.advanceTimersByTime(300);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(fetch).toHaveBeenCalledTimes(1);
+    const body = JSON.parse(typeof fetch.mock.calls[0]?.[1]?.body === 'string' ? fetch.mock.calls[0][1].body : '{}') as { fields: string[] };
+    expect(body.fields).toEqual(['company_name', 'code']);
+    expect(screen.getByLabelText<HTMLInputElement>(/Company name/).value).toBe('Acme Ltd');
+  });
+
   it("keeps the newer value's patches when the lookup for an older one answers last", async () => {
     vi.useFakeTimers();
     const answers: ((response: Response) => void)[] = [];

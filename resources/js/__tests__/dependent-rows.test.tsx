@@ -194,6 +194,65 @@ describe('a dependsOn inside a repeater row', () => {
     expect(priceIn(0)).toBe('5.00');
   });
 
+  it("still fills row 2's Price when its Quantity is typed in the wait after the Product pick", async () => {
+    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(json(rowReply({ 1: priced('24.99') })));
+    renderOrderForm();
+
+    await choose(within(rowAt(1)).getByLabelText('Product'), 'Pocket knife');
+    expect(bodies(fetch)).toHaveLength(0);
+    fireEvent.change(within(rowAt(1)).getByLabelText('Quantity'), { target: { value: '3' } });
+
+    await waitFor(() => {
+      expect(priceIn(1)).toBe('24.99');
+    });
+    expect(bodies(fetch)).toHaveLength(1);
+    expect(bodies(fetch)[0]?.rows).toEqual([{ field: 'items', index: 1, fields: ['price_cents'] }]);
+  });
+
+  it('asks once about every row changed in the same wait and fills each', async () => {
+    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(json(rowReply({ 0: priced('18.00'), 1: priced('24.99') })));
+    // Price follows Quantity here, a text input the test can change in both rows at once.
+    const byQuantity = (items([]).fields as Record<string, unknown>[]).map((sub) => (sub.key === 'price_cents' ? { ...sub, dependsOn: ['quantity'] } : sub));
+    renderPage('Resources/Form', {
+      resource: { uriKey: 'orders', label: 'Orders', singularLabel: 'Order', abilities: { create: true } },
+      mode: 'update',
+      id: 12,
+      title: 'Update Order',
+      breadcrumbs: [],
+      form: {
+        fields: [items(twoRows(), { fields: byQuantity })],
+        layout: [{ type: 'panel', attribute: 'items', name: 'Items', fields: ['items'], toolbar: true, collapsible: false, collapsed: false, hideHeading: false, headingInCard: false, help: null, limit: null, columns: null, columnSpan: null, borderless: false }],
+      },
+      submitLabel: 'Update Order',
+    });
+
+    fireEvent.change(within(rowAt(0)).getByLabelText('Quantity'), { target: { value: '4' } });
+    fireEvent.change(within(rowAt(1)).getByLabelText('Quantity'), { target: { value: '5' } });
+
+    await waitFor(() => {
+      expect(priceIn(1)).toBe('24.99');
+    });
+    expect(priceIn(0)).toBe('18.00');
+    expect(bodies(fetch)).toHaveLength(1);
+    expect(bodies(fetch)[0]?.rows).toEqual([
+      { field: 'items', index: 0, fields: ['price_cents'] },
+      { field: 'items', index: 1, fields: ['price_cents'] },
+    ]);
+  });
+
+  it('asks nothing for a row picked and then moved in the same wait', async () => {
+    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(json(rowReply({ 1: priced('24.99') })));
+    renderOrderForm();
+
+    await choose(within(rowAt(1)).getByLabelText('Product'), 'Pocket knife');
+    fireEvent.click(within(rowAt(1)).getByRole('button', { name: 'Move up' }));
+    await new Promise((resolve) => setTimeout(resolve, 400));
+
+    expect(bodies(fetch)).toHaveLength(0);
+    expect(priceIn(0)).toBe('7.00');
+    expect(priceIn(1)).toBe('5.00');
+  });
+
   it("shows row 2's Price as 24.99 on the New order form once its Product is picked, and row 1's as it was", async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(json(rowReply({ 1: priced('24.99') })));
     renderOrderForm('create');
