@@ -53,3 +53,16 @@ it('keeps the units out of the index cell', function () {
     expect($cells['reorder_level'])->toBe(['value' => 4, 'display' => '4'])
         ->and($cells['discount'])->toBe(['value' => 15, 'display' => '15']);
 });
+
+it('sends the suffix with the record page field and the index column that draw it', function () {
+    $product = Product::query()->firstOrFail();
+    DB::table('products')->where('id', $product->id)->update(['reorder_level' => 4, 'discount' => 15]);
+
+    $detail = collect(LatheTest::resource('products')->show($product->id)->assertOk()->json('props.record.fields'))->keyBy('attribute');
+    $columns = collect(LatheTest::resource('products')->index()->assertOk()->json('table.columns'))->keyBy('attribute');
+
+    expect($detail['reorder_level'])->toMatchArray(['value' => 4, 'suffix' => 'units'])
+        ->and($detail['discount'])->toMatchArray(['value' => 15, 'suffix' => '%'])
+        ->and($columns['reorder_level']['suffix'])->toBe('units')
+        ->and($columns['discount']['suffix'])->toBe('%');
+});
