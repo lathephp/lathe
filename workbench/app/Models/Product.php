@@ -17,6 +17,7 @@ use Lathe\ActionEvents\Actionable;
  * @property string $sku
  * @property int $price_cents
  * @property Carbon|null $released_on
+ * @property int|null $discount
  */
 #[Fillable(['category_id', 'name', 'sku', 'price_cents', 'released_on'])]
 class Product extends Model

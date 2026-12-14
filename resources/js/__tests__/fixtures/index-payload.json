@@ -35,6 +35,8 @@
                 "asHtml": false,
                 "asEncodedHtml": false,
                 "translatable": null,
+                "prefix": null,
+                "suffix": null,
                 "meta": [],
                 "suggestions": []
             },
@@ -178,6 +180,8 @@
                 "asHtml": false,
                 "asEncodedHtml": false,
                 "translatable": null,
+                "prefix": null,
+                "suffix": null,
                 "meta": [],
                 "suggestions": []
             },
@@ -264,6 +268,8 @@
                 "asHtml": false,
                 "asEncodedHtml": false,
                 "translatable": null,
+                "prefix": null,
+                "suffix": null,
                 "meta": [],
                 "suggestions": []
             },
@@ -558,6 +564,8 @@
                 "asHtml": false,
                 "asEncodedHtml": false,
                 "translatable": null,
+                "prefix": null,
+                "suffix": null,
                 "meta": [],
                 "suggestions": []
             },
@@ -595,6 +603,8 @@
                 "asHtml": false,
                 "asEncodedHtml": false,
                 "translatable": null,
+                "prefix": null,
+                "suffix": null,
                 "meta": [],
                 "suggestions": []
             },
@@ -1699,6 +1709,8 @@
                 "asHtml": false,
                 "asEncodedHtml": false,
                 "translatable": null,
+                "prefix": null,
+                "suffix": null,
                 "meta": [],
                 "suggestions": []
             },
@@ -1951,6 +1963,8 @@
                 "asHtml": false,
                 "asEncodedHtml": false,
                 "translatable": null,
+                "prefix": null,
+                "suffix": null,
                 "meta": [],
                 "suggestions": []
             },
@@ -1985,6 +1999,8 @@
                 "min": null,
                 "max": null,
                 "step": null,
+                "prefix": null,
+                "suffix": null,
                 "meta": []
             },
             {
