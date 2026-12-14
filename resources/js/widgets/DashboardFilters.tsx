@@ -26,13 +26,16 @@ function cleaned(value: unknown): string | string[] | undefined {
   return text === '' ? undefined : text;
 }
 
-/** The dashboard's filter fields in a row under the header, each labelled as a form filter's inputs are, and Clear filters once one holds a value. */
+/**
+ * The dashboard's filter fields in a row under the header, each labelled as a form filter's inputs are, and Clear filters once one holds a value.
+ * The fields line up by their tops: a searchable select draws its Search box above the select, and a multi-select its chips below.
+ */
 export function DashboardFilters({ fields, values, onChange, onClear }: DashboardFiltersProps) {
   const { __ } = useTranslation();
   const prefix = useId();
 
   return (
-    <div role="group" aria-label={__('Filters')} className="flex flex-wrap items-end gap-3">
+    <div role="group" aria-label={__('Filters')} className="flex flex-wrap items-start gap-3">
       {fields.map((field) => {
         const id = `${prefix}-${field.attribute}`;
 
@@ -57,7 +60,7 @@ export function DashboardFilters({ fields, values, onChange, onClear }: Dashboar
         );
       })}
       {Object.keys(values).length > 0 && (
-        <Button variant="ghost" size="sm" onClick={onClear}>
+        <Button variant="ghost" size="sm" className="self-end" onClick={onClear}>
           {__('Clear filters')}
         </Button>
       )}

@@ -183,6 +183,18 @@ describe('the dashboard filter bar', () => {
     expect(within(screen.getByRole('group', { name: 'Filters' })).getAllByText('Paid').length).toBeGreaterThan(0);
   });
 
+  it('lines the fields up by their tops, so a Search box above Country leaves its label in line with Status, and Clear filters sits on the bottom row', async () => {
+    answer();
+    renderPage('Dashboard', { dashboard: dashboard(), widgets }, { url: '/lathe?dashboard[country]=US&dashboard[status][]=paid' });
+
+    const bar = await screen.findByRole('group', { name: 'Filters' });
+    const clear = within(bar).getByRole('button', { name: 'Clear filters' });
+
+    expect(bar.className).toContain('items-start');
+    expect(bar.className).not.toContain('items-end');
+    expect(clear.className).toContain('self-end');
+  });
+
   it('sends the page values with the first request of a card that reads them, and nothing from a card that does not', async () => {
     const fetch = answer();
     renderPage('Dashboard', { dashboard: dashboard(), widgets });
