@@ -532,6 +532,10 @@ it('tells a 1.0.0-beta.17 app the cells, actions, filters, record pages, forms a
         '`dependsOn()` works on a repeater\'s sub-field',
         '`RepeaterField::maxRows(?Model $model = null)`',
         '`SelectionResolver::indexQuery(bool $sorted = false)`',
+        '`ActionFieldValidator::validate()` takes an optional `?Model $record`',
+        '`lathe.api.dashboards.filters.update`',
+        '`lathe.api.dashboards.widgets.choice.update`',
+        '`lathe.api.pages.settings.show`',
     )
         ->and(substr_count($roundApi, '`TextField::prefix(string $prefix)`'))->toBe(1)
         ->and(substr_count($roundApi, 'Changed English strings since 1.0.0-beta.17'))->toBe(1)
