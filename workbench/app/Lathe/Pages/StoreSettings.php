@@ -21,7 +21,7 @@ class StoreSettings extends SettingsPage
     {
         return [
             Field::text('Store name')->required()->maxlength(60),
-            Field::email('Support email')->nullable(),
+            Field::email('Support email')->nullable()->rules('email'),
         ];
     }
 

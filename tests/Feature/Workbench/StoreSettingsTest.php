@@ -63,3 +63,13 @@ it('saves a cleared support email', function () {
 
     expect(DB::table('settings')->where('key', 'support_email')->value('value'))->toBeNull();
 });
+
+it('answers 422 for a support email that is not an email and keeps the saved one', function () {
+    $this->actingAs(storeUser());
+    $this->putJson('/lathe/api/pages/store-settings/settings', ['store_name' => 'Lathe Store', 'support_email' => 'help@lathephp.com'])->assertOk();
+
+    $this->putJson('/lathe/api/pages/store-settings/settings', ['store_name' => 'Lathe Store', 'support_email' => 'not-an-email'])
+        ->assertUnprocessable()->assertJsonValidationErrors(['support_email']);
+
+    expect(DB::table('settings')->where('key', 'support_email')->value('value'))->toBe('help@lathephp.com');
+});
