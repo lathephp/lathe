@@ -487,6 +487,60 @@ it('opens with the list, action and form APIs of 1.0.0-beta.18, then 1.0.0-beta.
         );
 })->group('frontend');
 
+it('tells a 1.0.0-beta.17 app the cells, actions, filters, record pages, forms and dashboards of 1.0.0-beta.18', function () {
+    $guide = File::get(dirname(__DIR__, 3).'/docs/getting-started/upgrade.md');
+    $round = explode("\n## ", explode("## From 1.0.0-beta.17 to 1.0.0-beta.18\n", $guide, 2)[1] ?? '', 2)[0];
+    [$roundApi, $roundBehaviour] = explode('### Behaviour changes', $round, 2) + ['', ''];
+
+    expect($roundApi)->toContain(
+        '`Field::hiddenByDefault()`',
+        'A date field may name one key of a JSON column, as `details->since`',
+        '`Field::cellTone(string|Closure $tone)`',
+        '`Field::bold(bool|Closure $bold = true)`',
+        '`BadgeField::separator(string $separator)`',
+        '`Field::linkTo(Closure $url)`',
+        '`openInNewTab(',
+        '`Action::hideWhenRefused(bool $hide = true)`',
+        '`ExportAction::completedMessage(Closure $message)`',
+        'An action form run on one record builds its fields from that record',
+        '`buildsFromRecord(): bool`',
+        '`Field::tags()`',
+        '`Action::tone(string $tone)`',
+        'A pinned action is also a button beside the record page\'s Actions menu',
+        '`Lathe\Filters\RuleFilter`',
+        'A sortable field may name an aggregate alias',
+        'An export writes its rows in the list\'s sort',
+        'A pivot field marked `inline()`',
+        '`RelationField::refreshesRecord(bool $refreshes = true)`',
+        '`Section::hideFromDetail(bool|Closure $hide = true)`',
+        '`Field::detailLabel(Closure $label)`',
+        '`HasManyField::asThread(string $author)`',
+        '`Dashboard::filters(LatheRequest $request): array`',
+        '`PUT /dashboards/{dashboard}/filters`',
+        '`Widget::readsDashboardFilters(string ...$keys)`',
+        '`$request->dashboardFilter(string $key, mixed $default = null)`',
+        '`Widget::choices(array $options, ?string $default = null): static`',
+        '`Widget::choice(LatheRequest $request): ?string`',
+        '`ValueWidget::sparkline(Closure $series): static`',
+        'A `TableWidget` column marked `\'sortable\' => true`',
+        '`DashboardTester` gains `saveFilters()`, `resetFilters()` and `saveChoice()`',
+        '`TextField::prefix(string $prefix)` and `suffix(string $suffix)`',
+        '`ImageField::multiple(int $max)`',
+        '`TiptapField::toolbar(array $buttons)`',
+        '`Lathe\Pages\SettingsPage`',
+        'a third `Lathe\Field\FormData` argument',
+        '`dependsOn()` works on a repeater\'s sub-field',
+        '`RepeaterField::maxRows(?Model $model = null)`',
+        '`SelectionResolver::indexQuery(bool $sorted = false)`',
+    )
+        ->and(substr_count($roundApi, '`TextField::prefix(string $prefix)`'))->toBe(1)
+        ->and(substr_count($roundApi, 'Changed English strings since 1.0.0-beta.17'))->toBe(1)
+        ->and($roundBehaviour)->toContain(
+            'A record page draws no card for a section whose fields all hide for the record',
+            'The first-load JavaScript budget is 210 KB gzipped per page',
+        );
+})->group('frontend');
+
 it('names every place a user meets the pickers and role fields changed in 1.0.0-beta.14', function () {
     $section = explode('## [1.0.0-beta.12]', explode('## [1.0.0-beta.14]', File::get(dirname(__DIR__, 3).'/CHANGELOG.md'), 2)[1] ?? '', 2)[0];
     $entry = fn (string $start) => (string) collect(explode("\n", $section))->first(fn (string $line) => str_contains($line, $start));
