@@ -173,6 +173,8 @@ it('lists the fixture-backed tests when a workbench Resource differs from origin
             'tests/Feature/Shell/NavigationTest.php',
             'tests/Feature/Menu/MenuTest.php',
             'tests/Feature/Resources/IndexPayloadSnapshotTest.php',
+            'tests/Feature/Testing/KitAssertionsTest.php',
+            'tests/Feature/Records/FormTest.php',
             'resources/js/__tests__/cells.test.tsx',
             'resources/js/__tests__/edit.test.tsx',
         ]);

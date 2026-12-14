@@ -14,8 +14,9 @@
 # fixtures lists the tests a workbench Resource change can turn red although the change touches
 # none of them: the index snapshot, which LATHE_WRITE_FIXTURES=1 writes again, and every Vitest
 # that builds its rows from that snapshot through indexTable(), itself or through a helper.
-# fixtures also lists the menu tests for a Resource change, the upgrade guide test when lang/en.json
-# differs, and the API snapshot and the regression tests when a file under src/ differs:
+# fixtures also lists the menu tests and the tests that count a Resource's fields for a Resource
+# change, the upgrade guide test when lang/en.json differs, and the API snapshot and the
+# regression tests when a file under src/ differs:
 # a new public method leaves api/php.txt stale, and a new payload key turns a shape test red.
 # These containers are Lathe's. Never reuse another project's database container.
 set -uo pipefail
@@ -232,6 +233,9 @@ case ${1:-} in
         echo tests/Feature/Shell/NavigationTest.php
         echo tests/Feature/Menu/MenuTest.php
         echo tests/Feature/Resources/IndexPayloadSnapshotTest.php
+        # These count or list a workbench Resource's fields, so a new field turns them red.
+        echo tests/Feature/Testing/KitAssertionsTest.php
+        echo tests/Feature/Records/FormTest.php
         js=resources/js/__tests__
         patterns=('indexTable\(')
         while read -r helper; do
