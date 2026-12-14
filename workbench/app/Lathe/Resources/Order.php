@@ -10,6 +10,7 @@ use Lathe\Enums\CardWidth;
 use Lathe\Enums\Icon;
 use Lathe\Field\CurrencyField;
 use Lathe\Field\Field;
+use Lathe\Field\FieldPatch;
 use Lathe\Field\FormData;
 use Lathe\Field\SelectField;
 use Lathe\Groups\Group;
@@ -43,6 +44,7 @@ use Workbench\App\Lathe\Widgets\Cancellations;
 use Workbench\App\Lathe\Widgets\OrderLines;
 use Workbench\App\Lathe\Widgets\Revenue;
 use Workbench\App\Models\Order as OrderModel;
+use Workbench\App\Models\Product as ProductModel;
 use Workbench\App\Models\User;
 
 class Order extends Resource
@@ -103,8 +105,15 @@ class Order extends Resource
             Field::hasMany('Items')->withCount()->collapsible(),
             Section::make('Items', [
                 Field::repeater('Items')->asHasMany('items')->onlyOnForms()->fields([
+                    // 500 products: the select lists them by name and searches them in the browser.
+                    Field::select('Product', 'product_id')->required()->searchable()
+                        ->options(fn () => ProductModel::query()->orderBy('name')->pluck('name', 'id')->all()),
                     Field::number('Quantity')->min(1)->required(),
-                    Field::currency('Price', 'price_cents')->asMinorUnits()->required(),
+                    // Picking a product sets the row's Price to the product's, as the form shows it: 2499 is 24.99.
+                    Field::currency('Price', 'price_cents')->asMinorUnits()->required()
+                        ->dependsOn('product_id', fn (FieldPatch $field, FormData $row) => ($product = ProductModel::find($row->get('product_id'))) instanceof ProductModel
+                            ? $field->setValue(number_format($product->price_cents / 100, 2, '.', ''))
+                            : null),
                 ])->addable(false)->confirmRemoval()->grid(2)->rowLabel('quantity', 'Item #{{index}}'),
                 $this->total()->required()->showOnPreview()
                     // The page counts the items with the Items panel's withCount().

@@ -12,6 +12,7 @@ use Lathe\Field\FieldContext;
 use Lathe\Field\FieldPatch;
 use Lathe\Field\FormData;
 use Lathe\Field\Relations\BelongsToField;
+use Lathe\Field\RepeaterField;
 use Lathe\Http\Requests\LatheRequest;
 use Lathe\Query\QueryContext;
 use Lathe\Query\ResourceQuery;
@@ -33,7 +34,7 @@ class DependencyController
     {
         $class = $this->viewableResource($request, $authorization);
         $request->validate([
-            'fields' => ['required', 'array', 'max:20'],
+            'fields' => ['required_without:rows', 'array', 'max:20'],
             'fields.*' => ['string'],
             'context' => ['required', 'in:create,update'],
             'values' => ['array'],
@@ -55,17 +56,72 @@ class DependencyController
 
     /**
      * Runs the dependsOn callbacks of the named fields, then of the fields their new values
-     * reach. An action's modal asks the same through PATCH /action.
+     * reach. An action's modal asks the same through PATCH /action. A request that names rows
+     * also gets `rows`: each row's sub-fields run against that row's values alone.
      *
      * @param  array<string, Field>  $fields  by key
-     * @return array{patches: object, changed: object}
+     * @return array{patches: object, changed: object, rows?: object}
      */
     public function lookup(LatheRequest $request, array $fields, FieldContext $context): array
     {
+        $request->validate([
+            'rows' => ['array', 'max:20'],
+            'rows.*.field' => ['required', 'string'],
+            'rows.*.index' => ['required', 'integer', 'min:0'],
+            'rows.*.fields' => ['required', 'array', 'max:20'],
+            'rows.*.fields.*' => ['string'],
+        ]);
         $values = $request->input('values');
         $values = is_array($values) ? $values : [];
         $dirty = array_values(array_filter((array) $request->input('dirty', []), is_string(...)));
         $queue = array_values(array_filter((array) $request->input('fields', []), fn (mixed $key) => is_string($key) && isset($fields[$key])));
+        $reply = $this->cascade($request, $fields, $values, $queue, $dirty, '', $context);
+
+        if (! $request->has('rows')) {
+            return $reply;
+        }
+
+        $rows = [];
+
+        foreach ((array) $request->input('rows') as $entry) {
+            $repeater = $fields[$entry['field']] ?? null;
+            $index = (int) $entry['index'];
+            $row = $repeater instanceof RepeaterField ? ($values[$repeater->attribute()][$index] ?? null) : null;
+
+            if (! $repeater instanceof RepeaterField || ! is_array($row)) {
+                continue;
+            }
+
+            /** @var array<string, Field> $siblings */
+            $siblings = [];
+
+            foreach ($repeater->rowSubFields($row) as $sub) {
+                $siblings[$sub->key()] = $sub;
+            }
+
+            $named = array_values(array_filter($entry['fields'], fn (mixed $key) => is_string($key) && isset($siblings[$key]) && $siblings[$key]->dependencies() !== []));
+
+            if ($named !== []) {
+                $rows[$repeater->key()][$index] = $this->cascade($request, $siblings, $row, $named, $dirty, "{$repeater->attribute()}.{$index}.", $context);
+            }
+        }
+
+        // Objects at each level, so row 0 alone still answers as {"0": ...}.
+        return [...$reply, 'rows' => (object) array_map(fn (array $answers) => (object) $answers, $rows)];
+    }
+
+    /**
+     * One round after another of the queued fields' callbacks, against the form's values or
+     * one row's. A dirty path is the prefix and the key, such as `items.1.price`.
+     *
+     * @param  array<string, Field>  $fields  by key
+     * @param  array<array-key, mixed>  $values
+     * @param  list<string>  $queue
+     * @param  list<string>  $dirty
+     * @return array{patches: object, changed: object}
+     */
+    private function cascade(LatheRequest $request, array $fields, array $values, array $queue, array $dirty, string $prefix, FieldContext $context): array
+    {
         $patches = [];
         $changed = [];
         $seen = [];
@@ -88,7 +144,7 @@ class DependencyController
                 $field->patchDependent($patch, $this->keys($values, $fields));
 
                 // A patch never overwrites what the user typed.
-                if ($patch->hasValue() && in_array($key, $dirty, true)) {
+                if ($patch->hasValue() && in_array($prefix.$key, $dirty, true)) {
                     $patch->withoutValue();
                 }
 

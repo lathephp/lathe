@@ -18,8 +18,9 @@ use Lathe\Http\Requests\LatheRequest;
 class ActionLookupController extends AssociatableController
 {
     /**
-     * PATCH /action?action=&field=: the field the user changed, with the modal's values; the
-     * reply is the one POST /field-dependencies gives a Resource form.
+     * PATCH /action?action=&field=: the field the user changed, with the modal's values, and
+     * the repeater rows whose watched value changed; the reply is the one POST
+     * /field-dependencies gives a Resource form.
      */
     public function dependencies(LatheRequest $request, ResourceAuthorization $authorization, DependencyController $engine): JsonResponse
     {
@@ -36,9 +37,10 @@ class ActionLookupController extends AssociatableController
             $fields[$field->key()] = $field;
         }
 
-        // The fields to recompute: those whose dependsOn names the field the user changed.
+        // The fields to recompute: those whose dependsOn names the field the user changed. A
+        // request that names rows names its top-level fields too, as POST /field-dependencies does.
         $changed = $request->query('field');
-        $request->merge(['fields' => is_string($changed) ? array_keys(array_filter($fields, fn (Field $field) => array_filter(
+        $request->merge(['fields' => is_string($changed) && ! $request->has('rows') ? array_keys(array_filter($fields, fn (Field $field) => array_filter(
             $field->dependencies(),
             fn (Dependency $dependency) => in_array($changed, $dependency->attributes, true),
         ) !== [])) : $request->input('fields', [])]);

@@ -489,6 +489,19 @@ class RepeaterField extends Field
         return $this->mode === 'repeatables' ? $this->block($row['type'] ?? null)?->getFields() : $this->subFields;
     }
 
+    /**
+     * The sub-fields of one row: the repeater's, or those of the row's block; none for an unknown block.
+     *
+     * @internal
+     *
+     * @param  array<mixed>  $row
+     * @return list<Field>
+     */
+    public function rowSubFields(array $row): array
+    {
+        return $this->rowFields($row) ?? [];
+    }
+
     protected function block(mixed $type): ?Repeatable
     {
         foreach ($this->blocks as $block) {

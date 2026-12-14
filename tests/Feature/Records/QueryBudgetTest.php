@@ -70,9 +70,9 @@ it('runs the same pinned query count for an order with one item and with five', 
     expect($one)->toBe($budget)->and($five)->toBe($budget);
 })->with([
     // Detail: the order, its customer and one count of its items for the Items tab; the
-    // items load in their panel. Edit: the order, its customer and one query for the
-    // repeater's items, however many.
+    // items load in their panel. Edit: the order, its customer, one query for the
+    // repeater's items, however many, and one for the Product options its rows share.
     'detail' => ['/lathe/resources/orders/{id}', 3],
-    'edit' => ['/lathe/resources/orders/{id}/edit', 3],
+    'edit' => ['/lathe/resources/orders/{id}/edit', 4],
     'creation-fields' => ['/lathe/api/resources/budget-orders/creation-fields', 0],
 ]);
