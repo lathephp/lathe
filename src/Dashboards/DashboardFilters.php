@@ -89,7 +89,20 @@ class DashboardFilters
             try {
                 return $this->validated($saved->value);
             } catch (ValidationException) {
-                // The fields changed since the user saved; fall back to the defaults.
+                // The fields changed since the user saved: keep each value they still accept.
+                $kept = [];
+
+                foreach ($saved->value as $key => $value) {
+                    try {
+                        $kept += $this->validated([$key => $value]);
+                    } catch (ValidationException) {
+                        //
+                    }
+                }
+
+                if ($kept !== []) {
+                    return $this->validated($kept);
+                }
             }
         }
 

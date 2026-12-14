@@ -117,6 +117,13 @@ it('ignores a saved value the dashboard no longer accepts', function () {
     $this->get(FILTERS_PAGE)->assertInertia(fn (AssertableInertia $page) => $page->where('dashboard.filterValues', []));
 });
 
+it('keeps the saved values the dashboard still accepts beside one it no longer does', function () {
+    $user = filtersAs('admin@lathephp.com');
+    UserPreference::create(['user_id' => (string) $user->getKey(), 'key' => 'dashboard-filters:filtered', 'value' => ['country' => 'US', 'status' => ['refunded']]]);
+
+    $this->get(FILTERS_PAGE)->assertInertia(fn (AssertableInertia $page) => $page->where('dashboard.filterValues', ['country' => 'US']));
+});
+
 it('sends no filter props for a dashboard with no filters, and refuses to save any', function () {
     filtersAs('admin@lathephp.com');
 
