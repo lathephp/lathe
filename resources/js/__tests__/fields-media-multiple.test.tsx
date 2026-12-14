@@ -115,13 +115,12 @@ function sources(container: HTMLElement): (string | null)[] {
 beforeEach(() => {
   __panel.sharedProps.set({ basePath: '/lathe', resource: { uriKey: 'products' }, mode: 'update', id: 7 });
   window.sessionStorage.clear();
-  let made = 0;
-  URL.createObjectURL = () => `blob:local-${String((made += 1))}`;
-  URL.revokeObjectURL = () => undefined;
+  URL.createObjectURL = () => 'blob:local';
 });
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe('a multiple image field on the form', () => {
@@ -146,6 +145,14 @@ describe('a multiple image field on the form', () => {
 
   it('adds photos one by one and ends with the old ones and the upload ids in pick order', async () => {
     const { starts, completes } = server();
+    const drawn: unknown[] = [];
+    const bitmap = { width: 400, height: 300, close: vi.fn() };
+    const decode = vi.fn<(picked: Blob) => Promise<typeof bitmap>>(() => Promise.resolve(bitmap));
+    vi.stubGlobal('createImageBitmap', decode);
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(
+      () => ({ drawImage: (image: unknown) => drawn.push(image) }) as unknown as CanvasRenderingContext2D,
+    );
+    const objectUrl = vi.spyOn(URL, 'createObjectURL');
     const onChange = vi.fn();
     const { container } = renderForm([three[0]], onChange);
     const picker = await screen.findByRole('button', { name: 'Photos' });
@@ -160,13 +167,36 @@ describe('a multiple image field on the form', () => {
     expect(starts()).toHaveLength(3);
     expect(completes().map((call) => call.url)).toEqual(['/lathe/api/uploads/up-1/complete', '/lathe/api/uploads/up-2/complete', '/lathe/api/uploads/up-3/complete']);
     expect(onChange).toHaveBeenLastCalledWith([three[0], 'up-1', 'up-2', 'up-3']);
-    // Each pending photo shows a local thumbnail named by its file.
-    expect(Array.from(container.querySelectorAll('img'), (image) => [image.getAttribute('src'), image.getAttribute('alt')])).toEqual([
-      ['/storage/photos/a.png', 'a.png'],
-      ['blob:local-1', 'x.png'],
-      ['blob:local-2', 'y.png'],
-      ['blob:local-3', 'z.png'],
+    // A strict policy's img-src blocks blob: and data: URLs, so each pending photo is drawn on a
+    // canvas named by its file and loads no URL at all.
+    expect(sources(container)).toEqual(['/storage/photos/a.png']);
+    expect(objectUrl).not.toHaveBeenCalled();
+    expect(screen.getAllByRole('img').map((image) => image.getAttribute('alt') ?? image.getAttribute('aria-label'))).toEqual(['a.png', 'x.png', 'y.png', 'z.png']);
+    expect(decode.mock.calls.map(([file]) => (file as File).name)).toEqual(['x.png', 'y.png', 'z.png']);
+    await waitFor(() => {
+      expect(drawn).toEqual([bitmap, bitmap, bitmap]);
+    });
+    expect(Array.from(container.querySelectorAll('canvas'), (canvas) => [canvas.width, canvas.height])).toEqual([
+      [256, 192],
+      [256, 192],
+      [256, 192],
     ]);
+    expect(bitmap.close).toHaveBeenCalledTimes(3);
+  });
+
+  it('draws the placeholder for a picked photo the browser cannot decode', async () => {
+    server();
+    vi.stubGlobal('createImageBitmap', () => Promise.reject(new Error('undecodable')));
+    const onChange = vi.fn();
+    const { container } = renderForm([], onChange);
+
+    pickFile(await screen.findByRole('button', { name: 'Photos' }), sized('x.png'));
+
+    await waitFor(() => {
+      expect(container.querySelector('[data-placeholder]')).not.toBeNull();
+    });
+    expect(container.querySelector('canvas')).toBeNull();
+    expect(onChange).toHaveBeenLastCalledWith(['up-1']);
   });
 
   it('keeps two photos picked together', async () => {

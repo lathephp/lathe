@@ -1,4 +1,4 @@
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { lazyNamed } from '../../lib/lazy';
 import { cn } from '../../lib/cn';
 import type { DetailFieldProps, FormFieldProps, IndexFieldProps } from '../registry';
@@ -17,12 +17,18 @@ function width(value: unknown, fallback: number): number {
   return typeof value === 'number' && value > 0 ? value : fallback;
 }
 
+function look(field: FieldSchema, size: number) {
+  return {
+    style: { width: size, aspectRatio: typeof field.aspect === 'string' ? field.aspect : '1 / 1' },
+    className: cn('shrink-0 object-cover', field.rounded === true ? 'rounded-full' : field.squared === true ? 'rounded-none' : 'rounded-md'),
+  };
+}
+
 function Picture({ field, file, size, source }: { field: FieldSchema; file: FileData; size: number; source: string | null }) {
   const [failed, setFailed] = useState(false);
-  const rounded = field.rounded === true;
 
   if (source === null || failed) {
-    return <ImagePlaceholder size={size} rounded={rounded} />;
+    return <ImagePlaceholder size={size} rounded={field.rounded === true} />;
   }
 
   return (
@@ -30,13 +36,59 @@ function Picture({ field, file, size, source }: { field: FieldSchema; file: File
       src={source}
       alt={file.name}
       loading="lazy"
-      style={{ width: size, aspectRatio: typeof field.aspect === 'string' ? field.aspect : '1 / 1' }}
-      className={cn('shrink-0 object-cover', rounded ? 'rounded-full' : field.squared === true ? 'rounded-none' : 'rounded-md')}
+      {...look(field, size)}
       onError={() => {
         setFailed(true);
       }}
     />
   );
+}
+
+/**
+ * A photo just picked, drawn from its bytes on a canvas: a strict policy's img-src (default-src
+ * 'self') blocks the blob: and data: URLs an img would need. The shorter side is drawn at twice
+ * the width shown, so it stays sharp on a dense screen; CSS crops it as an img's object-cover does.
+ */
+function PickedPicture({ field, file, size, picked }: { field: FieldSchema; file: FileData; size: number; picked: Blob }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+
+    // A browser that cannot decode the file, or has no createImageBitmap, draws the placeholder.
+    Promise.resolve()
+      .then(() => createImageBitmap(picked))
+      .then(
+        (bitmap) => {
+          const scale = Math.min(1, (size * 2) / Math.min(bitmap.width, bitmap.height));
+          const target = canvas.current;
+
+          if (live && target !== null) {
+            target.width = Math.round(bitmap.width * scale);
+            target.height = Math.round(bitmap.height * scale);
+            target.getContext('2d')?.drawImage(bitmap, 0, 0, target.width, target.height);
+          }
+
+          bitmap.close();
+        },
+        () => {
+          if (live) {
+            setFailed(true);
+          }
+        },
+      );
+
+    return () => {
+      live = false;
+    };
+  }, [picked, size]);
+
+  if (failed) {
+    return <ImagePlaceholder size={size} rounded={field.rounded === true} />;
+  }
+
+  return <canvas ref={canvas} role="img" aria-label={file.name} {...look(field, size)} />;
 }
 
 export function ImageIndex({ field, cell }: IndexFieldProps) {
@@ -100,7 +152,12 @@ export function ImageForm(props: FormFieldProps) {
 
     return (
       <Suspense fallback={<div className="h-9" aria-hidden="true" />}>
-        <MultiImageControl {...props} media={(file) => <Picture field={props.field} file={file} size={size} source={file.preview ?? file.thumbnail} />} />
+        <MultiImageControl
+          {...props}
+          media={(file, picked) =>
+            picked === null ? <Picture field={props.field} file={file} size={size} source={file.preview ?? file.thumbnail} /> : <PickedPicture field={props.field} file={file} size={size} picked={picked} />
+          }
+        />
       </Suspense>
     );
   }
