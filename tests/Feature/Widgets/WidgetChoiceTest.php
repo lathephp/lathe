@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Gate;
 use Inertia\Testing\AssertableInertia;
 use Lathe\Lathe;
 use Lathe\Preferences\UserPreference;
+use Lathe\Testing\LatheTest;
 use Lathe\Tests\Fixtures\Dashboards\FilteredCards;
 use Lathe\Tests\Fixtures\Dashboards\HiddenCards;
 use Lathe\Tests\Fixtures\Widgets\ChoiceTrend;
@@ -131,4 +132,10 @@ it('hands the choice to the card CSV', function () {
     expect($this->get(CHOICE_CARDS.'choice-trend/csv?choice=shipped')->assertOk()->getContent())->toContain('day,3')
         ->and($this->get(CHOICE_CARDS.'choice-trend/csv?choice=paid')->getContent())->toContain('day,6')
         ->and($this->get(CHOICE_CARDS.'choice-trend/csv')->getContent())->toContain('day,10');
+});
+
+it('saves a card choice through the testing kit', function () {
+    LatheTest::dashboard('filtered-cards')->saveChoice('choice-trend', 'paid')->assertOk()->assertJsonPath('choice', 'paid');
+
+    expect(UserPreference::where('key', 'widget-choice:dashboard:filtered-cards:choice-trend')->first()->value)->toBe(['choice' => 'paid']);
 });

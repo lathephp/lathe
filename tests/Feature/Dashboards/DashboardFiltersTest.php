@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Gate;
 use Inertia\Testing\AssertableInertia;
 use Lathe\Lathe;
 use Lathe\Preferences\UserPreference;
+use Lathe\Testing\LatheTest;
 use Lathe\Tests\Fixtures\Dashboards\Cards;
 use Lathe\Tests\Fixtures\Dashboards\Filtered;
 use Workbench\App\Models\User;
@@ -142,4 +143,14 @@ it('answers 403 and 404 on the filter routes', function () {
     $this->deleteJson(FILTERS_URL)->assertForbidden();
     $this->putJson('/lathe/api/dashboards/nope/filters', ['filters' => []])->assertNotFound();
     $this->deleteJson('/lathe/api/dashboards/nope/filters')->assertNotFound();
+});
+
+it('saves and clears the filters through the testing kit', function () {
+    filtersAs('admin@lathephp.com');
+
+    LatheTest::dashboard('filtered')->saveFilters(['country' => 'US'])->assertOk()->assertJsonPath('filters.country', 'US');
+    expect(UserPreference::count())->toBe(1);
+
+    LatheTest::dashboard('filtered')->resetFilters()->assertNoContent();
+    expect(UserPreference::count())->toBe(0);
 });

@@ -63,6 +63,9 @@ const KIT_WIDGET_ROUTES = [
     'GET dashboards/{dashboard}/widgets/{widget}/csv' => [DashboardTester::class, 'csv'],
     'PUT dashboards/{dashboard}/layout' => [DashboardTester::class, 'saveLayout'],
     'DELETE dashboards/{dashboard}/layout' => [DashboardTester::class, 'resetLayout'],
+    'PUT dashboards/{dashboard}/filters' => [DashboardTester::class, 'saveFilters'],
+    'DELETE dashboards/{dashboard}/filters' => [DashboardTester::class, 'resetFilters'],
+    'PUT dashboards/{dashboard}/widgets/{widget}/choice' => [DashboardTester::class, 'saveChoice'],
     'GET resources/{resource}/widgets' => [ResourceTester::class, 'widgets'],
     'GET resources/{resource}/widgets/{widget}' => [ResourceTester::class, 'widget'],
     'GET resources/{resource}/lenses/{lens}/widgets' => [ResourceTester::class, 'widgets'],
@@ -148,6 +151,9 @@ it('kit_calls_match_their_signatures', function () {
         ->and($signature(DashboardTester::class, 'show'))->toBe([])
         ->and($signature(DashboardTester::class, 'widgets'))->toBe([])
         ->and($signature(DashboardTester::class, 'widget'))->toBe(['string $widget', 'array $params = []'])
+        ->and($signature(DashboardTester::class, 'saveFilters'))->toBe(['array $filters'])
+        ->and($signature(DashboardTester::class, 'resetFilters'))->toBe([])
+        ->and($signature(DashboardTester::class, 'saveChoice'))->toBe(['string $widget', 'string $choice'])
         ->and($signature(ResourceTester::class, 'widgets'))->toBe(['array $params = []'])
         ->and($signature(ResourceTester::class, 'widget'))->toBe(['string $widget', 'array $params = []'])
         ->and($signature(ResourceTester::class, 'lens'))->toBe(['string $lens'])

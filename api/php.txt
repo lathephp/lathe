@@ -4162,7 +4162,10 @@ Lathe\Testing\DashboardTester::$withCredentials  [protected]
 Lathe\Testing\DashboardTester::Illuminate\Contracts\Foundation\Application $app  [protected]
 Lathe\Testing\DashboardTester::__construct(string $uriKey)
 Lathe\Testing\DashboardTester::csv(string $widget, array $params = array ( )): Illuminate\Testing\TestResponse
+Lathe\Testing\DashboardTester::resetFilters(): Illuminate\Testing\TestResponse
 Lathe\Testing\DashboardTester::resetLayout(): Illuminate\Testing\TestResponse
+Lathe\Testing\DashboardTester::saveChoice(string $widget, string $choice): Illuminate\Testing\TestResponse
+Lathe\Testing\DashboardTester::saveFilters(array $filters): Illuminate\Testing\TestResponse
 Lathe\Testing\DashboardTester::saveLayout(array $widgets): Illuminate\Testing\TestResponse
 Lathe\Testing\DashboardTester::show(): Illuminate\Testing\TestResponse
 Lathe\Testing\DashboardTester::string $uriKey  [protected]

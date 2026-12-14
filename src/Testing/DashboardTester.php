@@ -87,6 +87,37 @@ class DashboardTester
         return $this->deleteJson($this->uri().'/layout');
     }
 
+    /**
+     * Saves the user's filter values, keyed by each filter field's attribute.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return TestResponse<Response>
+     */
+    public function saveFilters(array $filters): TestResponse
+    {
+        return $this->putJson($this->uri().'/filters', ['filters' => $filters]);
+    }
+
+    /**
+     * Drops the user's filter values, back to the fields' defaults.
+     *
+     * @return TestResponse<Response>
+     */
+    public function resetFilters(): TestResponse
+    {
+        return $this->deleteJson($this->uri().'/filters');
+    }
+
+    /**
+     * Saves the user's choice for one card, one of the values its choices() offers.
+     *
+     * @return TestResponse<Response>
+     */
+    public function saveChoice(string $widget, string $choice): TestResponse
+    {
+        return $this->putJson($this->uri().'/widgets/'.$widget.'/choice', ['choice' => $choice]);
+    }
+
     protected function uri(): string
     {
         return rtrim(Lathe::path(), '/').'/api/dashboards/'.$this->uriKey;
