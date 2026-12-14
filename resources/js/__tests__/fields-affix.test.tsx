@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { DetailField, FormField, IndexField } from '../fields/registry';
 import type { FieldSchema } from '../fields/types';
+import { renderPage } from './support';
 
 function schema(component: string, overrides: Partial<FieldSchema> = {}): FieldSchema {
   return {
@@ -151,5 +152,52 @@ describe('affix beside a value', () => {
   it('reads as before with no affix, and adds none to an empty value', () => {
     expect(index(schema('number-field'), 4)).toBe('4');
     expect(index(schema('text-field', { suffix: 'kg' }), null, '')).toBe('');
+  });
+});
+
+describe('the Product pages', () => {
+  const resource = { uriKey: 'products', label: 'Products', singularLabel: 'Product', abilities: { create: true } };
+  const level = schema('number-field', { min: 0, max: 10, step: 1, suffix: 'units' });
+  const discount = schema('number-field', { key: 'discount', attribute: 'discount', label: 'Discount', min: 0, max: 100, step: 1, suffix: '%' });
+  const layout = [
+    { type: 'panel' as const, attribute: 'details', name: 'Details', fields: ['reorder_level', 'discount'], toolbar: true, collapsible: false, collapsed: false, hideHeading: false, headingInCard: false, help: null, limit: null, columns: null, columnSpan: null, borderless: false },
+  ];
+
+  it('reads 4 units and 15 % on the record page', () => {
+    renderPage('Resources/Detail', {
+      resource,
+      breadcrumbs: [],
+      record: {
+        id: 7,
+        title: 'Desk',
+        subtitle: '',
+        avatar: null,
+        fields: [
+          { ...level, value: 4, display: '4' },
+          { ...discount, value: 15, display: '15' },
+        ],
+        layout,
+        abilities: { view: true, update: true, delete: false, replicate: false, restore: false, forceDelete: false },
+        trashed: false,
+      },
+    });
+
+    expect(screen.getByText('4 units')).toBeTruthy();
+    expect(screen.getByText('15 %')).toBeTruthy();
+  });
+
+  it('draws units and % inside the inputs on the edit form', () => {
+    renderPage('Resources/Form', {
+      resource,
+      mode: 'update',
+      id: 7,
+      title: 'Desk',
+      breadcrumbs: [],
+      form: { fields: [{ ...level, value: 4 }, { ...discount, value: 15 }], layout, updatedAt: '2026-10-14T09:00:00.000Z' },
+      submitLabel: 'Update Product',
+    });
+
+    expect(screen.getByLabelText('Reorder level').parentElement).toBe(screen.getByText('units').parentElement);
+    expect(screen.getByLabelText('Discount').parentElement).toBe(screen.getByText('%').parentElement);
   });
 });
