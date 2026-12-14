@@ -396,7 +396,7 @@ class FileField extends Field implements Deletable, Storable
      */
     public function resolve(object $record, ?string $attribute = null): mixed
     {
-        $path = parent::resolve($record, $attribute);
+        $path = $this->resolveStored($record, $attribute);
 
         if (! is_string($path) || $path === '') {
             return null;
@@ -412,6 +412,14 @@ class FileField extends Field implements Deletable, Storable
             'thumbnail' => $this->fileUrl($this->thumbnailCallback, $path),
             'downloadable' => $this->downloadable,
         ];
+    }
+
+    /**
+     * What the record stores or the resolve Closure gives, before it is shaped as a file.
+     */
+    protected function resolveStored(object $record, ?string $attribute): mixed
+    {
+        return parent::resolve($record, $attribute);
     }
 
     /**

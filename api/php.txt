@@ -1884,6 +1884,7 @@ Lathe\Field\FileField::path(string $directory): static
 Lathe\Field\FileField::preview(Closure $callback): static
 Lathe\Field\FileField::prunable(bool $prunable = true): static
 Lathe\Field\FileField::resolve(object $record, ?string $attribute = NULL): mixed
+Lathe\Field\FileField::resolveStored(object $record, ?string $attribute): mixed  [protected]
 Lathe\Field\FileField::storage(): Illuminate\Filesystem\FilesystemAdapter  [protected]
 Lathe\Field\FileField::store(Closure $callback): static
 Lathe\Field\FileField::storeAs(Closure $callback): static
@@ -1950,18 +1951,30 @@ Lathe\Field\IdField::forModel(Illuminate\Database\Eloquent\Model $model, string 
 Lathe\Field\IdField::hidden(string $label = 'ID', string $attribute = 'id'): static  [static]
 Lathe\Field\IdField::resolve(object $record, ?string $attribute = NULL): mixed
 Lathe\Field\IdField::string $component  [protected]
+Lathe\Field\ImageField::?int $maxFiles  [protected]
 Lathe\Field\ImageField::__construct(string $label, Closure|string|null $attribute = NULL, ?Closure $resolver = NULL)
 Lathe\Field\ImageField::array $acceptedTypes  [protected]
 Lathe\Field\ImageField::aspect(string $ratio): static
+Lathe\Field\ImageField::cell(Illuminate\Database\Eloquent\Model $model): array
 Lathe\Field\ImageField::defaultMaxSizeMb(): int  [protected]
+Lathe\Field\ImageField::deleteFile(Lathe\Http\Requests\LatheRequest $request, Illuminate\Database\Eloquent\Model $model, ?string $path = NULL): void
 Lathe\Field\ImageField::detailWidth(int $pixels): static
+Lathe\Field\ImageField::fill(Lathe\Http\Requests\LatheRequest $request, object $model, ?string $requestAttribute = NULL): ?Closure
+Lathe\Field\ImageField::getMessages(): array
+Lathe\Field\ImageField::impliedRules(): array  [protected]
+Lathe\Field\ImageField::isMultiple(): bool
 Lathe\Field\ImageField::isRounded(): bool
 Lathe\Field\ImageField::isSquared(): bool
+Lathe\Field\ImageField::jsonSerialize(): array
 Lathe\Field\ImageField::maxWidth(int $pixels): static
+Lathe\Field\ImageField::multiple(int $max): static
+Lathe\Field\ImageField::resolve(object $record, ?string $attribute = NULL): mixed
 Lathe\Field\ImageField::resolveAvatar(object $record): Lathe\Field\Avatar
 Lathe\Field\ImageField::resolveThumbnailUrl(object $record): ?string
 Lathe\Field\ImageField::rounded(): static
 Lathe\Field\ImageField::squared(): static
+Lathe\Field\ImageField::storedPath(Illuminate\Database\Eloquent\Model $model): ?string
+Lathe\Field\ImageField::storedPaths(Illuminate\Database\Eloquent\Model $model): array  [protected]
 Lathe\Field\ImageField::string $component  [protected]
 Lathe\Field\KeyValueField::Closure|bool $lockKeys  [protected]
 Lathe\Field\KeyValueField::__construct(string $label, Closure|string|null $attribute = NULL, ?Closure $resolver = NULL)

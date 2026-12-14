@@ -37,6 +37,7 @@
     ":group ascending": ":group ascending",
     ":group descending": ":group descending",
     ":imported of :total :resource imported": ":imported of :total :resource imported",
+    ":label may hold at most :count files": ":label may hold at most :count files",
     ":n of :total": ":n of :total",
     ":name dropped.": ":name dropped.",
     ":name failed: :error": ":name failed: :error",

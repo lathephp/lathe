@@ -8,6 +8,7 @@ use Illuminate\Support\Str;
 use Lathe\Auth\ResourceAuthorization;
 use Lathe\Field\FieldContext;
 use Lathe\Field\FileField;
+use Lathe\Field\ImageField;
 use Lathe\Field\RepeaterField;
 use Lathe\Http\Requests\LatheRequest;
 use Lathe\Query\QueryContext;
@@ -34,7 +35,8 @@ class FieldFileController
             ->authorized($request)
             ->findByAttribute($field);
 
-        abort_unless($target instanceof FileField, 404);
+        // A multiple field has no per-file route.
+        abort_unless($target instanceof FileField && ! ($target instanceof ImageField && $target->isMultiple()), 404);
 
         return $target->downloadResponse($request, $model);
     }
@@ -59,7 +61,7 @@ class FieldFileController
             ->findByAttribute($attribute);
 
         if ($nested === null) {
-            abort_unless($target instanceof FileField && $target->isDeletable(), 404);
+            abort_unless($target instanceof FileField && $target->isDeletable() && ! ($target instanceof ImageField && $target->isMultiple()), 404);
             $file = $target;
             $path = $target->storedPath($model);
 
