@@ -47,10 +47,19 @@ export interface WidgetValue {
   scope?: string;
 }
 
-/** What every renderer gets: the card and the value field of its response. */
+/** A table card's sort: a sortable column's key and its direction. */
+export interface TableSort {
+  key: string;
+  direction: 'asc' | 'desc';
+}
+
+/** What every renderer gets: the card and the value field of its response, and the card's sort, which a table reads and sets. */
 export interface WidgetRendererProps {
   widget: WidgetDescriptor;
   value: unknown;
+  sort?: TableSort | null;
+  /** Refetches the card in this sort. */
+  onSort?: (sort: TableSort) => void;
 }
 
 /** How a number shows, shared by the value and progress results. */

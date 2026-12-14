@@ -97,7 +97,7 @@ it('lists only the filtered customers in Top customers, counting only the filter
 
         expect($names)->toContain($row['customer'])
             ->and($row['orders'])->toBe($mine->count())
-            ->and($row['spent'])->toBe('$'.number_format($mine->sum('total_cents') / 100, 2));
+            ->and($row['spent'])->toEqualWithDelta($mine->sum('total_cents') / 100, 0.001);
     }
 });
 

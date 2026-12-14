@@ -4738,6 +4738,8 @@ Lathe\Widgets\TableWidget::calculate(Lathe\Http\Requests\LatheRequest $request):
 Lathe\Widgets\TableWidget::columns(): array
 Lathe\Widgets\TableWidget::emptyText(Stringable|string $text): static
 Lathe\Widgets\TableWidget::rows(Lathe\Http\Requests\LatheRequest $request): array
+Lathe\Widgets\TableWidget::sortDirection(Lathe\Http\Requests\LatheRequest $request): string  [protected]
+Lathe\Widgets\TableWidget::sortKey(Lathe\Http\Requests\LatheRequest $request): ?string  [protected]
 Lathe\Widgets\TableWidget::string $height  [protected]
 Lathe\Widgets\Tooltip::?string $label  [protected]
 Lathe\Widgets\Tooltip::?string $valuePrefix  [protected]

@@ -33,8 +33,8 @@ class BiggestSpenders extends TableWidget
     {
         return [
             ['key' => 'customer', 'label' => 'Customer'],
-            ['key' => 'orders', 'label' => 'Orders', 'align' => 'right'],
-            ['key' => 'spent', 'label' => 'Spent', 'align' => 'right'],
+            ['key' => 'orders', 'label' => 'Orders', 'align' => 'right', 'sortable' => true],
+            ['key' => 'spent', 'label' => 'Spent', 'align' => 'right', 'sortable' => true, 'summary' => 'sum', 'prefix' => '$', 'format' => '.00'],
         ];
     }
 
@@ -44,10 +44,14 @@ class BiggestSpenders extends TableWidget
         $country = $request->dashboardFilter('country');
         $statuses = $request->dashboardFilter('status');
         $inRange = fn (Builder $query) => $query->where('placed_at', '>=', $since)->when(is_array($statuses), fn (Builder $orders) => $orders->whereIn('status', $statuses));
-        $customers = Customer::when(is_string($country), fn (Builder $query) => $query->where('country', $country))
+        $sort = $this->sortKey($request);
+        // Only customers with an order in the range: a sum over none is NULL, which the drivers order apart.
+        $customers = Customer::whereHas('orders', $inRange)
+            ->when(is_string($country), fn (Builder $query) => $query->where('country', $country))
             ->withCount(['orders' => $inRange])
             ->withSum(['orders' => $inRange], 'total_cents')
-            ->orderByDesc('orders_sum_total_cents')
+            // The aliases of the two aggregates; with no sort the biggest spenders come first.
+            ->orderBy($sort === 'orders' ? 'orders_count' : 'orders_sum_total_cents', $sort === null ? 'desc' : $this->sortDirection($request))
             ->orderBy('id')
             ->limit(5)
             ->get();
@@ -60,7 +64,7 @@ class BiggestSpenders extends TableWidget
             $rows[] = [
                 'customer' => $customer->name,
                 'orders' => is_numeric($count) ? (int) $count : 0,
-                'spent' => '$'.number_format(is_numeric($cents) ? $cents / 100 : 0, 2),
+                'spent' => is_numeric($cents) ? $cents / 100 : 0,
             ];
         }
 

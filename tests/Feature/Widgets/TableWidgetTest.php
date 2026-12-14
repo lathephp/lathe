@@ -26,7 +26,7 @@ function tableCard(array $columns, array $rows): TableWidget
     };
 }
 
-it('sends the column align and drops the unused sortable key', function () {
+it('sends the column align and its sortable flag', function () {
     $card = tableCard([
         ['key' => 'name', 'label' => 'Name', 'align' => 'left', 'sortable' => true],
         ['key' => 'plan', 'label' => 'Plan', 'align' => 'center'],
@@ -34,9 +34,9 @@ it('sends the column align and drops the unused sortable key', function () {
     ], []);
 
     expect($card->resolve(LatheRequest::create('/'))['columns'])->toBe([
-        ['key' => 'name', 'label' => 'Name', 'align' => 'left'],
+        ['key' => 'name', 'label' => 'Name', 'align' => 'left', 'sortable' => true],
         ['key' => 'plan', 'label' => 'Plan', 'align' => 'center'],
-        ['key' => 'total', 'label' => 'Total', 'align' => 'right'],
+        ['key' => 'total', 'label' => 'Total', 'align' => 'right', 'sortable' => false],
     ]);
 });
 

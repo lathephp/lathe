@@ -567,6 +567,46 @@ class TopCustomers extends TableWidget
 
 A `MetricTableRow` has `icon()`, `iconClass()`, `title()`, `subtitle()` and `actions()`. Lathe sends at most 100 rows. `emptyText()` sets the message for an empty table. A table reads tables with its own query, so name them with `cacheTags(['customers', 'orders'])` to keep the cache fresh.
 
+A column can also carry these keys:
+
+- `'sortable' => true` makes its header a button. The first click sorts the card descending, the next ascending, then descending again. The card asks for its rows again with `sort` and `direction` in the query, so `rows()` orders its own query: `$this->sortKey($request)` gives the column key, or null when the card is not sorted, and `$this->sortDirection($request)` gives `asc` or `desc`, `desc` by default. A key that is not a sortable column, or another direction, answers 422 before `rows()` runs.
+- `'summary' => 'sum'` adds a Total row under the table. Lathe adds up the numbers of that column over the rows it sends and skips a cell that is not a number. `sum` is the only summary; another value throws a `LogicException`.
+- `prefix`, `suffix` and `format` write a number cell, and its total, as a value card writes its number: `'prefix' => '$', 'format' => '.00'` shows 1234.5 as $1,234.50.
+
+```php
+public function columns(): array
+{
+    return [
+        ['key' => 'customer', 'label' => 'Customer'],
+        ['key' => 'orders', 'label' => 'Orders', 'align' => 'right', 'sortable' => true],
+        ['key' => 'spent', 'label' => 'Spent', 'align' => 'right', 'sortable' => true, 'summary' => 'sum', 'prefix' => '$', 'format' => '.00'],
+    ];
+}
+
+public function rows(LatheRequest $request): array
+{
+    $column = match ($this->sortKey($request)) {
+        'orders' => 'orders_count',
+        default => 'orders_sum_total_cents',
+    };
+
+    return Customer::withCount('orders')
+        ->withSum('orders', 'total_cents')
+        ->orderBy($column, $this->sortDirection($request))
+        ->orderBy('id')
+        ->limit(5)
+        ->get()
+        ->map(fn (Customer $customer) => [
+            'customer' => $customer->name,
+            'orders' => $customer->orders_count,
+            'spent' => $customer->orders_sum_total_cents / 100,
+        ])
+        ->all();
+}
+```
+
+Send a number cell as a number, not as formatted text, so the total can add it up. Rows built as `MetricTableRow` objects have no summary.
+
 ## Help widgets
 
 A `HelpWidget` shows a block of plain text and runs no query. Line breaks are kept, and HTML is never parsed:

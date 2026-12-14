@@ -1,14 +1,29 @@
-import { formatNumber } from '@lathephp/core';
+import { formatNumber, useTranslation } from '@lathephp/core';
 import { createElement } from 'react';
+import { Button } from '../components/ui/Button';
 import { cn } from '../lib/cn';
+import { formatMetric } from './number';
 import { tableIcon } from './tableIcons';
-import type { WidgetRendererProps } from './types';
+import type { TableSort, WidgetRendererProps } from './types';
+
+interface TableColumn {
+  key: string;
+  label: string;
+  align?: 'left' | 'center' | 'right';
+  sortable?: boolean;
+  summary?: 'sum';
+  prefix?: string;
+  suffix?: string;
+  format?: string;
+}
 
 /** TableWidget::calculate(). */
 export interface TablePayload {
-  columns: { key: string; label: string; align?: 'left' | 'center' | 'right' }[];
+  columns: TableColumn[];
   rows: Record<string, unknown>[];
   emptyText: string;
+  /** The total of each summary column over the rows sent, only when a column has one. */
+  summary?: Record<string, number>;
 }
 
 /** A MetricTableRow, as jsonSerialize() sends it. */
@@ -25,20 +40,31 @@ const aligns = { left: 'text-start', center: 'text-center', right: 'text-end tab
 
 const isMetricRow = (row: Record<string, unknown>): row is Record<string, unknown> & MetricRow => 'title' in row || 'icon' in row || 'actions' in row;
 
-function cell(value: unknown): string {
+/** A number of a column that sets a prefix, suffix or format, written as a value card writes it, every digit kept. */
+function metric(value: number, column: TableColumn): string {
+  return formatMetric(value, { prefix: column.prefix ?? null, suffix: column.suffix ?? null, suffixInflection: true, format: column.format ?? null }, true);
+}
+
+function cell(value: unknown, column: TableColumn): string {
   if (value === null || value === undefined) {
     return '—';
   }
 
   if (typeof value === 'number') {
-    return formatNumber(value);
+    return column.prefix === undefined && column.suffix === undefined && column.format === undefined ? formatNumber(value) : metric(value, column);
   }
 
   return typeof value === 'string' ? value : JSON.stringify(value);
 }
 
+/** The sort a click on this column asks for: descending first, then each click flips it. */
+function nextSort(key: string, sort: TableSort | null | undefined): TableSort {
+  return { key, direction: sort?.key === key && sort.direction === 'desc' ? 'asc' : 'desc' };
+}
+
 /** Rows of tabular data: plain cells per column, or a row with an icon, a title, a subtitle and links. */
-export function TableCard({ value }: WidgetRendererProps) {
+export function TableCard({ value, sort, onSort }: WidgetRendererProps) {
+  const { __ } = useTranslation();
   const result = value as TablePayload | null;
 
   if (result === null || result.rows.length === 0) {
@@ -51,15 +77,39 @@ export function TableCard({ value }: WidgetRendererProps) {
       {result.columns.length > 0 && (
         <thead>
           <tr className="bg-muted">
-            {result.columns.map((column) => (
-              <th
-                key={column.key}
-                scope="col"
-                className={cn('h-8 px-2 text-[11px] font-semibold tracking-[0.04em] text-muted-foreground uppercase', aligns[column.align ?? 'left'])}
-              >
-                {column.label}
-              </th>
-            ))}
+            {result.columns.map((column) => {
+              const sortable = column.sortable === true && onSort !== undefined;
+              const direction = sort?.key === column.key ? sort.direction : null;
+
+              return (
+                <th
+                  key={column.key}
+                  scope="col"
+                  aria-sort={sortable ? (direction === null ? 'none' : direction === 'asc' ? 'ascending' : 'descending') : undefined}
+                  className={cn('h-8 px-2 text-[11px] font-semibold tracking-[0.04em] text-muted-foreground uppercase', aligns[column.align ?? 'left'])}
+                >
+                  {sortable ? (
+                    // The list's sort button: app.css fills the arrow of the th's aria-sort in the text colour.
+                    <Button
+                      variant="ghost"
+                      size="xs"
+                      className="lathe-sort h-auto font-semibold"
+                      onClick={() => {
+                        onSort(nextSort(column.key, sort));
+                      }}
+                    >
+                      {column.label}
+                      <svg aria-hidden="true" width="8" height="14" viewBox="0 0 8 14">
+                        <path d="M4 1 7.5 5.5h-7z" />
+                        <path d="M4 13 .5 8.5h7z" />
+                      </svg>
+                    </Button>
+                  ) : (
+                    column.label
+                  )}
+                </th>
+              );
+            })}
           </tr>
         </thead>
       )}
@@ -100,13 +150,28 @@ export function TableCard({ value }: WidgetRendererProps) {
             <tr key={index} className="h-10 border-t border-border">
               {result.columns.map((column, at) => (
                 <td key={column.key} className={cn('px-2 tabular-nums', at === 0 ? 'max-w-0 truncate font-medium' : 'w-px ps-10 whitespace-nowrap', aligns[column.align ?? 'left'])}>
-                  {cell(row[column.key])}
+                  {cell(row[column.key], column)}
                 </td>
               ))}
             </tr>
           ),
         )}
       </tbody>
+      {result.summary !== undefined && result.columns.length > 0 && (
+        <tfoot>
+          <tr className="h-10 border-t border-border font-medium">
+            {result.columns.map((column, at) => {
+              const total = result.summary?.[column.key];
+
+              return (
+                <td key={column.key} className={cn('px-2 tabular-nums', at === 0 ? 'max-w-0 truncate' : 'w-px ps-10 whitespace-nowrap', aligns[column.align ?? 'left'])}>
+                  {at === 0 ? __('Total') : total === undefined ? '' : cell(total, column)}
+                </td>
+              );
+            })}
+          </tr>
+        </tfoot>
+      )}
     </table>
   );
 }

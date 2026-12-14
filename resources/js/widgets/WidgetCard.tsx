@@ -9,7 +9,7 @@ import { filterParams } from './filterParams';
 import { cellClass } from './layout';
 import { WidgetMeta } from './meta';
 import { widgetRenderers } from './registry';
-import type { DashboardFilterValues, WidgetDescriptor } from './types';
+import type { DashboardFilterValues, TableSort, WidgetDescriptor } from './types';
 import { dashboardPairs, useWidgetValue } from './useWidgetValue';
 import { WidgetChoice } from './WidgetChoice';
 import { WidgetMenu } from './WidgetMenu';
@@ -50,11 +50,20 @@ export function WidgetCard({ widget, url, params, register, range: hostRange, da
   const pairs = dashboardPairs(dashboardFilters, widget.dashboardFilters ?? []);
   // The card's own pick, from the page's saved one; a card with no choices sends none.
   const [choice, setChoice] = useState(widget.choice ?? null);
-  const sent = (own = filters, pick = choice): [string, string][] => [...pairs, ...(pick === null ? [] : [['choice', pick] as [string, string]]), ...own];
+  // A table's sort, sent as sort and direction once a header is clicked.
+  const [sort, setSort] = useState<TableSort | null>(null);
+  const sent = (own = filters, pick = choice, order = sort): [string, string][] => [
+    ...pairs,
+    ...(pick === null ? [] : [['choice', pick] as [string, string]]),
+    ...(order === null ? [] : [['sort', order.key] as [string, string], ['direction', order.direction] as [string, string]]),
+    ...own,
+  ];
   const editing = edit !== undefined;
   const { value, failed, fetchNow } = useWidgetValue(url, range, sent(), params, { enabled: fetches, poll: editing ? 0 : widget.refreshEvery });
   // True while a load the user asked for is out: a range change, Try again or Refresh.
   const [pending, setPending] = useState(false);
+  // True while a sort loads: the card dims its rows rather than holding the skeleton, so the clicked header stays.
+  const [dim, setDim] = useState(false);
   // A value the cache already holds shows at once; only a card with nothing to show holds the skeleton.
   const [held, setHeld] = useState(fetches && value === undefined);
   const holdTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -68,12 +77,13 @@ export function WidgetCard({ widget, url, params, register, range: hostRange, da
   const picker = hostRange === undefined && widget.ranges.length > 0;
 
   // Puts up the skeleton for at least the floor, then asks past the cache: a range change, Try again or Refresh.
-  // Under a host range the card dims its last value instead, so it holds no skeleton.
-  const load = (nextRange = range, nextChoice = choice) => {
+  // Under a host range, or for a sort, the card dims its last value instead, so it holds no skeleton.
+  const load = (nextRange = range, nextChoice = choice, nextSort = sort, dimmed = false) => {
     const id = ++latest.current;
     setPending(true);
+    setDim(dimmed);
 
-    if (hostRange === undefined) {
+    if (hostRange === undefined && !dimmed) {
       setHeld(true);
       clearTimeout(holdTimer.current);
       holdTimer.current = setTimeout(() => {
@@ -81,7 +91,7 @@ export function WidgetCard({ widget, url, params, register, range: hostRange, da
       }, skeletonFloor);
     }
 
-    void fetchNow(nextRange, sent(filters, nextChoice)).then(() => {
+    void fetchNow(nextRange, sent(filters, nextChoice, nextSort)).then(() => {
       if (id === latest.current) {
         setPending(false);
       }
@@ -154,7 +164,7 @@ export function WidgetCard({ widget, url, params, register, range: hostRange, da
   const csvQuery = new URLSearchParams([...(range === null ? [] : [['range', range]]), ...sent([])]).toString();
   const csvUrl = `${url}/csv${csvQuery === '' ? '' : `?${csvQuery}`}`;
   const error = Renderer === undefined || (!pending && failed);
-  const refreshing = !error && hostRange !== undefined && pending && value !== undefined;
+  const refreshing = !error && (hostRange !== undefined || dim) && pending && value !== undefined;
   const loading = !error && !refreshing && (held || pending || (fetches && value === undefined));
   const skeleton = (
     <div role="status" aria-label={__('Loading')} className="flex flex-col gap-2.5">
@@ -287,7 +297,15 @@ export function WidgetCard({ widget, url, params, register, range: hostRange, da
           // A lazy renderer, such as a chart, keeps the skeleton up while its chunk loads.
           <Suspense fallback={skeleton}>
             <WidgetMeta value={meta}>
-              <Renderer widget={widget} value={value?.value ?? null} />
+              <Renderer
+                widget={widget}
+                value={value?.value ?? null}
+                sort={sort}
+                onSort={(next) => {
+                  setSort(next);
+                  load(range, choice, next, true);
+                }}
+              />
             </WidgetMeta>
           </Suspense>
         )}

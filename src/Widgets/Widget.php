@@ -728,6 +728,8 @@ abstract class Widget
             md5((string) json_encode($request->query('filter'))),
             $request->query('tab'),
             $request->query('q'),
+            $request->query('sort'),
+            $request->query('direction'),
             // Only a card that reads dashboard filters holds them, so every other card keeps its key.
             ...($this->dashboardFilterKeys === [] ? [] : [$this->dashboardFilterValues]),
             // The resolved pick, not the query, so a saved choice never serves another's entry and a request with no param keys as its default.
