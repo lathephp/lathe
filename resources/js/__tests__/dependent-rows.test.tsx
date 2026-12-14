@@ -212,7 +212,7 @@ describe('a dependsOn inside a repeater row', () => {
   it('asks once about every row changed in the same wait and fills each', async () => {
     const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(json(rowReply({ 0: priced('18.00'), 1: priced('24.99') })));
     // Price follows Quantity here, a text input the test can change in both rows at once.
-    const byQuantity = (items([]).fields as Record<string, unknown>[]).map((sub) => (sub.key === 'price_cents' ? { ...sub, dependsOn: ['quantity'] } : sub));
+    const byQuantity = ((items([]) as Record<string, unknown>).fields as Record<string, unknown>[]).map((sub) => (sub.key === 'price_cents' ? { ...sub, dependsOn: ['quantity'] } : sub));
     renderPage('Resources/Form', {
       resource: { uriKey: 'orders', label: 'Orders', singularLabel: 'Order', abilities: { create: true } },
       mode: 'update',
