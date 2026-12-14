@@ -480,6 +480,16 @@ Field::tiptap('Body')->withFiles();
 
 A Tiptap field stores HTML. Lathe cleans it on save and again on display, and removes anything outside a fixed allow-list of tags and attributes.
 
+`toolbar()` names the buttons the editor shows, in the order you give them:
+
+```php
+Field::tiptap('Body')->toolbar(['bold', 'italic', 'strike', 'link', 'orderedList', 'blockquote']);
+```
+
+The names are `bold`, `italic`, `strike`, `underline`, `link`, `bulletList`, `orderedList`, `blockquote`, `codeBlock`, `horizontalRule`, `undo` and `redo`. Without `toolbar()` the editor shows `bold`, `italic`, `bulletList` and `horizontalRule`. An unknown name, an empty list or a name given twice throws an `InvalidArgumentException` that names the field and the button, as soon as `fields()` builds.
+
+The Link button opens a small dialog for the address. It takes only `http`, `https`, `mailto` and `tel` addresses, so `javascript:` and a bare `example.test/x` are refused with a message. Lathe cleans links the same way on save. A markdown field has no `toolbar()`.
+
 ### Slug
 
 ```php

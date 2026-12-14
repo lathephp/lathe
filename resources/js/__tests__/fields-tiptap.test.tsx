@@ -1,10 +1,11 @@
 import type { SafeHtml } from '@lathephp/core';
 import type { Editor } from '@tiptap/core';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DetailField, FormField, registries } from '../fields/registry';
 import { extensions } from '../fields/rich/TiptapEditor';
 import type { FieldSchema } from '../fields/types';
+import { renderPage } from './support';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -43,8 +44,23 @@ function renderDetail(value: unknown, display: string) {
   return render(<DetailField field={{ ...schema(), value, display }} />).container;
 }
 
-function renderForm(value: unknown, onChange: (value: unknown) => void = () => undefined) {
-  return render(<FormField field={{ ...schema(), value }} value={value} onChange={onChange} id="field-body" describedBy={undefined} invalid={false} disabled={false} />);
+function renderForm(value: unknown, onChange: (value: unknown) => void = () => undefined, overrides: Partial<FieldSchema> = {}) {
+  return render(<FormField field={{ ...schema(overrides), value }} value={value} onChange={onChange} id="field-body" describedBy={undefined} invalid={false} disabled={false} />);
+}
+
+const six = ['bold', 'italic', 'strike', 'link', 'orderedList', 'blockquote'];
+const buttonNames = () => within(screen.getByRole('toolbar', { name: 'Formatting' })).getAllByRole('button').map((button) => button.getAttribute('aria-label'));
+
+/** Select the first word of the editor's text and click the toolbar button. */
+async function selectWord(html: string, toolbar: string[] = six) {
+  const onChange = vi.fn();
+  renderForm(html, onChange, { toolbar });
+  const { editor } = await editorOf();
+  act(() => {
+    editor.commands.setTextSelection({ from: 1, to: 5 });
+  });
+
+  return onChange;
 }
 
 /** The lazy editor once its chunk has loaded. */
@@ -137,5 +153,133 @@ describe('tiptap-field', () => {
     await waitFor(() => {
       expect(onChange).toHaveBeenLastCalledWith('<hr><p>old</p>');
     });
+  });
+
+  it('draws the buttons the field asks for, in its order, and today four without a list', async () => {
+    renderForm('<p>one</p>', () => undefined, { toolbar: six });
+    await editorOf();
+
+    expect(buttonNames()).toEqual(['Bold', 'Italic', 'Strike', 'Link', 'Numbered list', 'Quote']);
+  });
+
+  it('draws bold, italic, bulleted list and horizontal rule when the field names none', async () => {
+    renderForm('<p>one</p>', () => undefined, { toolbar: null });
+    await editorOf();
+
+    expect(buttonNames()).toEqual(['Bold', 'Italic', 'Bulleted list', 'Horizontal rule']);
+  });
+
+  it('draws any of the twelve buttons by name', async () => {
+    const all = ['bold', 'italic', 'strike', 'underline', 'link', 'bulletList', 'orderedList', 'blockquote', 'codeBlock', 'horizontalRule', 'undo', 'redo'];
+    renderForm('<p>one</p>', () => undefined, { toolbar: all });
+    await editorOf();
+
+    expect(buttonNames()).toEqual(['Bold', 'Italic', 'Strike', 'Underline', 'Link', 'Bulleted list', 'Numbered list', 'Quote', 'Code block', 'Horizontal rule', 'Undo', 'Redo']);
+  });
+
+  it.each([
+    ['Strike', '<s>word</s> two'],
+    ['Numbered list', '<ol><li><p>word two</p></li></ol>'],
+    ['Quote', '<blockquote><p>word two</p></blockquote>'],
+  ])('%s wraps the selected text', async (name, expected) => {
+    const onChange = await selectWord('<p>word two</p>');
+    fireEvent.click(screen.getByRole('button', { name }));
+
+    await waitFor(() => {
+      // The editor adds an empty paragraph after a list or a quote, so the value holds the block, not equals it.
+      expect(onChange).toHaveBeenLastCalledWith(expect.stringContaining(expected));
+    });
+  });
+
+  it('sets a link from the dialog and does not submit the record form on Enter', async () => {
+    const submitted = vi.fn((event: React.SyntheticEvent) => {
+      event.preventDefault();
+    });
+    const onChange = vi.fn();
+    render(
+      <form onSubmit={submitted}>
+        <FormField field={{ ...schema({ toolbar: six }), value: '<p>word two</p>' }} value="<p>word two</p>" onChange={onChange} id="field-body" describedBy={undefined} invalid={false} disabled={false} />
+      </form>,
+    );
+    const { editor } = await editorOf();
+    act(() => {
+      editor.commands.setTextSelection({ from: 1, to: 5 });
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Link' }));
+    const input = screen.getByRole('textbox', { name: 'Web address' });
+    fireEvent.change(input, { target: { value: 'https://example.test' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+
+    await waitFor(() => {
+      expect(onChange).toHaveBeenLastCalledWith('<p><a target="_blank" rel="noopener noreferrer nofollow" href="https://example.test">word</a> two</p>');
+    });
+    expect(submitted).not.toHaveBeenCalled();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('sets the link with the Apply button', async () => {
+    const onChange = await selectWord('<p>word two</p>');
+    fireEvent.click(screen.getByRole('button', { name: 'Link' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Web address' }), { target: { value: 'mailto:a@example.test' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
+
+    await waitFor(() => {
+      expect(onChange).toHaveBeenLastCalledWith(expect.stringContaining('href="mailto:a@example.test">word</a>'));
+    });
+  });
+
+  it.each(['javascript:alert(1)', 'data:text/html,x', 'example.test/x', ''])('refuses %j with a message and sets nothing', async (address) => {
+    const onChange = await selectWord('<p>word two</p>');
+    fireEvent.click(screen.getByRole('button', { name: 'Link' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Web address' }), { target: { value: address } });
+    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
+
+    expect(screen.getByText('Enter a web address, such as https://example.test')).toBeDefined();
+    expect(screen.getByRole('dialog')).toBeDefined();
+    expect(onChange.mock.calls.flat().join(' ')).not.toContain('href');
+  });
+
+  it('prefills the address of a link and Remove link unlinks it', async () => {
+    const onChange = await selectWord('<p><a href="https://example.test">word</a> two</p>');
+    fireEvent.click(screen.getByRole('button', { name: 'Link' }));
+
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Web address' }).value).toBe('https://example.test');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remove link' }));
+
+    await waitFor(() => {
+      expect(onChange).toHaveBeenLastCalledWith('<p>word two</p>');
+    });
+  });
+
+  it('offers no Remove link on text that is not a link, and Cancel changes nothing', async () => {
+    const onChange = await selectWord('<p>word two</p>');
+    fireEvent.click(screen.getByRole('button', { name: 'Link' }));
+
+    expect(screen.queryByRole('button', { name: 'Remove link' })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('shows the field toolbar on the record form page', async () => {
+    renderPage('Resources/Form', {
+      resource: { uriKey: 'posts', label: 'Posts', singularLabel: 'Post', abilities: { update: true } },
+      mode: 'update',
+      id: '1',
+      title: 'Edit Post',
+      breadcrumbs: [],
+      form: {
+        fields: [{ ...schema({ toolbar: six }), value: '<p>one</p>' }],
+        layout: [{ type: 'panel', attribute: 'details', name: 'Details', fields: ['body'], toolbar: true, collapsible: false, collapsed: false, hideHeading: false, headingInCard: false, help: null, limit: null, columns: null, columnSpan: null, borderless: false }],
+      },
+      submitLabel: 'Update Post',
+    });
+    await screen.findByRole('toolbar', { name: 'Formatting' });
+
+    expect(buttonNames()).toEqual(['Bold', 'Italic', 'Strike', 'Link', 'Numbered list', 'Quote']);
   });
 });

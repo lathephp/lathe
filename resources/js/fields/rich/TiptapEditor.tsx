@@ -1,12 +1,10 @@
-import { useTranslation } from '@lathephp/core';
 import Image from '@tiptap/extension-image';
 import { EditorContent, useEditor } from '@tiptap/react';
 import { NodeSelection } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
 import StarterKit from '@tiptap/starter-kit';
-import { Bold, Italic, List, Minus, type LucideIcon } from 'lucide-react';
-import { Button } from '../../components/ui/Button';
 import { stringValue, type FormFieldProps } from '../registry';
+import { TiptapToolbar } from './TiptapToolbar';
 
 /**
  * Built once when the chunk loads, and every editor shares it, so no extension is
@@ -45,29 +43,6 @@ async function insertImages(view: EditorView, files: File[], uploadImage: (file:
   }
 }
 
-interface ToolProps {
-  label: string;
-  icon: LucideIcon;
-  disabled: boolean;
-  onClick: () => void;
-}
-
-function Tool({ label, icon: Icon, disabled, onClick }: ToolProps) {
-  return (
-    <Button
-      variant="ghost"
-      size="icon-sm"
-      aria-label={label}
-      title={label}
-      disabled={disabled}
-      className="size-7 rounded-(--lathe-control-radius) text-muted-foreground hover:bg-card hover:text-foreground"
-      onClick={onClick}
-    >
-      <Icon aria-hidden="true" className="size-4" />
-    </Button>
-  );
-}
-
 /** A rich-text editor whose value is HTML. The server sanitizes it on save and on render. */
 
 /** The server's CSP nonce, read off the panel's own entry tag as app.tsx does. */
@@ -77,8 +52,12 @@ function cspNonce(): string | undefined {
   return nonce === '' ? undefined : nonce;
 }
 
+/** The toolbar buttons the field names, or null for the editor's default four. */
+function buttonsOf(field: FormFieldProps['field']): string[] | null {
+  return Array.isArray(field.toolbar) ? (field.toolbar as string[]) : null;
+}
+
 export default function TiptapEditor({ field, value, onChange, id, describedBy, invalid, disabled, uploadImage }: TiptapEditorProps) {
-  const { __ } = useTranslation();
 
   /** Take over a paste or drop that carries images, when this editor can upload them. */
   function upload(view: EditorView, images: File[]): boolean {
@@ -119,12 +98,7 @@ export default function TiptapEditor({ field, value, onChange, id, describedBy, 
   return (
     // One box: a muted toolbar row over the text, as the rich text board draws it.
     <div className="overflow-hidden rounded-(--lathe-card-radius) border border-input bg-card focus-within:ring-2 focus-within:ring-focus has-aria-[invalid]:border-destructive">
-      <div role="toolbar" aria-label={__('Formatting')} className="flex h-[38px] items-center gap-0.5 border-b border-border bg-muted px-1.5">
-        <Tool label={__('Bold')} icon={Bold} disabled={disabled} onClick={() => editor.chain().focus().toggleBold().run()} />
-        <Tool label={__('Italic')} icon={Italic} disabled={disabled} onClick={() => editor.chain().focus().toggleItalic().run()} />
-        <Tool label={__('Bulleted list')} icon={List} disabled={disabled} onClick={() => editor.chain().focus().toggleBulletList().run()} />
-        <Tool label={__('Horizontal rule')} icon={Minus} disabled={disabled} onClick={() => editor.chain().focus().setHorizontalRule().run()} />
-      </div>
+      <TiptapToolbar editor={editor} buttons={buttonsOf(field)} disabled={disabled} />
       <EditorContent editor={editor} />
     </div>
   );
