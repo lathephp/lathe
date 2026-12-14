@@ -132,6 +132,12 @@ it('gives the quality job an hour and a half, since composer mutate alone takes 
     expect(ciWorkflow()['jobs']['quality']['timeout-minutes'])->toBe(90);
 });
 
+it('gives php-lowest an hour and a half, since its MySQL lane runs the suite in about an hour', function () {
+    // 1.0.0-beta.18's CI (run 49237407930) passed every test on php-lowest mysql:8.4 and was
+    // cancelled by a 60 minute limit as the frontend tests printed Done.
+    expect(ciWorkflow()['jobs']['php-lowest']['timeout-minutes'])->toBe(90);
+});
+
 it('runs on a push to main or to a ci/ ref workflow land writes, and on no other branch', function () {
     // A milestone's cloud/<project>-<slug> pushes run nothing; land pushes the rebased sha to ci/<project>-<slug>.
     expect(ciWorkflow()['on']['push'])->toBe(['branches' => ['main', 'ci/**']]);

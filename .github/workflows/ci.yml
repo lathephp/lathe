@@ -104,7 +104,8 @@ jobs:
     name: php-lowest ${{ matrix.php }} ${{ matrix.database }}
     if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    # On MySQL the lowest dependencies run the suite in about 60 minutes (52 at 1.0.0-beta.18's first CI).
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
