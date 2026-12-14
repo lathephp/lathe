@@ -208,6 +208,9 @@ class Revenue extends ValueWidget
         parent::__construct();
 
         $this->readsDashboardFilters('country', 'status');
+
+        // The country is read through the customers table, so a write to it refreshes the card.
+        $this->cacheTags(['customers']);
     }
 
     public function calculate(LatheRequest $request): mixed

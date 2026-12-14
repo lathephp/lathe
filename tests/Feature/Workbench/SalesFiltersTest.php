@@ -101,6 +101,19 @@ it('lists only the filtered customers in Top customers, counting only the filter
     }
 });
 
+it('counts again when a panel edit moves a customer out of the filtered country', function () {
+    seedFilterOrders();
+    $us = Customer::where('country', 'US')->firstOrFail();
+    $before = salesCard('orders', 'dashboard[country]=US')['value']['value'];
+    $moved = filteredOrders(['pending', 'paid', 'shipped', 'cancelled'])->where('customer_id', $us->id)->count();
+
+    expect($moved)->toBeGreaterThan(0);
+
+    $this->putJson("/lathe/api/resources/customers/{$us->id}", ['name' => $us->name, 'email' => $us->email, 'country' => 'GB', 'type' => $us->type])->assertOk();
+
+    expect(salesCard('orders', 'dashboard[country]=US')['value']['value'])->toBe($before - $moved);
+});
+
 it('keeps every Sales card unfiltered without a dashboard query', function () {
     seedFilterOrders();
     $since = CarbonImmutable::now()->startOfDay()->subDays(29);

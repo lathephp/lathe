@@ -21,6 +21,11 @@ trait FollowsDashboardFilters
         $country = $request->dashboardFilter('country');
         $statuses = $request->dashboardFilter('status');
 
+        // The country is read through the customers table, which the aggregate's own tags miss.
+        if (is_string($country)) {
+            $this->cacheTags(['customers']);
+        }
+
         /** @var Builder<Model> $orders */
         $orders = Order::query();
 
