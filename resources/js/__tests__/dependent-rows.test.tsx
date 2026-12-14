@@ -253,6 +253,22 @@ describe('a dependsOn inside a repeater row', () => {
     expect(priceIn(1)).toBe('5.00');
   });
 
+  it('keeps a second Product picked while the search shows the row\'s first product and hides the one it held', async () => {
+    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(json(rowReply({ 0: priced('24.99') })));
+    renderOrderForm();
+    await choose(within(rowAt(0)).getByLabelText('Product'), 'Tote bag');
+
+    // "p" matches Desk lamp, the product row 1 opened with, and Pocket knife, but not Tote bag.
+    fireEvent.change(within(rowAt(0)).getByRole('searchbox', { name: 'Search' }), { target: { value: 'p' } });
+    await choose(within(rowAt(0)).getByLabelText('Product'), 'Pocket knife');
+
+    await waitFor(() => {
+      expect(bodies(fetch)).toHaveLength(1);
+    });
+    expect((bodies(fetch)[0]?.values as { items: { product_id: unknown }[] }).items[0]?.product_id).toBe('3');
+    expect(within(rowAt(0)).getByLabelText('Product').textContent).toContain('Pocket knife');
+  });
+
   it("shows row 2's Price as 24.99 on the New order form once its Product is picked, and row 1's as it was", async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(json(rowReply({ 1: priced('24.99') })));
     renderOrderForm('create');
@@ -291,55 +307,86 @@ const priceMeta: ActionMeta = {
   showOnTableRow: false,
 };
 
+/** Opens Price lines on the first order with this form; every PATCH answers row 2's Price as 24.99. */
+async function openPriceLines(rows: unknown[]) {
+  const form = { fields: [field('reason', 'Reason', ''), items(rows, { key: 'items' })], confirmText: null };
+  const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
+    const url = typeof input === 'string' ? input : '';
+
+    if (url.includes('/form?')) {
+      return Promise.resolve(json(form));
+    }
+
+    return Promise.resolve(init?.method === 'PATCH' ? json(rowReply({ 1: priced('24.99') })) : json({}));
+  });
+  const table = indexTable('orders');
+  const tableRows = table.rows.map((row) => ({ ...row, actions: ['price-lines'] }));
+  renderPage(
+    'Resources/Index',
+    {
+      resource: {
+        uriKey: 'orders',
+        label: 'Orders',
+        singularLabel: 'Order',
+        perPageOptions: [25],
+        searchable: false,
+        abilities: { create: false },
+        definition: { debounce: 0.5, paginationType: 'links', clickAction: 'detail', polling: null, showPollingToggle: false, tableStyle: 'default', showColumnBorders: false, softDeletes: false },
+      },
+      table: { ...table, sortKeys: [], rows: tableRows },
+      state: { page: 1, perPage: 25, hasMorePages: false, sort: '' },
+      count: { value: tableRows.length, exact: true, capped: false, estimated: false },
+      actions: { actions: [priceMeta], pivotActions: [], counts: { standalone: 0, sole: 0, resource: 1 } },
+    },
+    { url: '/lathe/resources/orders' },
+  );
+  const [, body] = screen.getAllByRole('rowgroup');
+  fireEvent.click(within(body as HTMLElement).getAllByRole('checkbox')[0] as HTMLElement);
+  fireEvent.click(await screen.findByRole('button', { name: 'Actions' }));
+  fireEvent.click(within(await screen.findByRole('menu', { name: 'Actions' })).getByRole('menuitem', { name: 'Price lines' }));
+  await within(await screen.findByRole('dialog')).findByText('Reason');
+
+  return fetch;
+}
+
+const patches = (fetch: MockInstance<typeof globalThis.fetch>) => fetch.mock.calls.filter(([, init]) => init?.method === 'PATCH');
+
 describe('a dependsOn inside a repeater row of an action form', () => {
   it('sends the row through PATCH /action and fills only that row', async () => {
-    const form = { fields: [field('reason', 'Reason', ''), items(twoRows(), { key: 'items' })], confirmText: null };
-    const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
-      const url = typeof input === 'string' ? input : '';
-
-      if (url.includes('/form?')) {
-        return Promise.resolve(json(form));
-      }
-
-      return Promise.resolve(init?.method === 'PATCH' ? json(rowReply({ 1: priced('24.99') })) : json({}));
-    });
-    const table = indexTable('orders');
-    const tableRows = table.rows.map((row) => ({ ...row, actions: ['price-lines'] }));
-    renderPage(
-      'Resources/Index',
-      {
-        resource: {
-          uriKey: 'orders',
-          label: 'Orders',
-          singularLabel: 'Order',
-          perPageOptions: [25],
-          searchable: false,
-          abilities: { create: false },
-          definition: { debounce: 0.5, paginationType: 'links', clickAction: 'detail', polling: null, showPollingToggle: false, tableStyle: 'default', showColumnBorders: false, softDeletes: false },
-        },
-        table: { ...table, sortKeys: [], rows: tableRows },
-        state: { page: 1, perPage: 25, hasMorePages: false, sort: '' },
-        count: { value: tableRows.length, exact: true, capped: false, estimated: false },
-        actions: { actions: [priceMeta], pivotActions: [], counts: { standalone: 0, sole: 0, resource: 1 } },
-      },
-      { url: '/lathe/resources/orders' },
-    );
-    const [, body] = screen.getAllByRole('rowgroup');
-    fireEvent.click(within(body as HTMLElement).getAllByRole('checkbox')[0] as HTMLElement);
-    fireEvent.click(await screen.findByRole('button', { name: 'Actions' }));
-    fireEvent.click(within(await screen.findByRole('menu', { name: 'Actions' })).getByRole('menuitem', { name: 'Price lines' }));
-    await within(await screen.findByRole('dialog')).findByText('Reason');
+    const fetch = await openPriceLines(twoRows());
 
     await choose(within(rowAt(1)).getByLabelText('Product'), 'Pocket knife');
 
     await waitFor(() => {
       expect(priceIn(1)).toBe('24.99');
     });
-    const sent = fetch.mock.calls.find(([, init]) => init?.method === 'PATCH');
+    const sent = patches(fetch)[0];
     expect(sent?.[0]).toContain('/action?action=price-lines&field=');
     const lookup = JSON.parse(typeof sent?.[1]?.body === 'string' ? sent[1].body : '{}') as Record<string, unknown>;
     expect(lookup.rows).toEqual([{ field: 'items', index: 1, fields: ['price_cents'] }]);
     expect(lookup.fields).toEqual([]);
     expect(priceIn(0)).toBe('5.00');
+  });
+
+  it("takes a second Product picked in a row that started empty while its search hides the first, and asks with it", async () => {
+    const fetch = await openPriceLines([twoRows()[0], { product_id: null, quantity: 2, price_cents: null, _key: 12 }]);
+    await choose(within(rowAt(1)).getByLabelText('Product'), 'Tote bag');
+    await waitFor(() => {
+      expect(patches(fetch)).toHaveLength(1);
+    });
+
+    fireEvent.change(within(rowAt(1)).getByRole('searchbox', { name: 'Search' }), { target: { value: 'Pock' } });
+    await choose(within(rowAt(1)).getByLabelText('Product'), 'Pocket knife');
+
+    await waitFor(() => {
+      expect(patches(fetch)).toHaveLength(2);
+    });
+    const [, init] = patches(fetch)[1] ?? [];
+    const lookup = JSON.parse(typeof init?.body === 'string' ? init.body : '{}') as { values: { items: { product_id: unknown }[] } };
+    expect(lookup.values.items[1]?.product_id).toBe('3');
+    expect(within(rowAt(1)).getByLabelText('Product').textContent).toContain('Pocket knife');
+    await waitFor(() => {
+      expect(priceIn(1)).toBe('24.99');
+    });
   });
 });

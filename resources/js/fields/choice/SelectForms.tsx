@@ -79,13 +79,21 @@ export function SearchBox({
 export function SelectForm(props: FormFieldProps & { remote?: RemoteSource }) {
   const { field, value, onChange, id, describedBy, invalid, disabled, remote } = props;
   const [query, setQuery] = useState('');
+  // The value the search was typed over stays listed until the next search. Base UI checks the
+  // list against the value it held before a pick, so an option that leaves the list in the pick's
+  // own render makes it reset the value to the one it opened with.
+  const [held, setHeld] = useState('');
 
   if (field.remote === true && remote === undefined) {
     return <DeferredRemote Form={SelectForm} {...props} />;
   }
 
   const current = stringValue(value);
-  const visible = remote?.options ?? filterOptions(optionsOf(field), query, [current]);
+  const visible = remote?.options ?? filterOptions(optionsOf(field), query, [current, held]);
+  const search = (next: string) => {
+    setQuery(next);
+    setHeld(current);
+  };
   // Enter picks the first option the search matches, not the current one the list keeps. A remote
   // list answers after its debounce, so Enter there picks nothing.
   const pickFirst = () => {
@@ -101,7 +109,7 @@ export function SelectForm(props: FormFieldProps & { remote?: RemoteSource }) {
       {remote !== undefined ? (
         <SearchBox query={remote.query} onQuery={remote.onQuery} disabled={disabled} onFocus={remote.onFocus} />
       ) : (
-        field.searchable === true && <SearchBox query={query} onQuery={setQuery} disabled={disabled} onEnter={pickFirst} />
+        field.searchable === true && <SearchBox query={query} onQuery={search} disabled={disabled} onEnter={pickFirst} />
       )}
       <Select
         id={id}

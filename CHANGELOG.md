@@ -116,6 +116,7 @@ All notable changes to Lathe are listed here. The format follows [Keep a Changel
 - Keyboard focus draws one ring across the panel, in the focus token, where some parts used the ring token at other widths; a Resource toolbar's Group control rings as wide as Filter beside it in nova and sera; nova's navigation menu and native select take nova's own focus rules; a choice card shows focus in every style while the control inside it has the keyboard; and the skip link shows its ring without the browser's outline over it.
 - A refused inline save's message shows over the rows below it, where the next row's pinned cell covered it, and above the cell on a page's last row, where the table's edge cut it off; and a record's rich text reads in dark mode, where its body was the typography plugin's light-page grey at 1.67:1 and now takes the theme's colours.
 - Escape closes the Views popover while the keyboard is on the Views button, and the focus stays on the button; before, Escape worked only from inside the popover.
+- A searchable select takes a second pick made while its search hides the option it held, where it fell back to the option it opened with, or to empty in a row that opened empty: Refund items' Amounts rows sent no product to the price lookup, and an order's Items row snapped back to its first product.
 
 ## [1.0.0-beta.17] - 2026-12-10
 
