@@ -573,6 +573,8 @@ The browser uploads a file in chunks and the form carries a reference to it. Lat
 
 `Field::image('Photos', 'photos')->multiple(max: 5)` holds several photos in a JSON list column, which needs an `array` or `json` cast. It is for an image field on a form, not for a repeater sub-field. A stored list is a list of disk paths, and a full `http` or `https` URL is a remote photo: the panel shows it, and Lathe never fetches or deletes it. The form sends the whole list in order. Each item is a photo the record already holds, or the id of a finished upload. A photo the record does not hold, or an upload the user may not attach, returns 422. A list over the maximum returns 422 with "Photos may hold at most 5 files". A request with no `photos` key keeps the list, and an empty list clears it. With `prunable()`, a photo taken off the list, and every disk photo of a deleted record, leaves the disk after the save. A multiple field has no download or per-file delete route, and `max` below 1 throws an `InvalidArgumentException`. `isMultiple()` tells whether a field is one.
 
+On the form, a multiple image field shows each photo as a thumbnail with a Remove button and adds photos one at a time, through the chunked uploader, until the list holds the maximum. The record page shows every photo in order, and a list shows the first three with a `+N` count of the rest.
+
 ### Gravatar and UI-Avatar
 
 ```php
