@@ -86,3 +86,21 @@ it('checks a select-all run that matches one order against that order, as a run 
         ->assertUnprocessable()
         ->assertJsonValidationErrors('notes');
 });
+
+it("fills the Amount of the Amounts row whose Product changed with that product's price, and only that row's", function () {
+    $order = orderOfThree();
+    Product::whereKey(3)->update(['price_cents' => 2499]);
+
+    $fields = collect($this->getJson("/lathe/api/resources/orders/actions/refund-items/form?count=1&resourceId={$order->id}")->assertOk()->json('fields'))->keyBy('attribute');
+
+    expect(array_column($fields['amounts']['fields'], 'attribute'))->toBe(['product_id', 'amount'])
+        ->and($fields['amounts']['max'])->toBe(3);
+
+    $json = $this->patchJson('/lathe/api/resources/orders/action?action=refund-items&field=', [
+        'selection' => ['mode' => 'ids', 'ids' => [$order->id]],
+        'values' => ['items' => [], 'notes' => [], 'amounts' => [['product_id' => 4, 'amount' => '3.00'], ['product_id' => 3, 'amount' => '']]],
+        'dirty' => [], 'fields' => [], 'rows' => [['field' => 'amounts', 'index' => 1, 'fields' => ['amount']]],
+    ])->assertOk()->json();
+
+    expect($json['rows'])->toBe(['amounts' => [1 => ['patches' => ['amount' => ['value' => '24.99']], 'changed' => ['amount' => '24.99']]]]);
+});
