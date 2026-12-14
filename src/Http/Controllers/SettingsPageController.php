@@ -119,6 +119,8 @@ class SettingsPageController
     /**
      * The field's rules plus the type a setting must have, since no model column checks it:
      * a text field takes a string and a boolean field a boolean (a number field implies numeric).
+     * A null, which the form sends for a cleared or never-set value, meets only the field's own
+     * rules, as on a Resource's form.
      *
      * @return array<string, list<mixed>>
      */
@@ -132,7 +134,7 @@ class SettingsPageController
         };
 
         // A translatable text field takes an array of locales and checks each one on its own key.
-        if ($type !== null && isset($rules[$field->attribute()]) && ! in_array('array', $rules[$field->attribute()], true)) {
+        if ($type !== null && $request->input($field->attribute()) !== null && isset($rules[$field->attribute()]) && ! in_array('array', $rules[$field->attribute()], true)) {
             $rules[$field->attribute()][] = $type;
         }
 

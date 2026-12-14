@@ -4,6 +4,7 @@ use Inertia\Testing\AssertableInertia;
 use Lathe\Lathe;
 use Lathe\Tests\Fixtures\Pages\ClosedPreferences;
 use Lathe\Tests\Fixtures\Pages\GuardedPreferences;
+use Lathe\Tests\Fixtures\Pages\OptionalPreferences;
 use Lathe\Tests\Fixtures\Pages\Preferences;
 use Workbench\App\Models\User;
 use Workbench\Database\Seeders\DemoSeeder;
@@ -89,4 +90,23 @@ it('neither shows nor saves a field the user may not see, and saves no read-only
     $this->putJson('/lathe/api/pages/guarded-preferences/settings', ['store_name' => 'Lathe Outlet', 'api_secret' => 'forged', 'plan' => 'free'])->assertOk();
 
     expect(Preferences::$saves)->toBe([['store_name' => 'Lathe Outlet']]);
+});
+
+it('saves an optional text field cleared and a boolean never toggled, as the form sends them', function () {
+    Lathe::registerPages(OptionalPreferences::class);
+
+    $this->putJson('/lathe/api/pages/optional-preferences/settings', ['store_name' => 'Lathe Store', 'tagline' => null, 'open' => null])
+        ->assertOk();
+
+    expect(Preferences::$saves)->toBe([['store_name' => 'Lathe Store', 'tagline' => null, 'open' => false]]);
+});
+
+it('still refuses a text setting that is not a string and a boolean that is not true or false', function () {
+    Lathe::registerPages(OptionalPreferences::class);
+
+    $this->putJson('/lathe/api/pages/optional-preferences/settings', ['store_name' => 'Lathe Store', 'tagline' => ['x'], 'open' => 'maybe'])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['tagline', 'open']);
+
+    expect(Preferences::$saves)->toBe([]);
 });
