@@ -1,5 +1,18 @@
 import { queryClient, queryKeys, request, useQuery } from '@lathephp/core';
-import type { WidgetValue } from './types';
+import type { DashboardFilterValues, WidgetValue } from './types';
+
+/** The `dashboard[key]=v` and `dashboard[key][]=v` pairs of the values under these keys, all keys by default. */
+export function dashboardPairs(values: DashboardFilterValues | undefined, keys: string[] | undefined = values === undefined ? [] : Object.keys(values)): [string, string][] {
+  return keys.flatMap((key) => {
+    const value = values?.[key];
+
+    if (value === undefined) {
+      return [];
+    }
+
+    return Array.isArray(value) ? value.map((item): [string, string] => [`dashboard[${key}][]`, item]) : [[`dashboard[${key}]`, value]];
+  });
+}
 
 /** One read of a card's value: its endpoint with the range, the filters and the host's params. */
 function widgetQuery(url: string, range: string | null, filters: [string, string][], params: Record<string, string> = {}) {

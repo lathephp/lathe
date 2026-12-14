@@ -2,7 +2,7 @@ import { useTranslation } from '@lathephp/core';
 import { type ReactNode, useState } from 'react';
 import { Button } from '../components/ui/Button';
 import { gridClass } from './layout';
-import type { WidgetDescriptor } from './types';
+import type { DashboardFilterValues, WidgetDescriptor } from './types';
 import { WidgetCard } from './WidgetCard';
 
 export interface WidgetGridProps {
@@ -13,6 +13,8 @@ export interface WidgetGridProps {
   showRefreshButton?: boolean;
   /** On a dashboard: the header's range, which every card shows. */
   range?: string;
+  /** On a dashboard with filters: their values, which each card sends for the keys it reads. */
+  dashboardFilters?: DashboardFilterValues;
   /** The cards' reload functions, when the host has its own Refresh button. */
   reloads?: Set<() => void>;
   /** On a dashboard: gives every card its ⋯ menu. */
@@ -22,7 +24,7 @@ export interface WidgetGridProps {
 }
 
 /** The cards of a dashboard, a Resource page or a lens, on a 12-column grid. */
-export function WidgetGrid({ widgets, valueUrl, params, showRefreshButton = false, range, reloads: hostReloads, menus = false, edit }: WidgetGridProps) {
+export function WidgetGrid({ widgets, valueUrl, params, showRefreshButton = false, range, dashboardFilters, reloads: hostReloads, menus = false, edit }: WidgetGridProps) {
   const { __ } = useTranslation();
   // The cards' reload functions; one Set for the life of the grid.
   const [ownReloads] = useState(() => new Set<() => void>());
@@ -62,6 +64,7 @@ export function WidgetGrid({ widgets, valueUrl, params, showRefreshButton = fals
             params={params}
             register={register}
             range={range}
+            dashboardFilters={dashboardFilters}
             menu={menus}
             edit={edit?.(widget)}
           />

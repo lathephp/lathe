@@ -16,8 +16,13 @@ export interface WidgetDescriptor {
   ranges: { value: number | string; label: string }[];
   /** Whether the card downloads as CSV, on a dashboard. */
   csv?: boolean;
+  /** On a dashboard: the filter keys the card reads, sent only when there are some. */
+  dashboardFilters?: string[];
   [option: string]: unknown;
 }
+
+/** A dashboard's filter values by attribute: a string, or a list for a multi-select. */
+export type DashboardFilterValues = Record<string, string | string[]>;
 
 /** Customize mode's unsaved layout: the shown cards in order, at their draft sizes, and the hidden ones. */
 export interface LayoutDraft {

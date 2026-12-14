@@ -9,8 +9,8 @@ import { filterParams } from './filterParams';
 import { cellClass } from './layout';
 import { WidgetMeta } from './meta';
 import { widgetRenderers } from './registry';
-import type { WidgetDescriptor } from './types';
-import { useWidgetValue } from './useWidgetValue';
+import type { DashboardFilterValues, WidgetDescriptor } from './types';
+import { dashboardPairs, useWidgetValue } from './useWidgetValue';
 import { WidgetMenu } from './WidgetMenu';
 
 const WidgetIcon = lazy(() => import('./WidgetIcon'));
@@ -28,13 +28,15 @@ export interface WidgetCardProps {
   register?: (reload: () => void) => () => void;
   /** The range the host picked for every card, as a dashboard's header does; the card then has no picker of its own. */
   range?: string;
+  /** On a dashboard with filters: their values. The card sends those it reads (the descriptor's dashboardFilters) and refetches when one changes. */
+  dashboardFilters?: DashboardFilterValues;
   /** Gives the card its ⋯ menu, as a dashboard does. */
   menu?: boolean;
   /** Customize mode's header for the card. The card then keeps its last value, dimmed, and does not refetch. */
   edit?: ReactNode;
 }
 
-export function WidgetCard({ widget, url, params, register, range: hostRange, menu = false, edit }: WidgetCardProps) {
+export function WidgetCard({ widget, url, params, register, range: hostRange, dashboardFilters, menu = false, edit }: WidgetCardProps) {
   const { __ } = useTranslation();
   const Renderer = widgetRenderers[widget.component];
   const fetches = widget.requestsValue && Renderer !== undefined;
@@ -43,8 +45,11 @@ export function WidgetCard({ widget, url, params, register, range: hostRange, me
   const range = hostRange ?? ownRange;
   // The filters of the last filters:changed, sent with every later request and part of the cache key.
   const [filters, setFilters] = useState<[string, string][]>([]);
+  // The dashboard's values this card reads; a card that reads none sends none, so its query key never moves.
+  const pairs = dashboardPairs(dashboardFilters, widget.dashboardFilters ?? []);
+  const sent = (own = filters): [string, string][] => [...pairs, ...own];
   const editing = edit !== undefined;
-  const { value, failed, fetchNow } = useWidgetValue(url, range, filters, params, { enabled: fetches, poll: editing ? 0 : widget.refreshEvery });
+  const { value, failed, fetchNow } = useWidgetValue(url, range, sent(), params, { enabled: fetches, poll: editing ? 0 : widget.refreshEvery });
   // True while a load the user asked for is out: a range change, Try again or Refresh.
   const [pending, setPending] = useState(false);
   // A value the cache already holds shows at once; only a card with nothing to show holds the skeleton.
@@ -73,7 +78,7 @@ export function WidgetCard({ widget, url, params, register, range: hostRange, me
       }, skeletonFloor);
     }
 
-    void fetchNow(nextRange, filters).then(() => {
+    void fetchNow(nextRange, sent()).then(() => {
       if (id === latest.current) {
         setPending(false);
       }
@@ -81,7 +86,7 @@ export function WidgetCard({ widget, url, params, register, range: hostRange, me
   };
   // Asks past the cache and keeps the number on screen until the answer: an event.
   const quietly = useEffectEvent((nextFilters: [string, string][] = filters) => {
-    void fetchNow(range, nextFilters);
+    void fetchNow(range, sent(nextFilters));
   });
   const visibly = useEffectEvent(() => {
     load();
@@ -119,18 +124,19 @@ export function WidgetCard({ widget, url, params, register, range: hostRange, me
     };
   }, [fetches, editing, widget.refreshWhenActionsRun, widget.refreshWhenFiltersChange]);
 
-  // The host's range changed: the mount read the first range through the cache, so only later picks refetch.
-  const shownRange = useRef(hostRange);
+  // The host's range or the dashboard values this card reads changed: the mount read the first ones through the cache, so only later changes refetch.
+  const pairsKey = JSON.stringify(pairs);
+  const shown = useRef({ range: hostRange, pairs: pairsKey });
   const repick = useEffectEvent(() => {
-    if (fetches && shownRange.current !== hostRange) {
-      shownRange.current = hostRange;
+    if (fetches && (shown.current.range !== hostRange || shown.current.pairs !== pairsKey)) {
+      shown.current = { range: hostRange, pairs: pairsKey };
       load();
     }
   });
 
   useEffect(() => {
     repick();
-  }, [hostRange]);
+  }, [hostRange, pairsKey]);
 
   useEffect(
     () =>
@@ -142,6 +148,8 @@ export function WidgetCard({ widget, url, params, register, range: hostRange, me
     [fetches, register],
   );
 
+  const csvQuery = new URLSearchParams([...(range === null ? [] : [['range', range]]), ...pairs]).toString();
+  const csvUrl = `${url}/csv${csvQuery === '' ? '' : `?${csvQuery}`}`;
   const error = Renderer === undefined || (!pending && failed);
   const refreshing = !error && hostRange !== undefined && pending && value !== undefined;
   const loading = !error && !refreshing && (held || pending || (fetches && value === undefined));
@@ -219,7 +227,7 @@ export function WidgetCard({ widget, url, params, register, range: hostRange, me
             <WidgetMenu
               name={widget.name}
               link={value?.link ?? null}
-              csv={widget.csv === true ? `${url}/csv${range === null ? '' : `?${new URLSearchParams({ range }).toString()}`}` : null}
+              csv={widget.csv === true ? csvUrl : null}
               onRefresh={() => {
                 load();
               }}

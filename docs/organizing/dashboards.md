@@ -192,6 +192,10 @@ When the URL names no filters, the page uses the ones the user saved, else each 
 
 The `PUT` answers 422 under the field's key for a value that field refuses. A saved value the fields no longer accept is left out of the page. The saved values are stored per user in the `lathe_user_preferences` table, and only the page visit reads them: the widget endpoints do not.
 
+### The filter bar
+
+The page draws the fields in a bar under the header, above the cards, with a Clear filters button once one holds a value. A pick goes into the URL (`dashboard[country]=DE`) without a page visit and is saved for the user. The cards that read the changed values reload, keeping the picked range, and the others stay as they are. Opening a dashboard whose URL names no filters shows the user's saved ones and puts them in the URL. Customize mode hides the bar.
+
 ### A card reads the filters
 
 A card names the filter keys it reads with `readsDashboardFilters()` and reads each with `$request->dashboardFilter()`:

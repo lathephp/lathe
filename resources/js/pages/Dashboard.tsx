@@ -1,13 +1,16 @@
 import { Head, router, usePage } from '@inertiajs/react';
-import { useLathe, useTranslation } from '@lathephp/core';
+import { request, useLathe, useTranslation } from '@lathephp/core';
 import { RefreshCw, SlidersHorizontal } from 'lucide-react';
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { AfterDelay, skeletonBar } from '../lib/instant';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { ToggleGroup, ToggleGroupItem } from '../components/ui/ToggleGroup';
 import { AddPanel, CustomizeBanner, CustomizeHeader, EditCardHeader, preloadCustomize } from '../widgets/customize/lazy';
-import type { LayoutDraft, WidgetDescriptor } from '../widgets/types';
+import type { FormFieldData } from '../fields/types';
+import { DashboardFilters } from '../widgets/DashboardFilters';
+import type { DashboardFilterValues, LayoutDraft, WidgetDescriptor } from '../widgets/types';
+import { dashboardPairs } from '../widgets/useWidgetValue';
 import { WidgetGrid } from '../widgets/WidgetGrid';
 import { PageHeader } from '../layout/PageHeader';
 
@@ -26,9 +29,9 @@ export interface DashboardPayload {
   /** The picked range, from ?range=; null without options. */
   range: number | string | null;
   /** The filter fields' schemas, each with its current value; missing when the dashboard declares none. */
-  filters?: Array<Record<string, unknown> & { attribute: string; value: unknown }>;
+  filters?: FormFieldData[];
   /** The filter values that hold something, by attribute; missing when the dashboard declares no filters. */
-  filterValues?: Record<string, unknown>;
+  filterValues?: DashboardFilterValues;
 }
 
 interface RangeOption {
@@ -87,6 +90,56 @@ function DashboardPage({ dashboard, widgets, hiddenWidgets = [] }: DashboardProp
       preserveScroll: true,
     });
   };
+  // The values move into the URL and the saved row without a server visit, as the range does.
+  const filterValues = dashboard.filterValues ?? {};
+  const putFilters = (next: DashboardFilterValues, withValues: boolean) => {
+    const url = new URL(page.url, window.location.origin);
+    [...url.searchParams.keys()]
+      .filter((key) => key.startsWith('dashboard['))
+      .forEach((key) => {
+        url.searchParams.delete(key);
+      });
+    dashboardPairs(next).forEach(([key, value]) => {
+      url.searchParams.append(key, value);
+    });
+    router.replace({
+      url: url.pathname + url.search,
+      // Props make it a visit of the browser's alone; a restore keeps the page's props as they are.
+      props: (current) =>
+        withValues
+          ? {
+              ...current,
+              dashboard: {
+                ...(current.dashboard as DashboardPayload),
+                filters: dashboard.filters?.map((field) => ({ ...field, value: next[field.attribute] ?? null })),
+                filterValues: next,
+              },
+            }
+          : current,
+      preserveState: true,
+      preserveScroll: true,
+    });
+  };
+  const saveFilters = (next: DashboardFilterValues) => {
+    setUpdatedAt(Date.now());
+    putFilters(next, true);
+    const url = `${apiPath}/dashboards/${dashboard.uriKey}/filters`;
+    void request(url, Object.keys(next).length === 0 ? { method: 'DELETE' } : { method: 'PUT', body: { filters: next } }).catch(() => undefined);
+  };
+  const changeFilter = (attribute: string, value: string | string[] | undefined) => {
+    const next = Object.fromEntries(Object.entries(filterValues).filter(([key]) => key !== attribute));
+    saveFilters(value === undefined ? next : { ...next, [attribute]: value });
+  };
+  // Saved values the URL does not name show in the URL, so a link copied from here shows the same figures.
+  const restore = useEffectEvent(() => {
+    if (Object.keys(filterValues).length > 0 && ![...new URL(page.url, window.location.origin).searchParams.keys()].some((key) => key.startsWith('dashboard['))) {
+      putFilters(filterValues, false);
+    }
+  });
+
+  useEffect(() => {
+    restore();
+  }, [dashboard.uriKey]);
   const refresh = () => {
     setUpdatedAt(Date.now());
     reloads.forEach((reload) => {
@@ -153,6 +206,16 @@ function DashboardPage({ dashboard, widgets, hiddenWidgets = [] }: DashboardProp
           }
         />
       </div>
+      {draft === null && widgets.length > 0 && dashboard.filters !== undefined && dashboard.filters.length > 0 && (
+        <DashboardFilters
+          fields={dashboard.filters}
+          values={filterValues}
+          onChange={changeFilter}
+          onClear={() => {
+            saveFilters({});
+          }}
+        />
+      )}
       {draft !== null && (
         <Suspense fallback={null}>
           <CustomizeBanner />
@@ -167,6 +230,7 @@ function DashboardPage({ dashboard, widgets, hiddenWidgets = [] }: DashboardProp
               widgets={shown}
               valueUrl={`${apiPath}/dashboards/${dashboard.uriKey}/widgets`}
               range={range}
+              dashboardFilters={dashboard.filterValues}
               reloads={reloads}
               menus
               edit={
