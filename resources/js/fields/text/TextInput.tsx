@@ -3,7 +3,7 @@ import { stringValue } from '../registry';
 import { CopyButton } from './CopyButton';
 import { stringList } from './TextValue';
 import { Input, Textarea } from '../../components/ui/input';
-import { Affixed } from '../Affixed';
+import { Affixed, type AffixedControl } from '../Affixed';
 
 export type InputKind = 'text' | 'email' | 'url' | 'password' | 'color' | 'textarea';
 
@@ -36,9 +36,10 @@ function Control({ kind, field, value, onChange, id, describedBy, invalid, disab
     onChange(enforced ? next.slice(0, limit) : next);
   };
 
-  const input = (
+  const input = (control: AffixedControl) => (
     <Input
       {...shared}
+      {...control}
       type={kind}
       list={listId}
       autoComplete={field.autocomplete ?? (secret ? 'new-password' : undefined)}
@@ -48,7 +49,7 @@ function Control({ kind, field, value, onChange, id, describedBy, invalid, disab
       onChange={(event) => {
         edit(event.target.value);
       }}
-      className={kind === 'color' ? 'w-16 cursor-pointer p-1' : undefined}
+      className={kind === 'color' ? 'w-16 cursor-pointer p-1' : control.className}
     />
   );
 
@@ -66,7 +67,7 @@ function Control({ kind, field, value, onChange, id, describedBy, invalid, disab
       ) : kind === 'text' ? (
         <Affixed field={field}>{input}</Affixed>
       ) : (
-        input
+        input({})
       )}
       {listId !== undefined && (
         <datalist id={listId}>

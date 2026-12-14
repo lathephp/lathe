@@ -39,4 +39,11 @@ describe('a phone form in nova', () => {
 
     expect(novaFormRules.filter((rule) => field.matches(rule.selector.split(',').map((part) => part.trim()).join(', ')) && rule.body.includes('max-md:h-11'))).toHaveLength(1);
   });
+
+  it('gives the box of an input with a prefix or suffix the same 44 px height', () => {
+    document.body.innerHTML = '<form data-lathe-form><div class="cn-input-group"><input class="cn-input cn-input-group-input"></div></form>';
+    const box = document.querySelector('.cn-input-group') as HTMLElement;
+
+    expect(novaFormRules.filter((rule) => box.matches(rule.selector.split(',').map((part) => part.trim()).join(', ')) && rule.body.includes('max-md:h-11'))).toHaveLength(1);
+  });
 });

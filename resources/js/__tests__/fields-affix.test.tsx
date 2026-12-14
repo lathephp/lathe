@@ -54,9 +54,28 @@ describe('affix on a number input', () => {
     const box = input.parentElement;
 
     expect(suffix.parentElement).toBe(box);
-    expect(box?.className).toContain('border');
-    expect(box?.className).toContain('[&>input]:border-0');
     expect(input.compareDocumentPosition(suffix) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  // Nova's inputs are 32 px on a card background, 44 px in a phone form; a box of its own size and
+  // colours stood 36 px beside them. The style's input-group rules draw it as the style draws an input.
+  it("takes the style's input-group look, so it matches the inputs beside it", () => {
+    renderForm(schema('number-field', { suffix: '%', prefix: '~' }), 15);
+    const input = screen.getByLabelText('Reorder level');
+    const box = input.parentElement;
+
+    expect(box?.classList).toContain('cn-input-group');
+    expect(box?.className).not.toMatch(/(?:^|\s)(?:h-\d|border-input|bg-|shadow-|rounded-)/);
+    expect(input.dataset.slot).toBe('input-group-control');
+    expect(input.classList).toContain('cn-input-group-input');
+    expect(screen.getByText('~').classList).toContain('cn-input-group-addon-align-inline-start');
+    expect(screen.getByText('%').classList).toContain('cn-input-group-addon-align-inline-end');
+  });
+
+  it('leaves an input with no affix as the plain input', () => {
+    renderForm(schema('number-field'), 4);
+
+    expect(screen.getByLabelText('Reorder level').dataset.slot).toBe('input');
   });
 
   it('uses only logical spacing, so a right-to-left page puts the suffix on the left', () => {
@@ -65,7 +84,7 @@ describe('affix on a number input', () => {
     const classes = [...suffix.classList, ...(suffix.parentElement?.classList ?? [])];
 
     expect(suffix.closest('[dir="rtl"]')).not.toBeNull();
-    expect(suffix.className).toMatch(/\bpe-/);
+    expect(suffix.className).toMatch(/inline-end/);
     expect(classes.filter((name) => physical.test(name))).toEqual([]);
   });
 
@@ -85,7 +104,7 @@ describe('affix on a number input', () => {
 
     expect(input.compareDocumentPosition(screen.getByText('%')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(input.compareDocumentPosition(screen.getByText('~')) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
-    expect(screen.getByText('~').className).toMatch(/\bps-/);
+    expect(screen.getByText('~').className).toMatch(/inline-start/);
   });
 
   it('draws no wrapper for a field with no affix', () => {

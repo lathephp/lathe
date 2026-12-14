@@ -13,31 +13,33 @@ export function withAffixes(field: FieldSchema, text: string): string {
   return text === '' ? text : [prefix, text, suffix].filter((part) => part !== '').join(' ');
 }
 
-// The box draws the border, shadow and focus ring, so the input inside drops its own. Its start padding
-// shrinks beside a prefix and its end padding beside a suffix, which carry the space themselves.
-const box =
-  'flex h-9 w-full min-w-0 items-center rounded-(--lathe-control-radius) border border-input bg-transparent text-base shadow-xs transition-[color,box-shadow] md:text-sm dark:bg-input/30 ' +
-  'focus-within:border-ring focus-within:ring-2 focus-within:ring-focus has-[[aria-invalid=true]]:border-destructive has-[[aria-invalid=true]]:ring-destructive/20 has-disabled:opacity-50 ' +
-  '[&>input]:h-full [&>input]:rounded-none [&>input]:border-0 [&>input]:bg-transparent [&>input]:shadow-none [&>input]:ring-0 dark:[&>input]:bg-transparent [&>span+input]:ps-1.5 [&>input:has(+span)]:pe-1.5';
+/** What the input inside an affix box adds to its own props; nothing when the field has no affix. */
+export interface AffixedControl {
+  'data-slot'?: string;
+  className?: string;
+}
+
+const addon = 'cn-input-group-addon flex shrink-0 items-center select-none';
 
 /**
- * Draws a field's prefix and suffix inside the border around its input. The suffix follows the input in
- * the DOM and both take start and end spacing, so a right-to-left page puts it on the input's left.
- * A field with neither gets its input back unwrapped.
+ * Draws a field's prefix and suffix inside the border around its input, with the style's input-group
+ * rules, so the box has the height, colours and focus ring of the style's inputs. The suffix follows
+ * the input in the DOM and both take start and end spacing, so a right-to-left page puts it on the
+ * input's left. A field with neither gets its input back unwrapped, with no extra props.
  */
-export function Affixed({ field, children }: { field: FieldSchema; children: ReactNode }) {
+export function Affixed({ field, children }: { field: FieldSchema; children: (control: AffixedControl) => ReactNode }) {
   const prefix = affix(field.prefix);
   const suffix = affix(field.suffix);
 
   if (prefix === '' && suffix === '') {
-    return children;
+    return children({});
   }
 
   return (
-    <div data-slot="affixed" className={box}>
-      {prefix !== '' && <span className="shrink-0 ps-2.5 text-muted-foreground select-none">{prefix}</span>}
-      {children}
-      {suffix !== '' && <span className="shrink-0 pe-2.5 text-muted-foreground select-none">{suffix}</span>}
+    <div data-slot="affixed" className="cn-input-group relative flex w-full min-w-0 items-center">
+      {prefix !== '' && <span className={`${addon} cn-input-group-addon-align-inline-start`}>{prefix}</span>}
+      {children({ 'data-slot': 'input-group-control', className: 'cn-input-group-input h-full flex-1' })}
+      {suffix !== '' && <span className={`${addon} cn-input-group-addon-align-inline-end`}>{suffix}</span>}
     </div>
   );
 }

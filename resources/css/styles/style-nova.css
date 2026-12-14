@@ -672,9 +672,11 @@
   }
 
   /* MARK: Form */
-  /* A phone form's selects and inputs are 44 px with 16 px text, a finger's target. */
+  /* A phone form's selects and inputs, and the box of an input with a prefix or suffix, are 44 px
+     with 16 px text, a finger's target. */
   [data-lathe-form] .cn-select-trigger[data-size="default"],
-  [data-lathe-form] .cn-input {
+  [data-lathe-form] .cn-input,
+  [data-lathe-form] .cn-input-group {
     @apply max-md:h-11 max-md:text-base;
   }
 
