@@ -224,6 +224,7 @@ Register it like any page. The panel draws the fields as a form at `/lathe/pages
 - `save()` gets the values that passed validation, once, as `['store_name' => 'Lathe Outlet', ...]`. A number field arrives as a number. Lathe keeps nothing itself: a table, a config file or an API are yours to choose.
 - A value that fails a field's rules answers `422`, shows under its field, and `save()` does not run.
 - A user whom `canSee()` refuses gets the `403` page, and the same `403` from the page's API when they try to save.
+- A field's own `canSee()` and `readonly()` hold as on a Resource's edit form: a field the user may not see is left out of the form, its loaded value never reaches the browser, and neither it nor a read-only field is saved, whatever the request sends.
 
 The form asks the user before they leave with unsaved changes, and shows a "Settings saved." toast after a save.
 

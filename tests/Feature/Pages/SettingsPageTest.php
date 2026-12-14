@@ -3,6 +3,7 @@
 use Inertia\Testing\AssertableInertia;
 use Lathe\Lathe;
 use Lathe\Tests\Fixtures\Pages\ClosedPreferences;
+use Lathe\Tests\Fixtures\Pages\GuardedPreferences;
 use Lathe\Tests\Fixtures\Pages\Preferences;
 use Workbench\App\Models\User;
 use Workbench\Database\Seeders\DemoSeeder;
@@ -75,4 +76,17 @@ it('rejects a number below its minimum with the message under that field', funct
         ->assertJsonValidationErrors(['items_per_page']);
 
     expect(Preferences::$saves)->toBe([]);
+});
+
+it('neither shows nor saves a field the user may not see, and saves no read-only field', function () {
+    Lathe::registerPages(GuardedPreferences::class);
+
+    $response = $this->getJson('/lathe/api/pages/guarded-preferences/settings')->assertOk();
+
+    expect(array_column($response->json('fields'), 'attribute'))->toBe(['store_name', 'plan'])
+        ->and($response->json('values'))->toBe(['store_name' => 'Lathe Store', 'plan' => 'pro']);
+
+    $this->putJson('/lathe/api/pages/guarded-preferences/settings', ['store_name' => 'Lathe Outlet', 'api_secret' => 'forged', 'plan' => 'free'])->assertOk();
+
+    expect(Preferences::$saves)->toBe([['store_name' => 'Lathe Outlet']]);
 });

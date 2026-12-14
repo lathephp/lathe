@@ -19,7 +19,8 @@ use stdClass;
 
 /**
  * The API of a SettingsPage: GET returns its form and values, PUT validates and saves them.
- * The page's canSee() guards both, so a refused user never reaches save().
+ * The page's canSee() guards both, so a refused user never reaches save(), and each field's
+ * canSee() and readonly() hold as they do on a Resource's edit form.
  */
 class SettingsPageController
 {
@@ -28,12 +29,14 @@ class SettingsPageController
         $found = $this->find($request, $pages, $page);
         $request = LatheRequest::createFrom($request);
         $items = $found->fields($request);
-        $fields = SectionPresenter::flattenFields($items, 'Details');
+        $fields = $this->visible($items, $request);
+        $attributes = array_flip($fields->map(fn (Field $field) => $field->attribute())->all());
 
         return new JsonResponse([
-            'fields' => array_map(fn (Field $field) => $field->schema(FieldContext::Update, $request), $fields),
-            'layout' => SectionPresenter::layout($items, new FieldCollection($fields), $request, FieldContext::Update),
-            'values' => (object) [...$this->defaults($fields, $request), ...$found->load()],
+            'fields' => $fields->map(fn (Field $field) => $field->schema(FieldContext::Update, $request))->all(),
+            'layout' => SectionPresenter::layout($items, $fields, $request, FieldContext::Update),
+            // A value whose field this user may not see stays on the server.
+            'values' => (object) array_intersect_key([...$this->defaults($fields->all(), $request), ...$found->load()], $attributes),
         ]);
     }
 
@@ -41,7 +44,8 @@ class SettingsPageController
     {
         $found = $this->find($request, $pages, $page);
         $request = LatheRequest::createFrom($request);
-        $fields = SectionPresenter::flattenFields($found->fields($request), 'Details');
+        // A forged value for a field the user may not see, or may only read, is neither checked nor saved.
+        $fields = $this->visible($found->fields($request), $request)->withoutReadonly($request)->withoutComputed()->all();
         $rules = $messages = $attributes = [];
 
         foreach ($fields as $field) {
@@ -67,6 +71,18 @@ class SettingsPageController
         $found->save($values);
 
         return new JsonResponse(['saved' => true]);
+    }
+
+    /**
+     * The fields an edit form shows this user: shown on update and allowed by their canSee().
+     *
+     * @param  list<mixed>  $items
+     */
+    private function visible(array $items, LatheRequest $request): FieldCollection
+    {
+        return (new FieldCollection(SectionPresenter::flattenFields($items, 'Details')))
+            ->forContext(FieldContext::Update, $request)
+            ->authorized($request);
     }
 
     private function find(Request $request, PageRegistry $pages, string $page): SettingsPage
