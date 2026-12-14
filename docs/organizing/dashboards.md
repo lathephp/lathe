@@ -180,7 +180,7 @@ public function filters(LatheRequest $request): array
 }
 ```
 
-The page names the values in the URL as `dashboard[attribute]`, such as `?dashboard[country]=US&dashboard[status][]=paid`. Each value is checked by its field's own rules, so a country that does not exist, a status outside the options, a list for a field that takes one value, or a key no field owns answers 422. An empty value is the same as none.
+The page names the values in the URL as `dashboard[attribute]`, such as `?dashboard[country]=US&dashboard[status][]=paid`. Each value is checked by its field's own rules, so a country that does not exist, a status outside the options, a status named twice, a list for a field that takes one value, or a key no field owns answers 422. An empty value is the same as none.
 
 The dashboard page sends the fields as `dashboard.filters`, each with its current `value`, and the values that hold something as `dashboard.filterValues`. A dashboard with no `filters()` sends neither.
 
