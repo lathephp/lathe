@@ -18,6 +18,7 @@ use Lathe\ActionEvents\Actionable;
  * @property int $price_cents
  * @property Carbon|null $released_on
  * @property int|null $discount
+ * @property list<string>|null $photos
  */
 #[Fillable(['category_id', 'name', 'sku', 'price_cents', 'released_on'])]
 class Product extends Model
@@ -29,7 +30,7 @@ class Product extends Model
      */
     protected function casts(): array
     {
-        return ['specifications' => 'array', 'released_on' => 'date'];
+        return ['specifications' => 'array', 'photos' => 'array', 'released_on' => 'date'];
     }
 
     /**
