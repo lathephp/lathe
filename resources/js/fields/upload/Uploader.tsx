@@ -4,7 +4,7 @@ import { FilePicker } from '../../components/ui/FilePicker';
 import type { FormFieldData } from '../types';
 import { useChunkedUpload } from './useChunkedUpload';
 
-function acceptAttribute(types: unknown): string | undefined {
+export function acceptAttribute(types: unknown): string | undefined {
   if (!Array.isArray(types) || types.length === 0) {
     return undefined;
   }

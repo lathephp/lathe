@@ -45,6 +45,11 @@ export function asFile(value: unknown): FileData | null {
   };
 }
 
+/** The files in a multiple field's list value, in order; an item that is not a file is left out. */
+export function asFiles(value: unknown): FileData[] {
+  return Array.isArray(value) ? value.flatMap((item) => asFile(item) ?? []) : [];
+}
+
 /** The download address the server put on the cell, only for a file that may be downloaded. */
 export function downloadHref(field: FieldSchema & { download?: unknown }, file: FileData): string | null {
   return file.downloadable ? text(field.download) : null;
