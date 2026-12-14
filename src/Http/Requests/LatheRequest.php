@@ -10,6 +10,7 @@ use Lathe\Query\Selection;
 use Lathe\Resources\Resource;
 use Lathe\Resources\ResourceRegistry;
 use Lathe\Support\ConfigStore;
+use Lathe\Widgets\Widget;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -17,6 +18,13 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 class LatheRequest extends Request
 {
+    /**
+     * The attribute a card sets to itself while it resolves, which dashboardFilter() asks.
+     *
+     * @internal
+     */
+    public const string DASHBOARD_FILTERS = 'lathe.dashboardFilters';
+
     /**
      * The user of the panel guard.
      *
@@ -76,6 +84,20 @@ class LatheRequest extends Request
         $words = array_slice($words, 0, $this->config()->integer('limits.search_term_words'));
 
         return mb_substr(implode(' ', $words), 0, $this->config()->integer('limits.search_term_chars'));
+    }
+
+    /**
+     * The value of a dashboard filter for the card being resolved, or $default when the dashboard
+     * has none set or the card is not on a dashboard. The card names the keys it reads with
+     * readsDashboardFilters(); any other key is a mistake and throws.
+     *
+     * @throws \LogicException
+     */
+    public function dashboardFilter(string $key, mixed $default = null): mixed
+    {
+        $card = $this->attributes->get(self::DASHBOARD_FILTERS);
+
+        return $card instanceof Widget ? $card->dashboardFilter($key, $default) : $default;
     }
 
     /**

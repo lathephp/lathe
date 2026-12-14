@@ -208,6 +208,8 @@ A panel write to a table (a create, update, delete, restore, attach, detach, act
 NewUsers::make()->cacheTags(['users', 'subscriptions']),
 ```
 
+A card on a dashboard that reads the dashboard's filters (`readsDashboardFilters()`, see [Dashboards](dashboards.md#a-card-reads-the-filters)) also keeps one entry per set of values it reads, so two users, or one user with two sets of filters, never share a figure. A card that reads none keeps its single entry whatever the dashboard's filters say.
+
 A cache store without tag support falls back to the time limit alone.
 
 ### Ranges

@@ -4,6 +4,7 @@ namespace Workbench\App\Lathe\Dashboards;
 
 use Lathe\Dashboards\Dashboard;
 use Lathe\Enums\CardWidth;
+use Lathe\Field\Field;
 use Lathe\Http\Requests\LatheRequest;
 use Workbench\App\Lathe\Widgets\AverageOrder;
 use Workbench\App\Lathe\Widgets\BiggestSpenders;
@@ -44,6 +45,14 @@ class Sales extends Dashboard
             // Cards from before the layout above; a user can hide them in Customize.
             new PaidOrders,
             OrdersPerDay::make()->width(CardWidth::TwoThirds),
+        ];
+    }
+
+    public function filters(LatheRequest $request): array
+    {
+        return [
+            Field::country('Country'),
+            Field::multiSelect('Status')->options(['pending' => 'Pending', 'paid' => 'Paid', 'shipped' => 'Shipped', 'cancelled' => 'Cancelled']),
         ];
     }
 }

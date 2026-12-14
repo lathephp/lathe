@@ -21,6 +21,7 @@ class BiggestSpenders extends TableWidget
 
         // The rows come from a plain query, so the card names the tables it reads.
         $this->cacheTags(['customers', 'orders']);
+        $this->readsDashboardFilters('country', 'status');
     }
 
     public function name(): string
@@ -40,8 +41,11 @@ class BiggestSpenders extends TableWidget
     public function rows(LatheRequest $request): array
     {
         $since = $this->rangeStart($request);
-        $inRange = fn (Builder $query) => $query->where('placed_at', '>=', $since);
-        $customers = Customer::withCount(['orders' => $inRange])
+        $country = $request->dashboardFilter('country');
+        $statuses = $request->dashboardFilter('status');
+        $inRange = fn (Builder $query) => $query->where('placed_at', '>=', $since)->when(is_array($statuses), fn (Builder $orders) => $orders->whereIn('status', $statuses));
+        $customers = Customer::when(is_string($country), fn (Builder $query) => $query->where('country', $country))
+            ->withCount(['orders' => $inRange])
             ->withSum(['orders' => $inRange], 'total_cents')
             ->orderByDesc('orders_sum_total_cents')
             ->orderBy('id')

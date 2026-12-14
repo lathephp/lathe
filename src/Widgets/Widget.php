@@ -104,6 +104,12 @@ abstract class Widget
 
     protected ?string $link = null;
 
+    /** @var list<string> the dashboard filter keys the card reads */
+    protected array $dashboardFilterKeys = [];
+
+    /** @var array<string, mixed> the values of those keys on the dashboard being shown */
+    protected array $dashboardFilterValues = [];
+
     /** The internal key of a stored response: the model and column names its value came from. */
     private const string SOURCE = '_source';
 
@@ -180,6 +186,47 @@ abstract class Widget
         $this->cacheOwner = $owner;
 
         return $this;
+    }
+
+    /**
+     * Name the dashboard filters the card reads with `$request->dashboardFilter()`. The card
+     * hears of no other, and its cache key holds the values of these.
+     */
+    public function readsDashboardFilters(string ...$keys): static
+    {
+        $this->dashboardFilterKeys = array_values(array_unique([...$this->dashboardFilterKeys, ...$keys]));
+
+        return $this;
+    }
+
+    /**
+     * Bind the values of a dashboard's filters, of which the card keeps the ones it reads.
+     *
+     * @internal
+     *
+     * @param  array<string, mixed>  $values
+     */
+    public function withDashboardFilters(array $values): static
+    {
+        $this->dashboardFilterValues = array_intersect_key($values, array_flip($this->dashboardFilterKeys));
+
+        return $this;
+    }
+
+    /**
+     * One bound dashboard filter value, for LatheRequest::dashboardFilter().
+     *
+     * @internal
+     *
+     * @throws LogicException
+     */
+    public function dashboardFilter(string $key, mixed $default): mixed
+    {
+        if (! in_array($key, $this->dashboardFilterKeys, true)) {
+            throw new LogicException(static::class." reads the dashboard filter [{$key}] but does not declare it; add readsDashboardFilters('{$key}').");
+        }
+
+        return $this->dashboardFilterValues[$key] ?? $default;
     }
 
     /**
@@ -542,6 +589,9 @@ abstract class Widget
      */
     public function resolve(LatheRequest $request): mixed
     {
+        // On the request, so it survives the copy a dashboard range makes; the request reads it in dashboardFilter().
+        $request->attributes->set(LatheRequest::DASHBOARD_FILTERS, $this);
+
         return $this->calculate($request);
     }
 
@@ -676,6 +726,8 @@ abstract class Widget
             md5((string) json_encode($request->query('filter'))),
             $request->query('tab'),
             $request->query('q'),
+            // Only a card that reads dashboard filters holds them, so every other card keeps its key.
+            ...($this->dashboardFilterKeys === [] ? [] : [$this->dashboardFilterValues]),
             $this->cacheAcrossUsers ? null : $guard.':'.(is_scalar($id) ? $id : ''),
         ]));
     }
@@ -711,6 +763,7 @@ abstract class Widget
             'requestsValue' => $this->requestsValue(),
             'ranges' => $this->rangeOptions(),
             'csv' => WidgetCsv::supports($this),
+            ...($this->dashboardFilterKeys === [] ? [] : ['dashboardFilters' => $this->dashboardFilterKeys]),
             ...($this->tooltip === null ? [] : ['tooltip' => $this->tooltip->jsonSerialize()]),
             ...$this->meta,
         ];

@@ -9,17 +9,21 @@ use Lathe\Enums\Icon;
 use Lathe\Http\Requests\LatheRequest;
 use Lathe\Widgets\Results\ValueResult;
 use Lathe\Widgets\ValueWidget;
-use Workbench\App\Models\Order;
+use Workbench\App\Lathe\Widgets\Concerns\FollowsDashboardFilters;
 
 /**
  * The order totals of the range in dollars, against the range before it. On the Orders
- * list it follows the tab, search and filters; on the dashboard it reads every order.
+ * list it follows the tab, search and filters; on the dashboard it follows Country and Status.
  */
 class Revenue extends ValueWidget
 {
+    use FollowsDashboardFilters;
+
     public function __construct()
     {
         parent::__construct();
+
+        $this->readsDashboardFilters('country', 'status');
 
         $this->icon(Icon::DollarSign);
 
@@ -44,9 +48,6 @@ class Revenue extends ValueWidget
      */
     protected function orders(LatheRequest $request): Builder
     {
-        /** @var Builder<Model> $orders */
-        $orders = Order::query();
-
-        return $this->applyFilters($request, $orders);
+        return $this->applyFilters($request, $this->filteredOrders($request));
     }
 }

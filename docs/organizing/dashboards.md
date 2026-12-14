@@ -192,6 +192,36 @@ When the URL names no filters, the page uses the ones the user saved, else each 
 
 The `PUT` answers 422 under the field's key for a value that field refuses. A saved value the fields no longer accept is left out of the page. The saved values are stored per user in the `lathe_user_preferences` table, and only the page visit reads them: the widget endpoints do not.
 
+### A card reads the filters
+
+A card names the filter keys it reads with `readsDashboardFilters()` and reads each with `$request->dashboardFilter()`:
+
+```php
+class Revenue extends ValueWidget
+{
+    public function __construct()
+    {
+        parent::__construct();
+
+        $this->readsDashboardFilters('country', 'status');
+    }
+
+    public function calculate(LatheRequest $request): mixed
+    {
+        $country = $request->dashboardFilter('country');
+        $statuses = $request->dashboardFilter('status', []);
+
+        return $this->sum($request, Order::query()
+            ->when($country, fn ($query) => $query->whereHas('customer', fn ($customers) => $customers->where('country', $country)))
+            ->when($statuses, fn ($query) => $query->whereIn('status', $statuses)), 'total_cents', 'placed_at');
+    }
+}
+```
+
+`dashboardFilter()` gives `$default` (null unless you pass one) when the dashboard has no value for that key, and when the card is not on a dashboard, such as the same card on a Resource page or a lens. It throws a `LogicException` that names the card for a key the card did not declare. A card that declares nothing never sees the filters and keeps its figures.
+
+A card's value request takes the values from the `dashboard[...]` query, checked as the page checks them: a forged one answers 422 and the card is not calculated. The value request does not read the user's saved values, and a request with no `dashboard` query is unfiltered. The card's descriptor lists the keys it reads as `dashboardFilters`, and only when there are some. A change of range keeps the filters: the card gets both.
+
 ## Each user's layout
 
 Every dashboard is customizable. A user can save their own order, size and hidden cards, and reset to the layout in your code. The layout is stored per user in the `lathe_user_preferences` table, through `PUT` and `DELETE` on `api/dashboards/{dashboard}/layout`. The `PUT` body lists the cards in order:

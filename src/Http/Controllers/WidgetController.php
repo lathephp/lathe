@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Lathe\Auth\ResourceAuthorization;
+use Lathe\Dashboards\DashboardFilters;
 use Lathe\Dashboards\DashboardRegistry;
 use Lathe\Http\Controllers\Resources\AuthorizesResources;
 use Lathe\Http\Requests\LatheRequest;
@@ -40,7 +41,24 @@ class WidgetController
 
     public function dashboardShow(LatheRequest $request, string $dashboard, string $widget): JsonResponse
     {
-        return $this->value($request, $this->dashboardWidgets($request, $dashboard), $widget, owner: 'dashboard:'.$dashboard, range: $this->pickedRange($request, $dashboard));
+        return $this->value($request, $this->dashboardWidgets($request, $dashboard), $widget, owner: 'dashboard:'.$dashboard, range: $this->pickedRange($request, $dashboard), dashboardFilters: $this->dashboardFilters($request, $dashboard));
+    }
+
+    /**
+     * The values the request's dashboard[...] query sets, each checked by its filter field; a
+     * forged one answers 422. The saved values are the page's, never the API's.
+     *
+     * @internal
+     *
+     * @return array<string, mixed>
+     */
+    protected function dashboardFilters(LatheRequest $request, string $uriKey): array
+    {
+        $dashboard = $this->dashboards->forKey($uriKey);
+        $filters = $dashboard === null ? null : new DashboardFilters($dashboard, $request);
+        $query = $filters?->fromQuery();
+
+        return $query === null ? [] : $filters->validated($query);
     }
 
     /**
@@ -67,7 +85,7 @@ class WidgetController
         abort_if($found === null || ! $found->requestsValue() || $found->isOnlyOnDetail(), 404);
         abort_unless($found->authorize($request), 403);
 
-        $csv = $found->withCacheOwner('dashboard:'.$dashboard)->csv($request, $this->pickedRange($request, $dashboard));
+        $csv = $found->withCacheOwner('dashboard:'.$dashboard)->withDashboardFilters($this->dashboardFilters($request, $dashboard))->csv($request, $this->pickedRange($request, $dashboard));
 
         abort_if($csv === null, 404);
 
@@ -165,8 +183,9 @@ class WidgetController
      * @param  string  $owner  where the card is mounted, for its cache key
      * @param  (callable(Widget): mixed)|null  $scope  binds the host Resource's row scope
      * @param  string|null  $range  a dashboard's range, which the card maps onto its own
+     * @param  array<string, mixed>  $dashboardFilters  a dashboard's filter values, of which the card keeps the ones it reads
      */
-    protected function value(LatheRequest $request, WidgetList $list, string $uriKey, bool $detail = false, ?callable $allows = null, string $owner = '', ?callable $scope = null, ?string $range = null): JsonResponse
+    protected function value(LatheRequest $request, WidgetList $list, string $uriKey, bool $detail = false, ?callable $allows = null, string $owner = '', ?callable $scope = null, ?string $range = null, array $dashboardFilters = []): JsonResponse
     {
         $widget = $list->find($uriKey);
 
@@ -177,7 +196,7 @@ class WidgetController
             $scope($widget);
         }
 
-        $widget->withCacheOwner($owner);
+        $widget->withCacheOwner($owner)->withDashboardFilters($dashboardFilters);
 
         return new JsonResponse($range === null ? $widget->cachedResponse($request) : $widget->responseForRange($request, $range));
     }

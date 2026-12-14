@@ -2826,7 +2826,7 @@ Lathe\Http\Controllers\WidgetController::list(Lathe\Http\Requests\LatheRequest $
 Lathe\Http\Controllers\WidgetController::resourceIndex(Lathe\Http\Requests\LatheRequest $request): Illuminate\Http\JsonResponse
 Lathe\Http\Controllers\WidgetController::resourceShow(Lathe\Http\Requests\LatheRequest $request, string $resource, string $widget): Illuminate\Http\JsonResponse
 Lathe\Http\Controllers\WidgetController::resourceWidgets(Lathe\Http\Requests\LatheRequest $request): array  [protected]
-Lathe\Http\Controllers\WidgetController::value(Lathe\Http\Requests\LatheRequest $request, Lathe\Widgets\WidgetList $list, string $uriKey, bool $detail = false, ?callable $allows = NULL, string $owner = '', ?callable $scope = NULL, ?string $range = NULL): Illuminate\Http\JsonResponse  [protected]
+Lathe\Http\Controllers\WidgetController::value(Lathe\Http\Requests\LatheRequest $request, Lathe\Widgets\WidgetList $list, string $uriKey, bool $detail = false, ?callable $allows = NULL, string $owner = '', ?callable $scope = NULL, ?string $range = NULL, array $dashboardFilters = array ( )): Illuminate\Http\JsonResponse  [protected]
 Lathe\Http\Controllers\WidgetController::viewableLens(Lathe\Http\Requests\LatheRequest $request): array  [protected]
 Lathe\Http\ErrorPages::Lathe\Auth\FortifyConfig $fortify  [protected]
 Lathe\Http\ErrorPages::STATUSES
@@ -2927,6 +2927,7 @@ Lathe\Http\Payloads\RelationIndexPayload::__construct(Lathe\Http\Requests\LatheR
 Lathe\Http\Payloads\RelationIndexPayload::build(string $class, Illuminate\Database\Eloquent\Model $parent, Lathe\Field\Relations\RelationField $field, Illuminate\Database\Eloquent\Relations\Relation $relation): array
 Lathe\Http\Payloads\RelationIndexPayload::pivotCells(Illuminate\Database\Eloquent\Relations\Relation $relation, Illuminate\Database\Eloquent\Model $model, array $fields): array  [protected]
 Lathe\Http\Requests\LatheRequest::config(): Lathe\Support\ConfigStore  [protected]
+Lathe\Http\Requests\LatheRequest::dashboardFilter(string $key, mixed $default = NULL): mixed
 Lathe\Http\Requests\LatheRequest::invalidSelection(string $message): Illuminate\Validation\ValidationException  [protected]
 Lathe\Http\Requests\LatheRequest::newResource(): Lathe\Resources\Resource
 Lathe\Http\Requests\LatheRequest::orderByDirection(): string
@@ -4851,6 +4852,8 @@ Lathe\Widgets\Widget::applyFilters(Lathe\Http\Requests\LatheRequest $request, Il
 Lathe\Widgets\Widget::applyResourceScope(Illuminate\Database\Eloquent\Builder $query): Illuminate\Database\Eloquent\Builder
 Lathe\Widgets\Widget::array $aggregates  [protected]
 Lathe\Widgets\Widget::array $cacheTags  [protected]
+Lathe\Widgets\Widget::array $dashboardFilterKeys  [protected]
+Lathe\Widgets\Widget::array $dashboardFilterValues  [protected]
 Lathe\Widgets\Widget::array $meta  [protected]
 Lathe\Widgets\Widget::attribute(string $attribute): ?object  [protected]
 Lathe\Widgets\Widget::authorize(Illuminate\Http\Request $request): bool
@@ -4886,6 +4889,7 @@ Lathe\Widgets\Widget::name(): string
 Lathe\Widgets\Widget::onlyOnDetail(): static
 Lathe\Widgets\Widget::rangeOptions(): array  [protected]
 Lathe\Widgets\Widget::ranges(): array
+Lathe\Widgets\Widget::readsDashboardFilters(string ...$keys): static
 Lathe\Widgets\Widget::refreshEvery(int $seconds): static
 Lathe\Widgets\Widget::refreshWhenActionsRun(bool $on = true): static
 Lathe\Widgets\Widget::refreshWhenFiltersChange(bool $on = true): static
