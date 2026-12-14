@@ -82,3 +82,11 @@ it('keeps the line to the orders the Orders list shows', function () {
 
     expect($card['sparkline'])->toHaveCount(7);
 });
+
+it('adds up to the figure when the request names no range', function () {
+    foreach (['/lathe/api/dashboards/main/widgets/revenue', '/lathe/api/resources/orders/widgets/revenue'] as $url) {
+        $card = test()->getJson($url)->assertOk()->json('value');
+
+        expect(array_sum($card['sparkline']))->toEqualWithDelta($card['value'], 0.01);
+    }
+});
