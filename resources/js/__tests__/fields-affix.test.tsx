@@ -70,6 +70,9 @@ describe('affix on a number input', () => {
     expect(input.classList).toContain('cn-input-group-input');
     expect(screen.getByText('~').classList).toContain('cn-input-group-addon-align-inline-start');
     expect(screen.getByText('%').classList).toContain('cn-input-group-addon-align-inline-end');
+    // The style trims the input's padding on the side of an addon through its data-align.
+    expect(screen.getByText('~').dataset.align).toBe('inline-start');
+    expect(screen.getByText('%').dataset.align).toBe('inline-end');
   });
 
   it('leaves an input with no affix as the plain input', () => {

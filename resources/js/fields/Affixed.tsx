@@ -23,7 +23,8 @@ const addon = 'cn-input-group-addon flex shrink-0 items-center select-none';
 
 /**
  * Draws a field's prefix and suffix inside the border around its input, with the style's input-group
- * rules, so the box has the height, colours and focus ring of the style's inputs. The suffix follows
+ * rules, so the box has the height, colours and focus ring of the style's inputs, and the input's
+ * padding shrinks on the side of an affix (the style reads each affix's data-align). The suffix follows
  * the input in the DOM and both take start and end spacing, so a right-to-left page puts it on the
  * input's left. A field with neither gets its input back unwrapped, with no extra props.
  */
@@ -37,9 +38,17 @@ export function Affixed({ field, children }: { field: FieldSchema; children: (co
 
   return (
     <div data-slot="affixed" className="cn-input-group relative flex w-full min-w-0 items-center">
-      {prefix !== '' && <span className={`${addon} cn-input-group-addon-align-inline-start`}>{prefix}</span>}
+      {prefix !== '' && (
+        <span data-align="inline-start" className={`${addon} cn-input-group-addon-align-inline-start`}>
+          {prefix}
+        </span>
+      )}
       {children({ 'data-slot': 'input-group-control', className: 'cn-input-group-input h-full flex-1' })}
-      {suffix !== '' && <span className={`${addon} cn-input-group-addon-align-inline-end`}>{suffix}</span>}
+      {suffix !== '' && (
+        <span data-align="inline-end" className={`${addon} cn-input-group-addon-align-inline-end`}>
+          {suffix}
+        </span>
+      )}
     </div>
   );
 }
