@@ -17,7 +17,7 @@ use NumberFormatter;
 class Constraint
 {
     /** The operators each type takes, in the order the builder lists them. */
-    protected const OPERATORS = [
+    protected const array OPERATORS = [
         'text' => ['contains', 'not_contains', 'is', 'starts_with', 'ends_with', 'empty'],
         'number' => ['is', 'gt', 'lt', 'between', 'empty'],
         'date' => ['is', 'before', 'after', 'between', 'empty'],

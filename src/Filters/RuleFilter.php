@@ -17,7 +17,7 @@ use Lathe\Http\Requests\LatheRequest;
 abstract class RuleFilter extends Filter
 {
     /** The most rules one value holds. */
-    public const MAX_RULES = 20;
+    public const int MAX_RULES = 20;
 
     /**
      * The columns a rule may name, each with its type's operators.

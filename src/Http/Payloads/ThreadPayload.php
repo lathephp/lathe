@@ -3,6 +3,7 @@
 namespace Lathe\Http\Payloads;
 
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Lathe\Auth\ResourceAuthorization;
@@ -59,7 +60,7 @@ class ThreadPayload
             $anchor = (clone $query)->whereKey($before)->first([$created, $key]);
             abort_if($anchor === null, 404);
             $at = $anchor->getAttribute($column);
-            $query->where(fn ($older) => $older->where($created, '<', $at)->orWhere(fn ($same) => $same->where($created, $at)->where($key, '<', $anchor->getKey())));
+            $query->where(fn (Builder $older) => $older->where($created, '<', $at)->orWhere(fn (Builder $same) => $same->where($created, $at)->where($key, '<', $anchor->getKey())));
         }
 
         $author = $field->threadAuthor();
