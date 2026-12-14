@@ -104,12 +104,15 @@ it('sums only the rows after the 100 row cut', function () {
     expect(probe()->assertOk()->json('value.summary'))->toBe(['n' => 100]);
 });
 
-it('sends no summary for a table with no summary column or with metric rows', function () {
+it('sends no summary for a table with no summary column', function () {
     SortProbe::$columns = [['key' => 'name', 'label' => 'Name'], ['key' => 'n', 'label' => 'N', 'sortable' => true]];
-    expect(probe()->assertOk()->json('value'))->not->toHaveKey('summary');
 
+    expect(probe()->assertOk()->json('value'))->not->toHaveKey('summary');
+});
+
+it('sends no summary for metric rows, even under a summary column', function () {
     SortProbe::$rows = [MetricTableRow::make()->title('Ada')];
-    SortProbe::$columns = [['key' => 'name', 'label' => 'Name']];
+
     expect(probe()->assertOk()->json('value'))->not->toHaveKey('summary');
 });
 

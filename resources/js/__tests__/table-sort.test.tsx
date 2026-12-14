@@ -40,7 +40,7 @@ function descriptor(uriKey: string, name: string, overrides: Partial<WidgetDescr
   };
 }
 
-const spenders = () => descriptor('biggest-spenders', 'Top customers', { dashboardFilters: ['country'] });
+const spenders = () => descriptor('biggest-spenders', 'Top customers', { dashboardFilters: ['country'], csv: true });
 
 const country: FormFieldData = {
   key: 'country',
@@ -193,6 +193,20 @@ describe("a table card's sortable columns", () => {
     });
     expect(header('Spent').getAttribute('aria-sort')).toBe('descending');
     expect(header('Orders').getAttribute('aria-sort')).toBe('none');
+  });
+
+  it('hands its sort to the CSV link', async () => {
+    answer();
+    renderPage('Dashboard', { dashboard, widgets: [spenders()] });
+    await within(card()).findByText('Ada');
+
+    fireEvent.click(within(header('Spent')).getByRole('button', { name: 'Spent' }));
+    await within(card()).findByText('Ben');
+    fireEvent.click(within(card()).getByRole('button', { name: 'Menu for Top customers' }));
+
+    expect(decodeURIComponent(within(card()).getByRole('menuitem', { name: 'Download CSV' }).getAttribute('href') ?? '')).toBe(
+      '/lathe/api/dashboards/main/widgets/biggest-spenders/csv?range=30&dashboard[country]=US&sort=spent&direction=desc',
+    );
   });
 
   it('formats a cell with its column prefix and format, and leaves a column without them plain', async () => {

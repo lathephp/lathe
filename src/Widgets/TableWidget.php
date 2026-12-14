@@ -89,22 +89,22 @@ abstract class TableWidget extends Widget
         $this->sortDirection($request);
 
         $columns = $this->columns();
-        $rows = array_map(
-            fn (array|MetricTableRow $row) => $row instanceof MetricTableRow ? $row->jsonSerialize() : $row,
-            array_slice($this->rows($request), 0, self::MAX_ROWS),
-        );
+        $sent = array_slice($this->rows($request), 0, self::MAX_ROWS);
+        $rows = array_map(fn (array|MetricTableRow $row) => $row instanceof MetricTableRow ? $row->jsonSerialize() : $row, $sent);
         $value = [
             'columns' => $columns,
             'rows' => $rows,
             'emptyText' => $this->emptyText ?? Lathe::__('No Results Found...'),
         ];
-        $summary = $this->summary($columns, $rows);
+        // A MetricTableRow has no cells to add up, so only the plain rows count.
+        $summary = $this->summary($columns, array_values(array_filter($sent, is_array(...))));
 
         return $summary === [] ? $value : [...$value, 'summary' => $summary];
     }
 
     /**
-     * The sum of each summary column's numbers over the rows sent, skipping cells that are not numbers.
+     * The sum of each summary column's numbers over the rows sent, skipping cells that are not numbers;
+     * none when no plain row was sent.
      *
      * @param  list<array{key: string, summary?: string}>  $columns
      * @param  list<array<string, mixed>>  $rows
@@ -127,6 +127,6 @@ abstract class TableWidget extends Widget
             $summary[$column['key']] = array_sum(array_filter($cells, fn (mixed $cell) => is_int($cell) || is_float($cell)));
         }
 
-        return $summary;
+        return $rows === [] ? [] : $summary;
     }
 }
