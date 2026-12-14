@@ -1,6 +1,7 @@
 import type { SafeHtml as SafeHtmlValue } from '@lathephp/core';
 import { SafeHtml } from '../../components/SafeHtml';
 import type { FieldSchema } from '../types';
+import { withAffixes } from '../Affixed';
 import { Collapsible, lineCount } from './Collapsible';
 import { CopyButton } from './CopyButton';
 
@@ -28,7 +29,7 @@ export function TextValue({ field, value, display, multiline = false }: TextValu
     field.asHtml === true && isSafeHtml(value) ? (
       <SafeHtml html={value} />
     ) : (
-      <span className={multiline ? 'whitespace-pre-wrap' : undefined}>{display}</span>
+      <span className={multiline ? 'whitespace-pre-wrap' : undefined}>{withAffixes(field, display)}</span>
     );
   const content = multiline ? (
     <Collapsible lines={lineCount(display)} open={field.alwaysShow === true || field.expanded === true}>

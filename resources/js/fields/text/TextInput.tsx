@@ -3,6 +3,7 @@ import { stringValue } from '../registry';
 import { CopyButton } from './CopyButton';
 import { stringList } from './TextValue';
 import { Input, Textarea } from '../../components/ui/input';
+import { Affixed } from '../Affixed';
 
 export type InputKind = 'text' | 'email' | 'url' | 'password' | 'color' | 'textarea';
 
@@ -35,6 +36,22 @@ function Control({ kind, field, value, onChange, id, describedBy, invalid, disab
     onChange(enforced ? next.slice(0, limit) : next);
   };
 
+  const input = (
+    <Input
+      {...shared}
+      type={kind}
+      list={listId}
+      autoComplete={field.autocomplete ?? (secret ? 'new-password' : undefined)}
+      // A password shown as text stays out of spell check servers and autocorrect.
+      {...(secret && { spellCheck: false, autoCapitalize: 'off', autoCorrect: 'off' })}
+      value={kind === 'color' && value === '' ? '#000000' : value}
+      onChange={(event) => {
+        edit(event.target.value);
+      }}
+      className={kind === 'color' ? 'w-16 cursor-pointer p-1' : undefined}
+    />
+  );
+
   return (
     <>
       {kind === 'textarea' ? (
@@ -46,20 +63,10 @@ function Control({ kind, field, value, onChange, id, describedBy, invalid, disab
             edit(event.target.value);
           }}
         />
+      ) : kind === 'text' ? (
+        <Affixed field={field}>{input}</Affixed>
       ) : (
-        <Input
-          {...shared}
-          type={kind}
-          list={listId}
-          autoComplete={field.autocomplete ?? (secret ? 'new-password' : undefined)}
-          // A password shown as text stays out of spell check servers and autocorrect.
-          {...(secret && { spellCheck: false, autoCapitalize: 'off', autoCorrect: 'off' })}
-          value={kind === 'color' && value === '' ? '#000000' : value}
-          onChange={(event) => {
-            edit(event.target.value);
-          }}
-          className={kind === 'color' ? 'w-16 cursor-pointer p-1' : undefined}
-        />
+        input
       )}
       {listId !== undefined && (
         <datalist id={listId}>

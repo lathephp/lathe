@@ -1,5 +1,6 @@
 import { formatCurrency, formatNumber } from '@lathephp/core';
 import { DetailFallbackField, FallbackField, registerField, type DetailFieldProps, type IndexFieldProps } from '../registry';
+import { withAffixes } from '../Affixed';
 import { NumberInput } from '../number/NumberInput';
 import { TokenInput } from '../number/lazy';
 import { deferred } from './deferred';
@@ -11,11 +12,11 @@ function numeric(value: unknown): value is number | string {
 
 function IndexNumber({ field, cell }: IndexFieldProps) {
   // A fraction digit cap of 20 keeps 1.23456 whole; Intl's default of 3 would cut it.
-  return numeric(cell.value) ? <span className="tabular-nums">{formatNumber(cell.value, { maximumFractionDigits: 20 })}</span> : <FallbackField field={field} cell={cell} />;
+  return numeric(cell.value) ? <span className="tabular-nums">{withAffixes(field, formatNumber(cell.value, { maximumFractionDigits: 20 }))}</span> : <FallbackField field={field} cell={cell} />;
 }
 
 function DetailNumber({ field }: DetailFieldProps) {
-  return numeric(field.value) ? <span className="tabular-nums">{formatNumber(field.value, { maximumFractionDigits: 20 })}</span> : <DetailFallbackField field={field} />;
+  return numeric(field.value) ? <span className="tabular-nums">{withAffixes(field, formatNumber(field.value, { maximumFractionDigits: 20 }))}</span> : <DetailFallbackField field={field} />;
 }
 
 /** The index has only the cell, not the field's currency, so it shows the text the server formatted. */

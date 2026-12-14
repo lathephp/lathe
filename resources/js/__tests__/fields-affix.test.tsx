@@ -1,0 +1,133 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { DetailField, FormField, IndexField } from '../fields/registry';
+import type { FieldSchema } from '../fields/types';
+
+function schema(component: string, overrides: Partial<FieldSchema> = {}): FieldSchema {
+  return {
+    key: 'reorder_level',
+    attribute: 'reorder_level',
+    label: 'Reorder level',
+    component,
+    sortable: false,
+    computed: false,
+    nullable: false,
+    stacked: false,
+    fullWidth: false,
+    columnSpan: null,
+    indexWidth: null,
+    borderless: false,
+    compact: false,
+    textAlign: 'right',
+    placeholder: null,
+    help: null,
+    helpWidth: null,
+    wrapping: false,
+    section: null,
+    autocomplete: null,
+    meta: {},
+    prefix: null,
+    suffix: null,
+    ...overrides,
+  };
+}
+
+function renderForm(field: FieldSchema, value: unknown, onChange: (value: unknown) => void = () => undefined) {
+  return render(
+    <div dir="rtl">
+      <label htmlFor="level">Reorder level</label>
+      <FormField field={{ ...field, value }} value={value} onChange={onChange} id="level" describedBy={undefined} invalid={false} disabled={false} />
+    </div>,
+  ).container;
+}
+
+/** A class that pins a side of the screen: the affix must use start and end. */
+const physical = /(?:^|:)(?:-?[mp][lr]-|-?(?:left|right)-|text-(?:left|right)$|rounded-[lr]-)/;
+
+describe('affix on a number input', () => {
+  const field = schema('number-field', { min: 0, max: 10, step: 1, suffix: 'units' });
+
+  it('draws the suffix inside the input border, after the input', () => {
+    renderForm(field, 4);
+    const input = screen.getByLabelText<HTMLInputElement>('Reorder level');
+    const suffix = screen.getByText('units');
+    const box = input.parentElement;
+
+    expect(suffix.parentElement).toBe(box);
+    expect(box?.className).toContain('border');
+    expect(box?.className).toContain('[&>input]:border-0');
+    expect(input.compareDocumentPosition(suffix) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('uses only logical spacing, so a right-to-left page puts the suffix on the left', () => {
+    renderForm(field, 4);
+    const suffix = screen.getByText('units');
+    const classes = [...suffix.classList, ...(suffix.parentElement?.classList ?? [])];
+
+    expect(suffix.closest('[dir="rtl"]')).not.toBeNull();
+    expect(suffix.className).toMatch(/\bpe-/);
+    expect(classes.filter((name) => physical.test(name))).toEqual([]);
+  });
+
+  it('sends the typed number without the suffix', () => {
+    const onChange = vi.fn();
+    renderForm(field, 4, onChange);
+
+    fireEvent.change(screen.getByLabelText('Reorder level'), { target: { value: '7' } });
+
+    expect(onChange).toHaveBeenCalledWith('7');
+    expect(screen.getByLabelText<HTMLInputElement>('Reorder level').value).toBe('4');
+  });
+
+  it('draws the percent sign after Discount and a prefix before the input', () => {
+    renderForm(schema('number-field', { suffix: '%', prefix: '~' }), 15);
+    const input = screen.getByLabelText('Reorder level');
+
+    expect(input.compareDocumentPosition(screen.getByText('%')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(input.compareDocumentPosition(screen.getByText('~')) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
+    expect(screen.getByText('~').className).toMatch(/\bps-/);
+  });
+
+  it('draws no wrapper for a field with no affix', () => {
+    const container = renderForm(schema('number-field'), 4);
+
+    expect(container.querySelector('[data-slot="affixed"]')).toBeNull();
+    expect(screen.getByLabelText('Reorder level').parentElement?.dir).toBe('rtl');
+  });
+});
+
+describe('affix on a text input', () => {
+  it('draws it inside the box for a plain text input and not for a textarea', () => {
+    renderForm(schema('text-field', { suffix: 'kg' }), '4');
+    expect(screen.getByLabelText('Reorder level').parentElement).toBe(screen.getByText('kg').parentElement);
+  });
+
+  it('ignores it on a textarea', () => {
+    const container = renderForm(schema('textarea-field', { suffix: 'kg' }), '4');
+
+    expect(container.querySelector('[data-slot="affixed"]')).toBeNull();
+    expect(screen.queryByText('kg')).toBeNull();
+  });
+});
+
+describe('affix beside a value', () => {
+  const index = (field: FieldSchema, value: unknown, display = String(value)) => render(<IndexField field={field} cell={{ value, display }} />).container.textContent;
+  const detail = (field: FieldSchema, value: unknown, display = String(value)) => render(<DetailField field={{ ...field, value, display }} />).container.textContent;
+
+  it('reads the value, a space, then the suffix, on index and detail', () => {
+    expect(index(schema('number-field', { suffix: 'units' }), 4)).toBe('4 units');
+    expect(detail(schema('number-field', { suffix: '%' }), 15)).toBe('15 %');
+    expect(index(schema('text-field', { suffix: 'kg' }), '4')).toBe('4 kg');
+    expect(detail(schema('text-field', { suffix: 'kg' }), '4')).toBe('4 kg');
+  });
+
+  it('reads the prefix, a space, then the value', () => {
+    expect(index(schema('number-field', { prefix: '~' }), 4)).toBe('~ 4');
+    expect(detail(schema('text-field', { prefix: '$', suffix: 'net' }), '4')).toBe('$ 4 net');
+  });
+
+  it('reads as before with no affix, and adds none to an empty value', () => {
+    expect(index(schema('number-field'), 4)).toBe('4');
+    expect(index(schema('text-field', { suffix: 'kg' }), null, '')).toBe('');
+  });
+});
