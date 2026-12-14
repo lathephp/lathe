@@ -56,3 +56,10 @@ it('lists Store settings in the sidebar for the admin only', function () {
     expect($items('admin@lathephp.com'))->toBe([['label' => 'Store settings', 'href' => '/lathe/pages/store-settings', 'icon' => null]])
         ->and($items('editor@lathephp.com'))->toBe([]);
 });
+
+it('saves a cleared support email', function () {
+    $this->actingAs(storeUser())->putJson('/lathe/api/pages/store-settings/settings', ['store_name' => 'Lathe Store', 'support_email' => ''])
+        ->assertOk();
+
+    expect(DB::table('settings')->where('key', 'support_email')->value('value'))->toBeNull();
+});
