@@ -6,6 +6,7 @@ use Inertia\Testing\AssertableInertia;
 use Lathe\Lathe;
 use Lathe\Preferences\UserPreference;
 use Lathe\Tests\Fixtures\Dashboards\FilteredCards;
+use Lathe\Tests\Fixtures\Dashboards\HiddenCards;
 use Lathe\Tests\Fixtures\Widgets\ChoiceTrend;
 use Lathe\Tests\Fixtures\Widgets\ChoiceTrendTwin;
 use Lathe\Tests\Fixtures\Widgets\PlainProbe;
@@ -93,6 +94,17 @@ it('answers 403 to a user who may not see the dashboard', function () {
     $this->actingAs(User::where('email', '!=', 'admin@lathephp.com')->where('email', '!=', 'editor@lathephp.com')->firstOrFail());
 
     $this->putJson(CHOICE_CARDS.'choice-trend/choice', ['choice' => 'paid'])->assertForbidden();
+});
+
+it('answers 403 for a dashboard or a card the user may not see, and saves nothing', function () {
+    Lathe::registerDashboards(HiddenCards::class);
+
+    $this->putJson('/lathe/api/dashboards/hidden-cards/widgets/choice-trend/choice', ['choice' => 'paid'])->assertForbidden();
+
+    FilteredCards::$widgets = [ChoiceTrend::make()->canSee(fn () => false)];
+    $this->putJson(CHOICE_CARDS.'choice-trend/choice', ['choice' => 'paid'])->assertForbidden();
+
+    expect(UserPreference::where('key', 'like', 'widget-choice:%')->count())->toBe(0);
 });
 
 it('throws for an empty list and for a default outside it', function () {
