@@ -318,6 +318,26 @@ describe('the Product pages', () => {
     expect(screen.getAllByRole('img').map((image) => image.getAttribute('alt'))).toEqual(['a.png', 'b.png', 'c.png']);
   });
 
+  it('shows a photo just picked on the product form as a canvas thumbnail, loading no blob: or data: URL', async () => {
+    server();
+    vi.stubGlobal('createImageBitmap', () => Promise.resolve({ width: 400, height: 300, close: () => undefined }));
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(() => ({ drawImage: () => undefined }) as unknown as CanvasRenderingContext2D);
+    renderPage('Resources/Form', {
+      resource,
+      mode: 'update',
+      id: 7,
+      title: 'Desk',
+      breadcrumbs: [],
+      form: { fields: [{ ...schema(), value: [three[0]] }], layout, updatedAt: '2026-10-14T09:00:00.000Z' },
+      submitLabel: 'Update Product',
+    });
+
+    pickFile(await screen.findByRole('button', { name: 'Photos' }), sized('x.png'));
+
+    expect((await screen.findByRole('img', { name: 'x.png' })).tagName).toBe('CANVAS');
+    expect(screen.getAllByRole('img').map((image) => image.getAttribute('src') ?? image.tagName)).toEqual(['/storage/photos/a.png', 'CANVAS']);
+  });
+
   it('shows the three photos on the form and sends them back unchanged when saved untouched', async () => {
     const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ id: 7, redirect: 'products/7' }), { status: 200 }));
     vi.spyOn(router, 'visit').mockImplementation(() => undefined);
