@@ -4,6 +4,7 @@ import { draftIdOf } from '../fields/rich/drafts';
 import { asFile } from '../fields/upload/file';
 import type { FormUploads } from '../fields/upload/uploads';
 import { persistable, readDraft, useFormDraft } from './useFormDraft';
+import { withRowValues } from './useDependentFields';
 import type { FormFieldData, FormPayload, FormProps } from '../fields/types';
 
 export type SubmitIntent = 'default' | 'another' | 'continue';
@@ -349,6 +350,10 @@ export function useRecordForm(
       if (Object.keys(changed).length > 0) {
         setValues({ ...valuesRef.current, ...changed });
       }
+    },
+    /** Values the server set in one repeater row (a row's dependsOn), merged without counting as typed. */
+    applyRowValues: (attribute: string, index: number, changed: Record<string, unknown>) => {
+      setValues({ ...valuesRef.current, [attribute]: withRowValues(valuesRef.current[attribute], index, changed) });
     },
   };
 }

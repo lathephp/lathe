@@ -27,5 +27,5 @@ it('names only the watched attributes that moved, whatever else changed in the s
     vi.advanceTimersByTime(DEPENDENCY_DEBOUNCE);
   });
 
-  expect(build).toHaveBeenCalledWith(['delivery_by'], ['shipped_on'], expect.anything(), []);
+  expect(build).toHaveBeenCalledWith(['delivery_by'], ['shipped_on'], expect.anything(), [], []);
 });

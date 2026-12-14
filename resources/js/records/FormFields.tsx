@@ -11,7 +11,7 @@ import { FormRecordContext } from '../fields/formRecord';
 import { cn } from '../lib/cn';
 import { AlertIcon } from './ErrorSummary';
 import { RecordLayout } from './RecordLayout';
-import { useDependentFields } from './useDependentFields';
+import { typedPaths, useDependentFields } from './useDependentFields';
 import type { useRecordForm } from './useRecordForm';
 import { FieldError } from '../components/FieldError';
 
@@ -49,18 +49,19 @@ export function FormFields({ uriKey, mode, id, record, idPrefix = 'field', bare 
 
     return __('Shown because :field is :value', { field: parent.label, value: shown });
   }
-  // The attributes the user typed in: a dependsOn patch never overwrites them.
+  // The attributes the user typed in, and repeater cells by path: a dependsOn patch never overwrites them.
   const [dirty, setDirty] = useState<ReadonlySet<string>>(() => new Set());
   const patches = useDependentFields({
-    request: (fields, _moved, values, typed) => ({
+    request: (fields, _moved, values, typed, rows) => ({
       url: `${apiPath}/resources/${uriKey}/field-dependencies`,
       method: 'POST',
-      body: { fields, context: mode === 'update' ? 'update' : 'create', values, dirty: typed, id: mode === 'update' ? id : null },
+      body: { fields, context: mode === 'update' ? 'update' : 'create', values, dirty: typed, id: mode === 'update' ? id : null, ...(rows.length > 0 ? { rows } : {}) },
     }),
     fields: record.payload.fields,
     values: record.values,
     dirty,
     apply: record.applyValues,
+    applyRow: record.applyRowValues,
   });
   const formRecord = useMemo(() => ({ uriKey, mode, id }), [uriKey, mode, id]);
   // The fields holding an error now, which the layout marks on their tabs.
@@ -107,7 +108,8 @@ export function FormFields({ uriKey, mode, id, record, idPrefix = 'field', bare 
                     values={record.values}
                     error={record.errors[field.attribute]}
                     onChange={(value) => {
-                      setDirty((current) => new Set(current).add(field.attribute));
+                      const before = record.values[field.attribute];
+                      setDirty((current) => typedPaths(current, field.attribute, before, value));
                       record.setValue(field.attribute, value);
                     }}
                   />
