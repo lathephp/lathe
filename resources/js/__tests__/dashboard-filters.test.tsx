@@ -67,27 +67,38 @@ function field(attribute: string, label: string, component: string, options: { v
   };
 }
 
+// As Sales sends them: Field::country() is a searchable select, and neither field is nullable.
 const filters = [
-  field(
-    'country',
-    'Country',
-    'select-field',
-    [
-      { value: 'US', label: 'United States' },
-      { value: 'DE', label: 'Germany' },
-    ],
-    'US',
-  ),
-  field(
-    'status',
-    'Status',
-    'multi-select-field',
-    [
-      { value: 'pending', label: 'Pending' },
-      { value: 'paid', label: 'Paid' },
-    ],
-    ['paid'],
-  ),
+  {
+    ...field(
+      'country',
+      'Country',
+      'select-field',
+      [
+        { value: 'US', label: 'United States' },
+        { value: 'DE', label: 'Germany' },
+      ],
+      'US',
+    ),
+    nullable: false,
+    searchable: true,
+    displayUsingLabels: true,
+  },
+  {
+    ...field(
+      'status',
+      'Status',
+      'multi-select-field',
+      [
+        { value: 'pending', label: 'Pending' },
+        { value: 'paid', label: 'Paid' },
+      ],
+      ['paid'],
+    ),
+    nullable: false,
+    searchable: false,
+    withSelectedTags: true,
+  },
 ];
 
 const widgets = [descriptor('revenue', { dashboardFilters: ['country', 'status'] }), descriptor('trend')];
