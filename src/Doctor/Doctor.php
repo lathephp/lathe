@@ -25,6 +25,7 @@ use Lathe\Field\FieldContext;
 use Lathe\Filters\Filter;
 use Lathe\Http\Requests\LatheRequest;
 use Lathe\Pages\PageRegistry;
+use Lathe\Pages\SettingsPage;
 use Lathe\Plugins\Plugin;
 use Lathe\Plugins\PluginDiscovery;
 use Lathe\Plugins\PluginRegistry;
@@ -443,7 +444,8 @@ class Doctor
     /**
      * A FAIL for each field, filter, widget and page whose component key no plugin manifest,
      * extensions manifest or app boot file registers. A key the panel's client code registers,
-     * or a Lathe class declares, is the panel's own and never fails.
+     * or a Lathe class declares, is the panel's own and never fails. A SettingsPage needs no
+     * component, as the panel draws its form.
      *
      * @return list<CheckResult>
      */
@@ -503,7 +505,9 @@ class Doctor
         }
 
         foreach ($this->app->make(PageRegistry::class)->all() as $page) {
-            $check($page::class, 'page', $page->name(), $page::uriKey());
+            if (! $page instanceof SettingsPage) {
+                $check($page::class, 'page', $page->name(), $page::uriKey());
+            }
         }
 
         return $results === [] ? [CheckResult::ok('Every field, filter, widget and page component key is registered')] : $results;

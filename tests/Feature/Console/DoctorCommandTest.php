@@ -20,6 +20,7 @@ use Lathe\Pages\Page;
 use Lathe\Resources\Resource;
 use Lathe\Resources\ResourceDefinition;
 use Lathe\Search\SearchableText;
+use Lathe\Tests\Fixtures\Pages\Preferences;
 use Lathe\Tests\Fixtures\Plugins\Beacon;
 use Lathe\Tests\Fixtures\Plugins\BillingPlugin;
 use Lathe\Widgets\CustomWidget;
@@ -424,6 +425,14 @@ it('passes component keys that a plugin manifest, the extensions manifest or the
     ]);
 
     File::deleteDirectory($scratch);
+});
+
+it('never fails a settings page, whose form the panel draws itself', function () {
+    Lathe::registerPages(Preferences::class);
+
+    [, $lines] = doctor();
+
+    expect(array_values(array_filter($lines, fn (string $line) => str_contains($line, Preferences::class))))->toBe([]);
 });
 
 it('passes a component key that the extensions manifest next to a registered script registers', function () {
