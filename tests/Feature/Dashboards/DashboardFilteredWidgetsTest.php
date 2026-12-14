@@ -54,6 +54,12 @@ it('answers 422 for a forged filter and never calculates the card', function () 
     expect(FilterProbe::$calls)->toBe(0)->and(PlainProbe::$calls)->toBe(0);
 });
 
+it('answers 422 for a status that names an option twice and never calculates the card', function () {
+    $this->getJson(CARDS_URL.'filter-probe?dashboard[status][]=paid&dashboard[status][]=paid')->assertStatus(422);
+
+    expect(FilterProbe::$calls)->toBe(0);
+});
+
 it('reuses one cache entry for the same filters and splits it for different ones', function () {
     $us = CARDS_URL.'filter-probe?dashboard[country]=US';
 

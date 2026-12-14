@@ -111,6 +111,17 @@ it('answers 422 for a dotted unknown key and for a status map', function () {
     expect(UserPreference::count())->toBe(0);
 });
 
+it('answers 422 for a status that names an option twice, and keeps the saved filters', function () {
+    filtersAs('admin@lathephp.com');
+    $this->putJson(FILTERS_URL, ['filters' => ['status' => ['shipped']]])->assertOk();
+
+    $this->get(FILTERS_PAGE.'?dashboard[status][]=paid&dashboard[status][]=paid')->assertStatus(422);
+    $this->putJson(FILTERS_URL, ['filters' => ['status' => ['paid', 'paid']]])->assertStatus(422)->assertJsonValidationErrors('status');
+    $this->putJson(FILTERS_URL, ['filters' => ['status' => array_fill(0, 40000, 'paid')]])->assertStatus(422)->assertJsonValidationErrors('status');
+
+    expect(UserPreference::sole()->value)->toBe(['status' => ['shipped']]);
+});
+
 it('ignores a saved value the dashboard no longer accepts', function () {
     $user = filtersAs('admin@lathephp.com');
     UserPreference::create(['user_id' => (string) $user->getKey(), 'key' => 'dashboard-filters:filtered', 'value' => ['country' => 'XX']]);

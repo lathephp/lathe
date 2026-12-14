@@ -144,8 +144,10 @@ class DashboardFilters
             $rules = [...$rules, ...$field->getRules(FieldContext::Create, $this->request)];
 
             if ($field instanceof MultiSelectField) {
-                // A list, so the page never hands the bar a map such as {x: 'paid'}.
+                // A list, so the page never hands the bar a map such as {x: 'paid'}, and each option
+                // once, so a forged list of 40,000 copies never reaches the URL the page builds.
                 $rules[$key][] = 'list';
+                $rules[$key][] = $this->distinctValues(...);
             } elseif (is_array($value)) {
                 $rules[$key][] = $this->singleValue(...);
             }
@@ -205,6 +207,18 @@ class DashboardFilters
     protected function singleValue(string $attribute, mixed $value, Closure $fail): void
     {
         $fail('validation.in')->translate();
+    }
+
+    /**
+     * The rule of a field that takes a list: it refuses a value named twice.
+     *
+     * @param  Closure(string): PotentiallyTranslatedString  $fail
+     */
+    protected function distinctValues(string $attribute, mixed $value, Closure $fail): void
+    {
+        if (is_array($value) && count(array_unique($value, SORT_REGULAR)) !== count($value)) {
+            $fail('validation.distinct')->translate();
+        }
     }
 
     /**
