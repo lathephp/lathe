@@ -81,6 +81,15 @@ describe('a value card with a sparkline at quarter width', () => {
     expect(line.getAttribute('class')).toContain('h-8');
   });
 
+  it('draws the line in a row of its own, so its full width never squeezes the figure', async () => {
+    const card = await revenue(thirty);
+    const figureRow = within(card).getByText('$1,831,273.43').parentElement as HTMLElement;
+    const line = within(card).getByRole('img', { name: 'Trend over the range' });
+
+    expect(figureRow.contains(line)).toBe(false);
+    expect(line.parentElement).toBe(figureRow.parentElement);
+  });
+
   it('draws no line when the card sends none', async () => {
     const card = await revenue();
 
