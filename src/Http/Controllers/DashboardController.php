@@ -5,9 +5,11 @@ namespace Lathe\Http\Controllers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use Lathe\Dashboards\Dashboard;
+use Lathe\Dashboards\DashboardFilters;
 use Lathe\Dashboards\DashboardRegistry;
 use Lathe\Enums\CardWidth;
 use Lathe\Http\Requests\LatheRequest;
@@ -52,10 +54,33 @@ class DashboardController
 
         // The cards read their values from the widget endpoints, so a return visit can serve them from the browser's cache.
         return Inertia::render('Dashboard', [
-            'dashboard' => [...$found->payload(), 'range' => $found->selectedRange($request), 'customized' => $widths !== null],
+            'dashboard' => [...$found->payload(), 'range' => $found->selectedRange($request), 'customized' => $widths !== null, ...$this->filters($request, $found)],
             'widgets' => array_map(fn (Widget $widget) => $this->descriptor($widget, $widths), $widgets),
             'hiddenWidgets' => array_map(fn (Widget $widget) => $this->descriptor($widget, $widths), $hidden),
         ]);
+    }
+
+    /**
+     * The filter fields with their values, or nothing for a dashboard with no filters. A forged
+     * value answers 422: an Inertia visit would turn a validation error into a redirect.
+     *
+     * @return array{filters?: list<array<string, mixed>>, filterValues?: array<string, mixed>}
+     */
+    protected function filters(LatheRequest $request, Dashboard $dashboard): array
+    {
+        $filters = new DashboardFilters($dashboard, $request);
+
+        if ($filters->fields() === []) {
+            return [];
+        }
+
+        try {
+            $values = $filters->resolved();
+        } catch (ValidationException) {
+            abort(422);
+        }
+
+        return ['filters' => $filters->schemas($values), 'filterValues' => $values];
     }
 
     /**

@@ -25,6 +25,10 @@ export interface DashboardPayload {
   ranges: RangeOption[];
   /** The picked range, from ?range=; null without options. */
   range: number | string | null;
+  /** The filter fields' schemas, each with its current value; missing when the dashboard declares none. */
+  filters?: Array<Record<string, unknown> & { attribute: string; value: unknown }>;
+  /** The filter values that hold something, by attribute; missing when the dashboard declares no filters. */
+  filterValues?: Record<string, unknown>;
 }
 
 interface RangeOption {

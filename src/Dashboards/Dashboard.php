@@ -11,6 +11,7 @@ use Lathe\Attributes\Dashboard\Icon as IconAttribute;
 use Lathe\Attributes\Dashboard\ShowRefreshButton;
 use Lathe\Auth\FortifyConfig;
 use Lathe\Enums\Icon;
+use Lathe\Field\Field;
 use Lathe\Http\Requests\LatheRequest;
 use Lathe\Lathe;
 use Lathe\Menu\MenuItem;
@@ -40,6 +41,17 @@ abstract class Dashboard
      * @return list<mixed>
      */
     abstract public function widgets(LatheRequest $request): array;
+
+    /**
+     * The fields of the header's filter bar: their values narrow the cards of this dashboard. A
+     * page visit names them as dashboard[attribute].
+     *
+     * @return list<Field>
+     */
+    public function filters(LatheRequest $request): array
+    {
+        return [];
+    }
 
     public static function make(): static
     {

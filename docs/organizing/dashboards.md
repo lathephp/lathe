@@ -159,6 +159,39 @@ public function ranges(): array
 
 A card shows the picked range when its own `ranges()` has that key. A card without it shows its default range and says which one, such as "Last 30 days" beside a value card's number. A card with no `ranges()` at all, such as a bar or partition card, gets the picked range as `$request->query('range')` and decides what it means. Return an empty array to hide the picker.
 
+## Filters
+
+A dashboard may declare filter fields. Return them from `filters()`, here a country and a status:
+
+```php
+use Lathe\Field\Field;
+
+public function filters(LatheRequest $request): array
+{
+    return [
+        Field::country(),
+        Field::multiSelect('Status')->options([
+            'pending' => 'Pending',
+            'paid' => 'Paid',
+            'shipped' => 'Shipped',
+            'cancelled' => 'Cancelled',
+        ]),
+    ];
+}
+```
+
+The page names the values in the URL as `dashboard[attribute]`, such as `?dashboard[country]=US&dashboard[status][]=paid`. Each value is checked by its field's own rules, so a country that does not exist, a status outside the options, a list for a field that takes one value, or a key no field owns answers 422. An empty value is the same as none.
+
+The dashboard page sends the fields as `dashboard.filters`, each with its current `value`, and the values that hold something as `dashboard.filterValues`. A dashboard with no `filters()` sends neither.
+
+When the URL names no filters, the page uses the ones the user saved, else each field's `default()`. A user saves their own through `PUT` on `api/dashboards/{dashboard}/filters`, and clears them with an empty `filters` or with `DELETE` on the same route:
+
+```json
+{"filters": {"country": "US", "status": ["paid", "shipped"]}}
+```
+
+The `PUT` answers 422 under the field's key for a value that field refuses. A saved value the fields no longer accept is left out of the page. The saved values are stored per user in the `lathe_user_preferences` table, and only the page visit reads them: the widget endpoints do not.
+
 ## Each user's layout
 
 Every dashboard is customizable. A user can save their own order, size and hidden cards, and reset to the layout in your code. The layout is stored per user in the `lathe_user_preferences` table, through `PUT` and `DELETE` on `api/dashboards/{dashboard}/layout`. The `PUT` body lists the cards in order:

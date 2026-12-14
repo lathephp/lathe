@@ -18,6 +18,7 @@ use Lathe\Http\Controllers\Auth\TwoFactorAuthenticationController;
 use Lathe\Http\Controllers\Auth\TwoFactorChallengeController;
 use Lathe\Http\Controllers\BulkRunController;
 use Lathe\Http\Controllers\DashboardController;
+use Lathe\Http\Controllers\DashboardFiltersController;
 use Lathe\Http\Controllers\DashboardLayoutController;
 use Lathe\Http\Controllers\ExportController;
 use Lathe\Http\Controllers\GlobalSearchController;
@@ -339,6 +340,8 @@ class PanelRoutes
         $router->get('dashboards/{dashboard}', [DashboardController::class, 'show'])->name('dashboards.show');
         $router->put('dashboards/{dashboard}/layout', [DashboardLayoutController::class, 'update'])->name('dashboards.layout.update');
         $router->delete('dashboards/{dashboard}/layout', [DashboardLayoutController::class, 'destroy'])->name('dashboards.layout.destroy');
+        $router->put('dashboards/{dashboard}/filters', [DashboardFiltersController::class, 'update'])->name('dashboards.filters.update');
+        $router->delete('dashboards/{dashboard}/filters', [DashboardFiltersController::class, 'destroy'])->name('dashboards.filters.destroy');
         $router->get('dashboards/{dashboard}/widgets', [WidgetController::class, 'dashboardIndex'])->name('dashboards.widgets.index');
         $router->get('dashboards/{dashboard}/widgets/{widget}', [WidgetController::class, 'dashboardShow'])->name('dashboards.widgets.show');
         $router->get('dashboards/{dashboard}/widgets/{widget}/csv', [WidgetController::class, 'dashboardCsv'])->name('dashboards.widgets.csv');
