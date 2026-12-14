@@ -101,7 +101,10 @@ describe('editIn modal on the list', () => {
       expect(email.getAttribute('aria-invalid')).toBe('true');
     });
     expect(within(dialog).getAllByText('The email has already been taken.').length).toBeGreaterThan(0);
-    expect(document.activeElement).toBe(email);
+    // The form moves focus in an effect after the error renders, so the attribute can show first.
+    await waitFor(() => {
+      expect(document.activeElement).toBe(email);
+    });
     expect(screen.getByRole('dialog')).toBe(dialog);
     expect(reload).not.toHaveBeenCalled();
     // The overlay's summary says it: a toast would only cover the overlay's footer.
