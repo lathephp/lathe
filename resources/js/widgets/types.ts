@@ -18,6 +18,9 @@ export interface WidgetDescriptor {
   csv?: boolean;
   /** On a dashboard: the filter keys the card reads, sent only when there are some. */
   dashboardFilters?: string[];
+  /** The card's own choice: its options and the current one, sent only when the card has some. */
+  choices?: { value: string; label: string }[];
+  choice?: string;
   [option: string]: unknown;
 }
 

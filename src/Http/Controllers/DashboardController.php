@@ -55,8 +55,8 @@ class DashboardController
         // The cards read their values from the widget endpoints, so a return visit can serve them from the browser's cache.
         return Inertia::render('Dashboard', [
             'dashboard' => [...$found->payload(), 'range' => $found->selectedRange($request), 'customized' => $widths !== null, ...$this->filters($request, $found)],
-            'widgets' => array_map(fn (Widget $widget) => $this->descriptor($widget, $widths), $widgets),
-            'hiddenWidgets' => array_map(fn (Widget $widget) => $this->descriptor($widget, $widths), $hidden),
+            'widgets' => array_map(fn (Widget $widget) => $this->descriptor($request, $found, $widget, $widths), $widgets),
+            'hiddenWidgets' => array_map(fn (Widget $widget) => $this->descriptor($request, $found, $widget, $widths), $hidden),
         ]);
     }
 
@@ -127,13 +127,19 @@ class DashboardController
      * @param  array<string, string>|null  $widths
      * @return array<string, mixed>
      */
-    protected function descriptor(Widget $widget, ?array $widths): array
+    protected function descriptor(LatheRequest $request, Dashboard $dashboard, Widget $widget, ?array $widths): array
     {
         $width = $widths[$widget::uriKey()] ?? null;
+        $descriptor = $widget->descriptor();
+
+        // The user's saved pick over the default, one lookup for a card that has choices.
+        if ($widget->hasChoices()) {
+            $descriptor['choice'] = $widget->savedChoice($request, 'dashboard:'.$dashboard::uriKey());
+        }
 
         return $width === null
-            ? $widget->descriptor()
-            : [...$widget->descriptor(), 'width' => $width, 'columns' => CardWidth::from($width)->columns()];
+            ? $descriptor
+            : [...$descriptor, 'width' => $width, 'columns' => CardWidth::from($width)->columns()];
     }
 
     public function index(Request $request): JsonResponse

@@ -30,6 +30,7 @@ use Lathe\Resources\Resource;
 use Lathe\Resources\ResourceRegistry;
 use Lathe\Support\ConfigStore;
 use Lathe\Support\Timezone;
+use Lathe\Widgets\Concerns\HasChoices;
 use Lathe\Widgets\Concerns\RoundingPrecision;
 use LogicException;
 use ReflectionClass;
@@ -42,6 +43,7 @@ use ReflectionMethod;
  */
 abstract class Widget
 {
+    use HasChoices;
     use RoundingPrecision;
 
     protected ?string $component = null;
@@ -728,6 +730,8 @@ abstract class Widget
             $request->query('q'),
             // Only a card that reads dashboard filters holds them, so every other card keeps its key.
             ...($this->dashboardFilterKeys === [] ? [] : [$this->dashboardFilterValues]),
+            // The resolved pick, not the query, so a saved choice never serves another's entry and a request with no param keys as its default.
+            ...($this->hasChoices() ? [$this->choice($request)] : []),
             $this->cacheAcrossUsers ? null : $guard.':'.(is_scalar($id) ? $id : ''),
         ]));
     }
@@ -764,6 +768,7 @@ abstract class Widget
             'ranges' => $this->rangeOptions(),
             'csv' => WidgetCsv::supports($this),
             ...($this->dashboardFilterKeys === [] ? [] : ['dashboardFilters' => $this->dashboardFilterKeys]),
+            ...$this->choiceDescriptor(),
             ...($this->tooltip === null ? [] : ['tooltip' => $this->tooltip->jsonSerialize()]),
             ...$this->meta,
         ];

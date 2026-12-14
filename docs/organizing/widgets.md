@@ -230,6 +230,30 @@ public function ranges(): array
 
 On a value card, a number key means the last N calendar days in the user's time zone, today included, the same days a trend card draws for that range, compared with the N calendar days before them. The constants `TODAY`, `YESTERDAY`, `THIS_WEEK`, `MTD`, `QTD`, `YTD` and `ALL` compare against the matching earlier period. `defaultRange()` picks the choice that shows first. Return an empty array to hide the selector. The selected key reaches your code as `$request->query('range')`.
 
+### Choices
+
+A card on a dashboard can offer its own choice, such as which orders a trend counts. Call `choices()` in the constructor with the options as value => label, and the default as the second argument; without one, the first option is the default. Read the pick with `choice()`:
+
+```php
+public function __construct()
+{
+    parent::__construct();
+
+    $this->choices(['all' => 'All', 'paid' => 'Paid', 'shipped' => 'Shipped'], 'all');
+}
+
+public function calculate(LatheRequest $request): mixed
+{
+    $status = $this->choice($request);
+
+    return $this->countByDays($request, Order::query()->when($status !== 'all', fn ($orders) => $orders->where('status', $status)), null, 'placed_at');
+}
+```
+
+The card shows its options in a small menu in its header, beside the range. A pick redraws that card only and is saved for the user, per card, so it stays across a reload. `choice()` returns the `?choice=` of the request, else the user's saved pick, else the default, and null for a card with no choices. A `?choice=` outside the options answers 422, and so does a `PUT` of one. `choices()` throws `InvalidArgumentException` for an empty list or a default that is not an option.
+
+The menu sends the pick as `choice` with every value request and with the CSV link, and the card's cache keeps one entry per pick. `PUT api/dashboards/{dashboard}/widgets/{widget}/choice` with `{"choice": "shipped"}` saves it; a card with no choices answers 404. The Customize layout hides the menu.
+
 ### The card menu
 
 On a dashboard, each card that loads its value from the server has a ⋯ menu; a `CustomWidget` draws its own content and has none. Refresh is always in the menu and reloads the card. Open records and Download CSV show only when they apply, as the next two sections say.

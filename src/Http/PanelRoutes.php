@@ -66,6 +66,7 @@ use Lathe\Http\Controllers\Resources\SavedTabController;
 use Lathe\Http\Controllers\RunPageController;
 use Lathe\Http\Controllers\Uploads\StartUploadController;
 use Lathe\Http\Controllers\Uploads\UploadController;
+use Lathe\Http\Controllers\WidgetChoiceController;
 use Lathe\Http\Controllers\WidgetController;
 use Lathe\Http\Middleware\Authenticate;
 use Lathe\Http\Middleware\AuthorizePlugin;
@@ -344,6 +345,7 @@ class PanelRoutes
         $router->delete('dashboards/{dashboard}/filters', [DashboardFiltersController::class, 'destroy'])->name('dashboards.filters.destroy');
         $router->get('dashboards/{dashboard}/widgets', [WidgetController::class, 'dashboardIndex'])->name('dashboards.widgets.index');
         $router->get('dashboards/{dashboard}/widgets/{widget}', [WidgetController::class, 'dashboardShow'])->name('dashboards.widgets.show');
+        $router->put('dashboards/{dashboard}/widgets/{widget}/choice', [WidgetChoiceController::class, 'update'])->name('dashboards.widgets.choice.update');
         $router->get('dashboards/{dashboard}/widgets/{widget}/csv', [WidgetController::class, 'dashboardCsv'])->name('dashboards.widgets.csv');
         $router->get('resources/{resource}/widgets', [WidgetController::class, 'resourceIndex'])->name('resources.widgets.index');
         $router->get('resources/{resource}/widgets/{widget}', [WidgetController::class, 'resourceShow'])->name('resources.widgets.show');

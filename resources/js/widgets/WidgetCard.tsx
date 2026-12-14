@@ -1,4 +1,4 @@
-import { on, useTranslation } from '@lathephp/core';
+import { on, request, useTranslation } from '@lathephp/core';
 import { lazy, type ReactNode, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
@@ -11,6 +11,7 @@ import { WidgetMeta } from './meta';
 import { widgetRenderers } from './registry';
 import type { DashboardFilterValues, WidgetDescriptor } from './types';
 import { dashboardPairs, useWidgetValue } from './useWidgetValue';
+import { WidgetChoice } from './WidgetChoice';
 import { WidgetMenu } from './WidgetMenu';
 
 const WidgetIcon = lazy(() => import('./WidgetIcon'));
@@ -47,7 +48,9 @@ export function WidgetCard({ widget, url, params, register, range: hostRange, da
   const [filters, setFilters] = useState<[string, string][]>([]);
   // The dashboard's values this card reads; a card that reads none sends none, so its query key never moves.
   const pairs = dashboardPairs(dashboardFilters, widget.dashboardFilters ?? []);
-  const sent = (own = filters): [string, string][] => [...pairs, ...own];
+  // The card's own pick, from the page's saved one; a card with no choices sends none.
+  const [choice, setChoice] = useState(widget.choice ?? null);
+  const sent = (own = filters, pick = choice): [string, string][] => [...pairs, ...(pick === null ? [] : [['choice', pick] as [string, string]]), ...own];
   const editing = edit !== undefined;
   const { value, failed, fetchNow } = useWidgetValue(url, range, sent(), params, { enabled: fetches, poll: editing ? 0 : widget.refreshEvery });
   // True while a load the user asked for is out: a range change, Try again or Refresh.
@@ -66,7 +69,7 @@ export function WidgetCard({ widget, url, params, register, range: hostRange, da
 
   // Puts up the skeleton for at least the floor, then asks past the cache: a range change, Try again or Refresh.
   // Under a host range the card dims its last value instead, so it holds no skeleton.
-  const load = (nextRange = range) => {
+  const load = (nextRange = range, nextChoice = choice) => {
     const id = ++latest.current;
     setPending(true);
 
@@ -78,7 +81,7 @@ export function WidgetCard({ widget, url, params, register, range: hostRange, da
       }, skeletonFloor);
     }
 
-    void fetchNow(nextRange, sent()).then(() => {
+    void fetchNow(nextRange, sent(filters, nextChoice)).then(() => {
       if (id === latest.current) {
         setPending(false);
       }
@@ -148,7 +151,7 @@ export function WidgetCard({ widget, url, params, register, range: hostRange, da
     [fetches, register],
   );
 
-  const csvQuery = new URLSearchParams([...(range === null ? [] : [['range', range]]), ...pairs]).toString();
+  const csvQuery = new URLSearchParams([...(range === null ? [] : [['range', range]]), ...sent([])]).toString();
   const csvUrl = `${url}/csv${csvQuery === '' ? '' : `?${csvQuery}`}`;
   const error = Renderer === undefined || (!pending && failed);
   const refreshing = !error && hostRange !== undefined && pending && value !== undefined;
@@ -220,6 +223,22 @@ export function WidgetCard({ widget, url, params, register, range: hostRange, da
               onChange={(next) => {
                 setRange(next);
                 load(next);
+              }}
+            />
+          )}
+          {widget.choices !== undefined && choice !== null && (
+            <WidgetChoice
+              name={widget.name}
+              choices={widget.choices}
+              value={choice}
+              onChange={(next) => {
+                setChoice(next);
+                load(range, next);
+
+                // Only a dashboard saves a pick, per user per card; a failed save leaves the pick on screen.
+                if (menu) {
+                  void request(`${url}/choice`, { method: 'PUT', body: { choice: next }, toastOnError: false }).catch(() => undefined);
+                }
               }}
             />
           )}

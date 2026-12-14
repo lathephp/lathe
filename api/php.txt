@@ -2625,7 +2625,7 @@ Lathe\Http\Controllers\DashboardController::Lathe\Dashboards\DashboardRegistry $
 Lathe\Http\Controllers\DashboardController::__construct(Lathe\Dashboards\DashboardRegistry $dashboards)
 Lathe\Http\Controllers\DashboardController::__invoke(Lathe\Http\Requests\LatheRequest $request): Inertia\Response|Illuminate\Http\RedirectResponse
 Lathe\Http\Controllers\DashboardController::arrange(Lathe\Http\Requests\LatheRequest $request, Lathe\Dashboards\Dashboard $dashboard, array $visible): array  [protected]
-Lathe\Http\Controllers\DashboardController::descriptor(Lathe\Widgets\Widget $widget, ?array $widths): array  [protected]
+Lathe\Http\Controllers\DashboardController::descriptor(Lathe\Http\Requests\LatheRequest $request, Lathe\Dashboards\Dashboard $dashboard, Lathe\Widgets\Widget $widget, ?array $widths): array  [protected]
 Lathe\Http\Controllers\DashboardController::filters(Lathe\Http\Requests\LatheRequest $request, Lathe\Dashboards\Dashboard $dashboard): array  [protected]
 Lathe\Http\Controllers\DashboardController::find(Illuminate\Http\Request $request, string $uriKey): Lathe\Dashboards\Dashboard  [protected]
 Lathe\Http\Controllers\DashboardController::index(Illuminate\Http\Request $request): Illuminate\Http\JsonResponse
@@ -2813,6 +2813,9 @@ Lathe\Http\Controllers\Uploads\UploadController::chunk(Lathe\Http\Requests\Lathe
 Lathe\Http\Controllers\Uploads\UploadController::complete(Lathe\Http\Requests\LatheRequest $request, string $upload): Illuminate\Http\JsonResponse
 Lathe\Http\Controllers\Uploads\UploadController::destroy(Lathe\Http\Requests\LatheRequest $request, string $upload): Illuminate\Http\Response
 Lathe\Http\Controllers\Uploads\UploadController::show(Lathe\Http\Requests\LatheRequest $request, string $upload): Illuminate\Http\JsonResponse
+Lathe\Http\Controllers\WidgetChoiceController::Lathe\Dashboards\DashboardRegistry $dashboards  [protected]
+Lathe\Http\Controllers\WidgetChoiceController::__construct(Lathe\Dashboards\DashboardRegistry $dashboards)
+Lathe\Http\Controllers\WidgetChoiceController::update(Lathe\Http\Requests\LatheRequest $request, string $dashboard, string $widget): Illuminate\Http\JsonResponse
 Lathe\Http\Controllers\WidgetController::Lathe\Auth\ResourceAuthorization $authorization  [protected]
 Lathe\Http\Controllers\WidgetController::Lathe\Dashboards\DashboardRegistry $dashboards  [protected]
 Lathe\Http\Controllers\WidgetController::__construct(Lathe\Dashboards\DashboardRegistry $dashboards, Lathe\Auth\ResourceAuthorization $authorization)
@@ -4433,6 +4436,12 @@ Lathe\Widgets\Concerns\FormatsNumbers::numberOptions(): array  [protected]
 Lathe\Widgets\Concerns\FormatsNumbers::prefix(string $prefix): static
 Lathe\Widgets\Concerns\FormatsNumbers::suffix(string $suffix): static
 Lathe\Widgets\Concerns\FormatsNumbers::withoutSuffixInflection(): static
+Lathe\Widgets\Concerns\HasChoices::?string $choiceDefault  [protected]
+Lathe\Widgets\Concerns\HasChoices::array $choiceOptions  [protected]
+Lathe\Widgets\Concerns\HasChoices::choice(Lathe\Http\Requests\LatheRequest $request): ?string
+Lathe\Widgets\Concerns\HasChoices::choiceDescriptor(): array  [protected]
+Lathe\Widgets\Concerns\HasChoices::choicePreferenceKey(string $owner): string  [protected static]
+Lathe\Widgets\Concerns\HasChoices::choices(array $options, ?string $default = NULL): static
 Lathe\Widgets\Concerns\RoundingPrecision::bool $roundingSet  [protected]
 Lathe\Widgets\Concerns\RoundingPrecision::int $roundingMode  [protected]
 Lathe\Widgets\Concerns\RoundingPrecision::int $roundingPrecision  [protected]
@@ -4840,6 +4849,7 @@ Lathe\Widgets\Widget::?Closure $seeCallback  [protected]
 Lathe\Widgets\Widget::?Lathe\Resources\Resource $filterHost  [protected]
 Lathe\Widgets\Widget::?Lathe\Widgets\Tooltip $tooltip  [protected]
 Lathe\Widgets\Widget::?array $filters  [protected]
+Lathe\Widgets\Widget::?string $choiceDefault  [protected]
 Lathe\Widgets\Widget::?string $component  [protected]
 Lathe\Widgets\Widget::?string $helpText  [protected]
 Lathe\Widgets\Widget::?string $link  [protected]
@@ -4852,6 +4862,7 @@ Lathe\Widgets\Widget::applyFilters(Lathe\Http\Requests\LatheRequest $request, Il
 Lathe\Widgets\Widget::applyResourceScope(Illuminate\Database\Eloquent\Builder $query): Illuminate\Database\Eloquent\Builder
 Lathe\Widgets\Widget::array $aggregates  [protected]
 Lathe\Widgets\Widget::array $cacheTags  [protected]
+Lathe\Widgets\Widget::array $choiceOptions  [protected]
 Lathe\Widgets\Widget::array $dashboardFilterKeys  [protected]
 Lathe\Widgets\Widget::array $dashboardFilterValues  [protected]
 Lathe\Widgets\Widget::array $meta  [protected]
@@ -5202,6 +5213,7 @@ class Lathe\Http\Controllers\Resources\SavedTabController
 class Lathe\Http\Controllers\RunPageController
 class Lathe\Http\Controllers\Uploads\StartUploadController
 class Lathe\Http\Controllers\Uploads\UploadController
+class Lathe\Http\Controllers\WidgetChoiceController
 class Lathe\Http\Controllers\WidgetController
 class Lathe\Http\ErrorPages
 class Lathe\Http\Middleware\Authenticate
@@ -5384,4 +5396,5 @@ trait Lathe\Testing\ActionAssertions
 trait Lathe\Testing\InteractsWithLathe
 trait Lathe\Testing\ResourceAssertions
 trait Lathe\Widgets\Concerns\FormatsNumbers
+trait Lathe\Widgets\Concerns\HasChoices
 trait Lathe\Widgets\Concerns\RoundingPrecision

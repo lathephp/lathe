@@ -2,16 +2,25 @@
 
 namespace Workbench\App\Lathe\Widgets;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Lathe\Http\Requests\LatheRequest;
 use Lathe\Widgets\TrendWidget;
 use Workbench\App\Models\Order;
 
 /**
- * The orders placed on each day of the range.
+ * The orders placed on each day of the range, of the status the card's menu picks.
  */
 class OrdersPerDay extends TrendWidget
 {
     protected string|int|null $defaultRange = 30;
+
+    public function __construct()
+    {
+        parent::__construct();
+
+        $this->choices(['all' => 'All', 'paid' => 'Paid', 'shipped' => 'Shipped'], 'all');
+    }
 
     public function ranges(): array
     {
@@ -25,6 +34,11 @@ class OrdersPerDay extends TrendWidget
 
     public function calculate(LatheRequest $request): mixed
     {
-        return $this->countByDays($request, Order::class, null, 'placed_at')->showSumValue();
+        $status = $this->choice($request);
+
+        /** @var Builder<Model> $orders */
+        $orders = Order::query();
+
+        return $this->countByDays($request, $orders->when($status !== 'all', fn (Builder $query) => $query->where('status', $status)), null, 'placed_at')->showSumValue();
     }
 }
