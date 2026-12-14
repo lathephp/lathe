@@ -49,7 +49,7 @@ it('registers, finds and lists the pages a user may see', function () {
 
     expect($registry->find('ui-gallery'))->toBeInstanceOf(UiGallery::class)
         ->and($registry->find('nope'))->toBeNull()
-        ->and(array_map(fn ($p) => $p::uriKey(), $registry->authorized(request())))->toBe(['ui-gallery', 'system-status']);
+        ->and(array_map(fn ($p) => $p::uriKey(), $registry->authorized(request())))->toBe(['ui-gallery', 'system-status', 'store-settings']);
 });
 
 it('gates System Status on the view system status permission', function () {

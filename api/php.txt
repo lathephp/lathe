@@ -2817,6 +2817,8 @@ Lathe\Http\Controllers\Resources\SavedTabController::store(Lathe\Http\Requests\L
 Lathe\Http\Controllers\Resources\SavedTabController::update(Lathe\Http\Requests\LatheRequest $request, Lathe\Auth\ResourceAuthorization $authorization, Lathe\Support\ConfigStore $config): Illuminate\Http\JsonResponse
 Lathe\Http\Controllers\Resources\SavedTabController::userId(Lathe\Http\Requests\LatheRequest $request): string  [protected]
 Lathe\Http\Controllers\RunPageController::__invoke(Lathe\Http\Requests\LatheRequest $request, string $type, string $id): Symfony\Component\HttpFoundation\Response
+Lathe\Http\Controllers\SettingsPageController::show(Illuminate\Http\Request $request, Lathe\Pages\PageRegistry $pages, string $page): Illuminate\Http\JsonResponse
+Lathe\Http\Controllers\SettingsPageController::update(Illuminate\Http\Request $request, Lathe\Pages\PageRegistry $pages, string $page): Illuminate\Http\JsonResponse
 Lathe\Http\Controllers\Uploads\StartUploadController::Lathe\Support\ConfigStore $config  [protected]
 Lathe\Http\Controllers\Uploads\StartUploadController::Lathe\Uploads\UploadHandler $uploads  [protected]
 Lathe\Http\Controllers\Uploads\StartUploadController::__construct(Lathe\Uploads\UploadHandler $uploads, Lathe\Support\ConfigStore $config)
@@ -3383,6 +3385,9 @@ Lathe\Pages\PageRegistry::array $pages  [protected]
 Lathe\Pages\PageRegistry::authorized(Illuminate\Http\Request $request): array
 Lathe\Pages\PageRegistry::find(string $uriKey): ?Lathe\Pages\Page
 Lathe\Pages\PageRegistry::register(Lathe\Pages\Page|string ...$pages): void
+Lathe\Pages\SettingsPage::fields(Lathe\Http\Requests\LatheRequest $request): array
+Lathe\Pages\SettingsPage::load(): array
+Lathe\Pages\SettingsPage::save(array $values): void
 Lathe\Plugins\Plugin::?Closure $seeCallback  [protected]
 Lathe\Plugins\Plugin::assets(): array
 Lathe\Plugins\Plugin::authorize(Illuminate\Http\Request $request): bool
@@ -5237,6 +5242,7 @@ class Lathe\Http\Controllers\Resources\RelationAttachController
 class Lathe\Http\Controllers\Resources\RelationIndexController
 class Lathe\Http\Controllers\Resources\SavedTabController
 class Lathe\Http\Controllers\RunPageController
+class Lathe\Http\Controllers\SettingsPageController
 class Lathe\Http\Controllers\Uploads\StartUploadController
 class Lathe\Http\Controllers\Uploads\UploadController
 class Lathe\Http\Controllers\WidgetChoiceController
@@ -5279,6 +5285,7 @@ class Lathe\Notifications\NotificationChannelRegistry
 class Lathe\Notifications\NotificationResource
 class Lathe\Pages\Page
 class Lathe\Pages\PageRegistry
+class Lathe\Pages\SettingsPage
 class Lathe\Plugins\Plugin
 class Lathe\Plugins\PluginDiscovery
 class Lathe\Plugins\PluginRegistry

@@ -12,6 +12,7 @@ use Lathe\Menu\MenuItem;
 use Lathe\Menu\MenuSection;
 use Lathe\Permission\PermissionPlugin;
 use Workbench\App\Lathe\Dashboards\Sales;
+use Workbench\App\Lathe\Pages\StoreSettings;
 use Workbench\App\Lathe\Pages\SystemStatus;
 use Workbench\App\Lathe\Pages\UiGallery;
 use Workbench\App\Lathe\Plugins\HelloPlugin;
@@ -35,13 +36,15 @@ class LatheServiceProvider extends LatheApplicationServiceProvider
         parent::boot();
 
         Lathe::withPasswordResetRoutes();
-        Lathe::registerPages(UiGallery::class, SystemStatus::class);
+        Lathe::registerPages(UiGallery::class, SystemStatus::class, StoreSettings::class);
         Lathe::registerSearchProviders(new DemoKitPages);
         Lathe::registerPlugins(HelloPlugin::make()->canSeeSettingsWhen('manage plugin settings'), InsightsPlugin::make(), PermissionPlugin::make()->withDefaultPolicies());
 
         Menu::mainMenu(fn (Request $request, Menu $menu) => $menu->add(MenuSection::section('Demo Kit', [
             MenuItem::link('UI Gallery', 'pages/ui-gallery'),
             MenuItem::link('System Status', 'pages/system-status')->canSeeWhen('view system status'),
+        ]))->add(MenuSection::section('Configuration', [
+            MenuItem::link('Store settings', 'pages/store-settings')->canSeeWhen('manage store settings'),
         ])));
     }
 
@@ -72,6 +75,9 @@ class LatheServiceProvider extends LatheApplicationServiceProvider
 
         // Every panel user may open Hello Plugin; only the admin reads or changes its settings.
         Gate::define('manage plugin settings', fn (User $user): bool => $user->getAttribute('email') === 'admin@lathephp.com');
+
+        // Only the admin opens or saves Store settings.
+        Gate::define('manage store settings', fn (User $user): bool => $user->getAttribute('email') === 'admin@lathephp.com');
 
         // Every panel user may search across Resources.
         Gate::define('globalSearch', fn (User $user): bool => true);

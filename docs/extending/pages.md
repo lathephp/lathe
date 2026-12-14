@@ -178,6 +178,55 @@ public function authorize(Request $request): bool
 
 A user who may not see a page gets the `403` page. An unknown page address gets `404`. Hide the menu item too, with `->canSeeWhen('view-reports')` on the `MenuItem`.
 
+## Settings page
+
+A page of settings needs no React. Extend `Lathe\Pages\SettingsPage` and declare the fields, how to load the saved values and how to save them:
+
+```php
+namespace App\Lathe\Pages;
+
+use Lathe\Field\Field;
+use Lathe\Http\Requests\LatheRequest;
+use Lathe\Pages\SettingsPage;
+
+class StoreSettings extends SettingsPage
+{
+    public function __construct()
+    {
+        $this->canSeeWhen('manage store settings');
+    }
+
+    public function fields(LatheRequest $request): array
+    {
+        return [
+            Field::text('Store name')->required()->maxlength(60),
+            Field::email('Support email'),
+        ];
+    }
+
+    public function load(): array
+    {
+        return Setting::pluck('value', 'key')->all();
+    }
+
+    public function save(array $values): void
+    {
+        foreach ($values as $key => $value) {
+            Setting::updateOrCreate(['key' => $key], ['value' => $value]);
+        }
+    }
+}
+```
+
+Register it like any page. The panel draws the fields as a form at `/lathe/pages/store-settings`, with your Sections and Tabs. `fields()` takes the same items as a Resource's `fields()`.
+
+- `load()` returns the saved values by attribute. A field it leaves out shows its `default()`.
+- `save()` gets the values that passed validation, once, as `['store_name' => 'Lathe Outlet', ...]`. A number field arrives as a number. Lathe keeps nothing itself: a table, a config file or an API are yours to choose.
+- A value that fails a field's rules answers `422`, shows under its field, and `save()` does not run.
+- A user whom `canSee()` refuses gets the `403` page, and the same `403` from the page's API when they try to save.
+
+The form asks the user before they leave with unsaved changes, and shows a "Settings saved." toast after a save.
+
 ## What you see
 
 After you register the page, link it and build the extensions, the sidebar shows your entry. Opening it shows the page at `/lathe/pages/reports` inside the panel shell, with your component in the content area. A user who fails the page's check sees the 403 page.

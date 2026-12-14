@@ -64,6 +64,7 @@ use Lathe\Http\Controllers\Resources\RelationAttachController;
 use Lathe\Http\Controllers\Resources\RelationIndexController;
 use Lathe\Http\Controllers\Resources\SavedTabController;
 use Lathe\Http\Controllers\RunPageController;
+use Lathe\Http\Controllers\SettingsPageController;
 use Lathe\Http\Controllers\Uploads\StartUploadController;
 use Lathe\Http\Controllers\Uploads\UploadController;
 use Lathe\Http\Controllers\WidgetChoiceController;
@@ -76,6 +77,7 @@ use Lathe\Http\Middleware\RefuseWhileImpersonating;
 use Lathe\Lathe;
 use Lathe\Plugins\PluginRegistry;
 use Lathe\Support\ConfigStore;
+use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 
 /**
  * Registers the panel's page and JSON routes under lathe.path, on lathe.domain when set.
@@ -253,6 +255,10 @@ class PanelRoutes
             $router->get('impersonate', [ImpersonateController::class, 'show'])->name('impersonate.show');
             $router->post('impersonate', [ImpersonateController::class, 'store'])->name('impersonate.store');
             $router->delete('impersonate', [ImpersonateController::class, 'destroy'])->name('impersonate.destroy');
+
+            $router->get('pages/{page}/settings', [SettingsPageController::class, 'show'])->name('pages.settings.show');
+            $router->put('pages/{page}/settings', [SettingsPageController::class, 'update'])->name('pages.settings.update');
+            $router->match(['POST', 'PATCH', 'DELETE'], 'pages/{page}/settings', fn () => throw new MethodNotAllowedHttpException(['GET', 'PUT']));
 
             // Registered after every plugin's own routes, so those win.
             $router->any('plugins/{plugin}/{path?}', PluginController::class)

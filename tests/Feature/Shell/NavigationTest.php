@@ -76,6 +76,7 @@ it('lists the dashboard and the Resources', function () {
             ['label' => 'UI Gallery', 'href' => '/lathe/pages/ui-gallery', 'icon' => null],
             ['label' => 'System Status', 'href' => '/lathe/pages/system-status', 'icon' => null],
         ]],
+        ['label' => 'Configuration', 'icon' => null, 'items' => [['label' => 'Store settings', 'href' => '/lathe/pages/store-settings', 'icon' => null]]],
         ['label' => 'Hello Plugin', 'icon' => null, 'items' => [['label' => 'Settings', 'href' => '/lathe/plugins/hello-plugin/settings', 'icon' => null]]],
         ['label' => 'Heartbeat', 'icon' => null, 'items' => [['label' => 'Heartbeat', 'href' => '/lathe/plugins/heartbeat', 'icon' => 'Activity']]],
         ['label' => 'Catalog', 'icon' => null, 'items' => [
@@ -102,7 +103,7 @@ it('lists the dashboard and the Resources', function () {
 it('adds the sections an authorized plugin returns from menu()', function () {
     Lathe::registerPlugins(Gauge::make());
 
-    expect(navigationFor('admin@lathephp.com')[5])->toBe(
+    expect(navigationFor('admin@lathephp.com')[6])->toBe(
         ['label' => 'Gauge', 'icon' => null, 'items' => [['label' => 'Gauge', 'href' => '/lathe/plugins/gauge', 'icon' => 'Activity']]],
     );
 });
