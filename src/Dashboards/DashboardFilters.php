@@ -210,13 +210,20 @@ class DashboardFilters
     }
 
     /**
-     * The rule of a field that takes a list: it refuses a value named twice.
+     * The rule of a field that takes a list: it refuses a value named twice, and a blank one,
+     * which the options rule skips when the app does not trim strings.
      *
      * @param  Closure(string): PotentiallyTranslatedString  $fail
      */
     protected function distinctValues(string $attribute, mixed $value, Closure $fail): void
     {
-        if (is_array($value) && count(array_unique($value, SORT_REGULAR)) !== count($value)) {
+        if (! is_array($value)) {
+            return;
+        }
+
+        if (array_filter($value, fn (mixed $item) => is_string($item) && trim($item) === '') !== []) {
+            $fail('validation.in')->translate();
+        } elseif (count(array_unique($value, SORT_REGULAR)) !== count($value)) {
             $fail('validation.distinct')->translate();
         }
     }

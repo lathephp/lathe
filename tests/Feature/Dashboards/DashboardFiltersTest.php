@@ -1,7 +1,10 @@
 <?php
 
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia;
+use Lathe\Dashboards\DashboardFilters;
+use Lathe\Http\Requests\LatheRequest;
 use Lathe\Lathe;
 use Lathe\Preferences\UserPreference;
 use Lathe\Testing\LatheTest;
@@ -120,6 +123,13 @@ it('answers 422 for a status that names an option twice, and keeps the saved fil
     $this->putJson(FILTERS_URL, ['filters' => ['status' => array_fill(0, 40000, 'paid')]])->assertStatus(422)->assertJsonValidationErrors('status');
 
     expect(UserPreference::sole()->value)->toBe(['status' => ['shipped']]);
+});
+
+it('refuses blank statuses in a panel whose app trims no strings', function () {
+    // The options rule skips a blank string, so only this keeps distinct blanks from growing the list.
+    $filters = new DashboardFilters(new Filtered, LatheRequest::create('/'));
+
+    expect(fn () => $filters->validated(['status' => ['paid', ' ', '  ', '   ', '    ']]))->toThrow(ValidationException::class);
 });
 
 it('ignores a saved value the dashboard no longer accepts', function () {
