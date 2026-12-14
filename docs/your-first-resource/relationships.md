@@ -359,6 +359,21 @@ Field::belongsTo('Author', 'author', User::class)
     ->relatableQuery(fn ($request, Builder $query) => $query->where('active', true)),
 ```
 
+The closure also gets the form's values as a third argument, a `Lathe\Field\FormData`, so the picker can follow another field. List that field's attribute in `dependsOn()`: the picker sends its value with each search and asks again when it changes. A picked record sends its key; an empty value sends nothing. On a save, the same closure checks the chosen record against the request's whole input, so a choice the narrowed picker would not offer fails validation. There, a belongsTo value arrives as the submitted `['value' => ...]` array rather than its key. Narrow only when the form has the value, because an attach and a form without that field send none:
+
+```php
+use Illuminate\Database\Eloquent\Builder;
+use Lathe\Field\FormData;
+
+Field::belongsTo('Customer')
+    ->dependsOn('customer_type')
+    ->relatableQuery(fn ($request, Builder $query, FormData $form) => $form->has('customer_type')
+        ? $query->where('type', $form->get('customer_type'))
+        : $query),
+```
+
+A closure that takes two arguments works as before.
+
 Next, the parent Resource can define a static method named `relatable` plus the plural of the related model's class name, such as `relatableTags()`. It receives the request, the builder and the field:
 
 ```php

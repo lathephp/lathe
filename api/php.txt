@@ -2057,6 +2057,7 @@ Lathe\Field\Relations\Associatable::__construct(Lathe\Http\Requests\LatheRequest
 Lathe\Field\Relations\Associatable::bool $savedValue  [protected]
 Lathe\Field\Relations\Associatable::forSavedValue(): static
 Lathe\Field\Relations\Associatable::forType(?string $type): static
+Lathe\Field\Relations\Associatable::formData(): Lathe\Field\FormData
 Lathe\Field\Relations\Associatable::query(): ?Lathe\Query\ResourceQuery
 Lathe\Field\Relations\Associatable::relatedResource(): ?string
 Lathe\Field\Relations\Associatable::string $parent  [protected]

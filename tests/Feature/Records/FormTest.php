@@ -119,9 +119,9 @@ it('returns the update fields with their values and the traffic-cop token', func
     $json = LatheTest::resource('orders')->updateFields(12)->assertOk()->json();
 
     expect(array_keys($json))->toBe(['fields', 'layout', 'updatedAt'])
-        ->and(array_column($json['fields'], 'key'))->toBe(['customer', 'status', 'placed_at', 'number', 'items', 'total_cents', 'cancelled_at', 'cancellation_reason'])
-        ->and($json['fields'][3]['value'])->toBe('ORD-00099454')
-        ->and($json['layout'][0]['fields'])->toBe(['customer', 'status', 'placed_at', 'number'])
+        ->and(array_column($json['fields'], 'key'))->toBe(['customer', 'customer_type', 'status', 'placed_at', 'number', 'items', 'total_cents', 'cancelled_at', 'cancellation_reason'])
+        ->and($json['fields'][4]['value'])->toBe('ORD-00099454')
+        ->and($json['layout'][0]['fields'])->toBe(['customer', 'customer_type', 'status', 'placed_at', 'number'])
         ->and($json['layout'][1]['fields'])->toBe(['items', 'total_cents'])
         ->and($json['updatedAt'])->toBe('2026-03-04T05:06:07.000Z');
 });
@@ -181,7 +181,7 @@ it('renders the edit page with the update fields and the update label', function
             ->where('title', 'ORD-00099454')
             ->where('submitLabel', 'Update Order')
             ->where('form.updatedAt', '2026-03-04T05:06:07.000Z')
-            ->where('form.fields.3.value', 'ORD-00099454')
+            ->where('form.fields.4.value', 'ORD-00099454')
             ->where('breadcrumbs', [
                 ['label' => 'Dashboard', 'href' => '/lathe'],
                 ['label' => 'Orders', 'href' => '/lathe/resources/orders'],

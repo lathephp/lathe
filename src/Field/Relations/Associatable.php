@@ -5,6 +5,7 @@ namespace Lathe\Field\Relations;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
+use Lathe\Field\FormData;
 use Lathe\Http\Requests\LatheRequest;
 use Lathe\Query\QueryContext;
 use Lathe\Query\ResourceQuery;
@@ -73,8 +74,13 @@ class Associatable
         $query = new ResourceQuery($related::make(), $this->request, QueryContext::Relatable);
         $method = 'relatable'.Str::plural(class_basename($related::newModel()));
 
+        $hook = $field->getRelatableQuery();
+
         $query->relatableHooks(
-            $field->getRelatableQuery(),
+            $hook === null ? null : function (LatheRequest $request, Builder $builder) use ($hook): Builder {
+                /** @var Builder<Model> */
+                return $hook($request, $builder, $this->formData());
+            },
             method_exists($parent, $method) ? function (LatheRequest $request, Builder $builder) use ($parent, $method, $field): Builder {
                 /** @var Builder<Model> */
                 return $parent::$method($request, $builder, $field);
@@ -86,6 +92,17 @@ class Associatable
         }
 
         return $query;
+    }
+
+    /**
+     * The form values the field's relatableQuery sees: the ones the picker sends as values[attribute],
+     * else the request's whole input on a save. A value the form did not send is absent, so the query does not narrow by it.
+     */
+    public function formData(): FormData
+    {
+        $values = $this->request->query('values');
+
+        return new FormData(is_array($values) ? $values : $this->request->all(), $this->request);
     }
 
     /**

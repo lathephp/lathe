@@ -10,6 +10,7 @@ use Lathe\Enums\CardWidth;
 use Lathe\Enums\Icon;
 use Lathe\Field\CurrencyField;
 use Lathe\Field\Field;
+use Lathe\Field\FormData;
 use Lathe\Field\SelectField;
 use Lathe\Groups\Group;
 use Lathe\Http\Requests\LatheRequest;
@@ -87,7 +88,12 @@ class Order extends Resource
         return [
             // The form's two cards: the order, with its customer first and full width, then its items.
             Section::make('Order', [
-                Field::belongsTo('Customer')->searchable()->creatable(),
+                // The Customer type is not an order column: it only narrows the picker, and a save leaves it out.
+                Field::belongsTo('Customer')->searchable()->creatable()->dependsOn('customer_type')
+                    ->relatableQuery(fn (LatheRequest $request, Builder $query, FormData $form) => $form->has('customer_type') ? $query->where($query->qualifyColumn('type'), $form->get('customer_type')) : $query),
+                Field::select('Customer type', 'customer_type')->options(['person' => 'Person', 'company' => 'Company'])->onlyOnForms()
+                    ->fillUsing(fn () => null)
+                    ->resolveUsing(fn (Model $order) => $order instanceof OrderModel && $order->exists ? $order->customer->type : null),
                 $this->status()->required()->default('pending')->showOnPreview(),
                 Field::dateTime('Placed', 'placed_at')->sortable()->required()->showOnPreview(),
                 Field::text('Number')->required()->sortable()->showOnPreview(),

@@ -16,6 +16,7 @@ use Lathe\Events\ResourceAttachmentUpdated;
 use Lathe\Events\ResourceDetached;
 use Lathe\Field\Contracts\PrimesForPage;
 use Lathe\Field\Field;
+use Lathe\Field\FormData;
 use Lathe\Filters\Filter;
 use Lathe\Filters\RelationFilter;
 use Lathe\Http\Requests\LatheRequest;
@@ -518,7 +519,11 @@ abstract class RelationField extends Field implements PrimesForPage
     }
 
     /**
-     * @param  Closure(LatheRequest, Builder<Model>): Builder<Model>  $callback
+     * Narrow the records the picker offers and a save accepts. The closure gets the form's values as a third
+     * FormData argument: the picker sends the attributes the field lists in dependsOn(), a save the whole input,
+     * and an attach none, so a key that is absent should not narrow. A closure of two arguments still works.
+     *
+     * @param  Closure(LatheRequest, Builder<Model>, FormData): Builder<Model>  $callback
      */
     public function relatableQuery(Closure $callback): static
     {

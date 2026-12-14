@@ -13,7 +13,7 @@ uses(ResourceAssertions::class, ActionAssertions::class);
 
 it('passes the resource assertions on a matching Resource', function () {
     $this->assertResourceExists(Order::class);
-    $this->assertResourceFieldCount(Order::class, 10);
+    $this->assertResourceFieldCount(Order::class, 11);
     $this->assertResourceHasField(Order::class, 'total_cents');
     $this->assertResourceSearchable(Product::class, ['name', 'sku']);
 });

@@ -31,6 +31,26 @@ interface Options {
   record?: LookupRecord;
   /** The lookup URL when the page is no record form, such as a panel's attach modal. */
   endpoint?: string;
+  /** The form's values, of which the field sends the attributes it lists in dependsOn. */
+  values?: Record<string, unknown>;
+}
+
+/** The scalar a form value sends to the server: a picked record sends its key, empty and nested values nothing. */
+function sent(value: unknown): string | null {
+  const scalar = typeof value === 'object' && value !== null && 'value' in value ? value.value : value;
+
+  return typeof scalar === 'string' || typeof scalar === 'number' || typeof scalar === 'boolean' ? String(scalar) : null;
+}
+
+/** The form values a relation field follows, as `values[attribute]=value` pairs in the order of its dependsOn. */
+function followed(field: FieldSchema, values: Record<string, unknown> | undefined): [string, string][] {
+  const attributes = Array.isArray(field.dependsOn) ? (field.dependsOn as string[]) : [];
+
+  return attributes.flatMap((attribute) => {
+    const value = sent(values?.[attribute]);
+
+    return value === null ? [] : [[`values[${attribute}]`, value] as [string, string]];
+  });
 }
 
 /** The lookup URL of each relation field in a form that belongs to no Resource, such as an action modal. */
@@ -61,15 +81,23 @@ export function useAssociatableEndpoint(field: FieldSchema, record?: LookupRecor
  * term (422) returns the server's message, a refusal (403) says the user may not list the records,
  * and any other failure toasts with Retry.
  */
-export function useAssociatable(field: FieldSchema, { open, term, withTrashed, type, record, endpoint: given }: Options) {
+export function useAssociatable(field: FieldSchema, { open, term, withTrashed, type, record, endpoint: given, values }: Options) {
   const { __ } = useTranslation();
   const [query, setQuery] = useState(term.trim());
-  // A new term or With Trashed starts again at page 1.
-  const key = `${query}|${String(withTrashed)}`;
+  const following = new URLSearchParams(followed(field, values)).toString();
+  // A new term, With Trashed or a followed value starts again at page 1.
+  const key = `${query}|${String(withTrashed)}|${following}`;
   const [paging, setPaging] = useState({ key, page: 1 });
   const page = paging.key === key ? paging.page : 1;
   const [attempt, setAttempt] = useState(0);
-  const [result, setResult] = useState<{ items: AssociatableItem[]; hasMore: boolean; loaded: boolean; error: string | null }>({ items: [], hasMore: false, loaded: false, error: null });
+  // The followed values the result was asked with: options of an older value are not offered.
+  const [result, setResult] = useState<{ items: AssociatableItem[]; hasMore: boolean; loaded: boolean; error: string | null; following: string }>({
+    items: [],
+    hasMore: false,
+    loaded: false,
+    error: null,
+    following,
+  });
   const debounce = typeof field.debounce === 'number' ? field.debounce : 500;
 
   const derived = useAssociatableEndpoint(field, record);
@@ -97,10 +125,14 @@ export function useAssociatable(field: FieldSchema, { open, term, withTrashed, t
       params.set('with_trashed', '1');
     }
 
+    new URLSearchParams(following).forEach((value, name) => {
+      params.set(name, value);
+    });
+
     request<AssociatablePage>(`${endpoint}${endpoint.includes('?') ? '&' : '?'}${params.toString()}`, { signal: controller.signal, toastOnError: false }).then(
       (reply) => {
         const items = reply?.items ?? [];
-        setResult((current) => ({ items: page === 1 ? items : [...current.items, ...items], hasMore: reply?.has_more === true, loaded: true, error: null }));
+        setResult((current) => ({ items: page === 1 ? items : [...current.items, ...items], hasMore: reply?.has_more === true, loaded: true, error: null, following }));
       },
       (error: unknown) => {
         // Typing on or closing aborts the request it replaces; only a real failure counts.
@@ -116,7 +148,7 @@ export function useAssociatable(field: FieldSchema, { open, term, withTrashed, t
             : error instanceof ApiError && error.status === 422
               ? (error.data as { message?: unknown } | null)?.message
               : undefined;
-        setResult({ items: [], hasMore: false, loaded: false, error: typeof message === 'string' ? message : null });
+        setResult({ items: [], hasMore: false, loaded: false, error: typeof message === 'string' ? message : null, following });
 
         if (typeof message !== 'string') {
           toast.error(__('Something went wrong. Please try again.'), {
@@ -134,10 +166,10 @@ export function useAssociatable(field: FieldSchema, { open, term, withTrashed, t
     return () => {
       controller.abort();
     };
-  }, [open, endpoint, type, query, page, withTrashed, attempt, __]);
+  }, [open, endpoint, type, query, page, withTrashed, following, attempt, __]);
 
   return {
-    ...result,
+    ...(result.following === following ? result : { items: [], hasMore: false, loaded: false, error: null }),
     more: () => {
       setPaging({ key, page: page + 1 });
     },

@@ -55,6 +55,7 @@ export function RelationPicker({
   type,
   record,
   endpoint,
+  values,
   onCreate,
   startOpen = false,
   takeFocus = false,
@@ -64,7 +65,7 @@ export function RelationPicker({
   // The typed search, or null while the input shows the chosen record.
   const [term, setTerm] = useState<string | null>(null);
   const [withTrashed, setWithTrashed] = useState(false);
-  const { items, hasMore, loaded, error, more } = useAssociatable(field, { open, term: term ?? '', withTrashed, type, record, endpoint });
+  const { items, hasMore, loaded, error, more } = useAssociatable(field, { open, term: term ?? '', withTrashed, type, record, endpoint, values });
   const input = useRef<HTMLInputElement>(null);
   const listId = useId();
   const label = typeof field.singularLabel === 'string' ? field.singularLabel : field.label;
@@ -180,13 +181,13 @@ export function RelationPicker({
 }
 
 /** A native select whose options load on first focus; a first page with more turns it into the picker. */
-function RelationSelect({ field, value, onChange, id, describedBy, invalid, disabled, type, record, onTooMany }: FormFieldProps & LookupProps & { onTooMany: (pressed: boolean) => void }) {
+function RelationSelect({ field, value, onChange, id, describedBy, invalid, disabled, type, record, values, onTooMany }: FormFieldProps & LookupProps & { onTooMany: (pressed: boolean) => void }) {
   const { __ } = useTranslation();
   const [open, setOpen] = useState(false);
   // A press or an opening key, as opposed to the focus alone, which also loads the options.
   const pressed = useRef(false);
   const [withTrashed, setWithTrashed] = useState(false);
-  const { items, hasMore } = useAssociatable(field, { open, term: '', withTrashed, type, record });
+  const { items, hasMore } = useAssociatable(field, { open, term: '', withTrashed, type, record, values });
   const current = isBelongsToValue(value) ? String(value.value) : '';
   const label = typeof field.singularLabel === 'string' ? field.singularLabel : field.label;
 
